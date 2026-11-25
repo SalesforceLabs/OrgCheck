@@ -1,6 +1,6 @@
 {
     "name": "@orgcheck/api",
-    "version": "8.0.8",
+    "version": "8.0.9",
     "license": "MIT",
     "repository": {
         "type": "git",
@@ -34,6 +34,7 @@
         "typescript-eslint": "^8.56.0"
     },
     "scripts": {
+        "all": "yarn verify && yarn build && yarn test && yarn deploy",
         "verify": "yarn verify:lint && yarn verify:code-analyzer",
         "build": "yarn build:js && yarn build:pack",
         "test": "yarn test:unit",
