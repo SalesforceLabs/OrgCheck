@@ -24,7 +24,7 @@ import { RecipeFlows } from 'src/api/recipe/orgcheck-api-recipe-flows';
 import { GlobalViewAsTable, RecipeGlobalView } from 'src/api/recipecollection/orgcheck-api-recipe-globalview';
 import { RecipeHardcodedURLsView } from 'src/api/recipecollection/orgcheck-api-recipe-hardcodedurlsview';
 import { RecipeHomePageComponents } from 'src/api/recipe/orgcheck-api-recipe-homepagecomponents';
-import { RecipeInternalActiveUsers } from 'src/api/recipe/orgcheck-api-recipe-internalactiveusers';
+import { RecipeInternalActiveUsers, RecipeExternalActiveRiskyUsers } from 'src/api/recipe/orgcheck-api-recipe-activeusers';
 import { RecipeKnowledgeArticles } from 'src/api/recipe/orgcheck-api-recipe-knowledgearticles';
 import { RecipeLightningAuraComponents } from 'src/api/recipe/orgcheck-api-recipe-lightningauracomponents';
 import { RecipeLightningPages } from 'src/api/recipe/orgcheck-api-recipe-lightningpages';
@@ -91,7 +91,6 @@ export class RecipeManager implements RecipeManagerIntf {
         this._recipeCollections = new Map<RecipeAliases, RecipeCollection>();
 
         // Recipes
-        this._recipes.set(RecipeAliases.INTERNAL_ACTIVE_USERS, new RecipeInternalActiveUsers());
         this._recipes.set(RecipeAliases.APEX_CLASSES, new RecipeApexClasses());
         this._recipes.set(RecipeAliases.APEX_TESTS, new RecipeApexTests());
         this._recipes.set(RecipeAliases.APEX_TRIGGERS, new RecipeApexTriggers());
@@ -106,9 +105,11 @@ export class RecipeManager implements RecipeManagerIntf {
         this._recipes.set(RecipeAliases.DASHBOARDS, new RecipeDashboards());
         this._recipes.set(RecipeAliases.DOCUMENTS, new RecipeDocuments());
         this._recipes.set(RecipeAliases.EMAIL_TEMPLATES, new RecipeEmailTemplates());
+        this._recipes.set(RecipeAliases.EXTERNAL_ACTIVE_RISKY_USERS, new RecipeExternalActiveRiskyUsers());
         this._recipes.set(RecipeAliases.FIELD_PERMISSIONS, new RecipeFieldPermissions());
         this._recipes.set(RecipeAliases.FLOWS, new RecipeFlows());
         this._recipes.set(RecipeAliases.HOME_PAGE_COMPONENTS, new RecipeHomePageComponents());
+        this._recipes.set(RecipeAliases.INTERNAL_ACTIVE_USERS, new RecipeInternalActiveUsers());
         this._recipes.set(RecipeAliases.KNOWLEDGE_ARTICLES, new RecipeKnowledgeArticles());
         this._recipes.set(RecipeAliases.LIGHTNING_AURA_COMPONENTS, new RecipeLightningAuraComponents());
         this._recipes.set(RecipeAliases.LIGHTNING_PAGES, new RecipeLightningPages());

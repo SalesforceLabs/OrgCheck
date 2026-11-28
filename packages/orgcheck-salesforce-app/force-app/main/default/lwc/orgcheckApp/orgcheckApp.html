@@ -648,6 +648,21 @@
                                     export-source={exportData.internalactiveusers} 
                                     export-basename={exportBasenames.internalactiveusers}></c-orgcheck-extended-datatable>
                             </div>
+                            <div data-key="33" class="slds-hide slds-var-p-horizontal_small">
+                                <c-orgcheck-extended-datatable 
+                                    empty-message="There is no active external user to show."
+                                    show-search
+                                    show-statistics
+                                    onviewscore={handleViewScore}
+                                    is-sticky-headers
+                                    is-infinite-scrolling
+                                    infinite-scrolling-initial-nb-rows=25
+                                    infinite-scrolling-additional-nb-rows=100
+                                    table={tableData.externalactiveusers}
+                                    show-export-button  
+                                    export-source={exportData.externalactiveusers} 
+                                    export-basename={exportBasenames.externalactiveusers}></c-orgcheck-extended-datatable>
+                            </div>
                             <div data-key="0E" class="slds-hide slds-var-p-horizontal_small">
                                 <c-orgcheck-extended-datatable 
                                     empty-message="There is no profile to show."

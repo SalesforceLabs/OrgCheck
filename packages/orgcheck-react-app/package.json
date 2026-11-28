@@ -9,6 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
+    "all": "yarn verify && yarn build && yarn test",
     "verify": "yarn verify:lint",
     "build": "yarn build:vite",
     "test": "yarn test:vitest",

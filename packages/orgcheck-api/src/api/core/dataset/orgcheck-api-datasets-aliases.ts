@@ -41,6 +41,7 @@ export enum DatasetAliases {
     STATICRESOURCES = 'static-resources',   
     USERROLES = 'user-roles',
     INTERNALACTIVEUSERS = 'internal-active-users',
+    EXTERNALACTIVERISKYUSERS = 'external-active-risky-users',
     VALIDATIONRULES = 'validation-rules',
     VISUALFORCECOMPONENTS = 'visual-force-components',
     VISUALFORCEPAGES = 'visual-force-pages',

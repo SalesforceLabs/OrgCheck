@@ -523,6 +523,47 @@ WHERE ManageableState IN ('installedEditable', 'unmanaged')
 ---
 
 
+## Queries performed by the External Active Users dataset
+Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-externalactiveusers.ts](https://github.com/SalesforceLabs/OrgCheck/blob/main/packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-externalactiveusers.ts)
+
+### SOQL Queries
+
+#### Query on User
+```
+SELECT Id, Name, ProfileId, UserType, LastLoginDate, LastPasswordChangeDate, 
+   NumberOfFailedLogins, UserPreferencesUserDebugModePref 
+FROM User 
+WHERE IsActive = true 
+AND ContactId != NULL 
+AND Profile.Id != NULL
+```
+
+#### Query on PermissionSetAssignment
+```
+SELECT Id, AssigneeId, PermissionSetId, PermissionSet.IsOwnedByProfile 
+FROM PermissionSetAssignment 
+WHERE Assignee.IsActive = true 
+AND Assignee.ContactId != NULL 
+AND Assignee.Profile.Id != NULL
+```
+
+#### Query on ObjectPermissions
+```
+SELECT Id, SobjectType, ParentId, Parent.Label, Parent.IsOwnedByProfile, Parent.Profile.Name, 
+   PermissionsViewAllRecords, PermissionsModifyAllRecords 
+FROM ObjectPermissions 
+WHERE (PermissionsViewAllRecords = true OR PermissionsModifyAllRecords = true) 
+AND ParentId IN (
+   SELECT PermissionSetId 
+   FROM PermissionSetAssignment 
+   WHERE Assignee.IsActive = true 
+   AND Assignee.ContactId != NULL
+)
+```
+
+---
+
+
 ## Queries performed by the Internal Active Users dataset
 Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-internalactiveusers.ts](https://github.com/SalesforceLabs/OrgCheck/blob/main/packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-internalactiveusers.ts)
 

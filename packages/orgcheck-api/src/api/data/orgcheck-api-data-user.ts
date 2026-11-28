@@ -123,4 +123,26 @@ export interface SfdcUser extends DataWithScore {
      * @public
      */
     nbSSOLogins: number;
+
+    /**
+     * @description Is this user an internal user
+     * @type {boolean}
+     * @public
+     */
+    isInternal: boolean;
+
+    /** 
+     * @description Number of risky permission sets assigned to this user
+     * @type {number}
+     * @public
+     */
+    nbRiskyPermissionSets: number;
+
+    /**
+     * @description Number of risky object permission sets assigned to this user
+     * @type {number}
+     * @public
+     */
+    nbRiskyObjectPermissionSets: number;
+
 }

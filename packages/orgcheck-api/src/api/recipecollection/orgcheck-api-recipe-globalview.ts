@@ -20,7 +20,7 @@ import { DocumentsTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-t
 import { EmailTemplatesTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-emailtemplates';
 import { FlowsTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-flows';
 import { HomePageComponentsTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-homepagecomponents';
-import { UsersTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-users';
+import { InternalUsersTableDefinition, ExternalUsersTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-users';
 import { KnowledgeArticlesTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-knowledgearticles';
 import { AuraComponentsTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-auracomponents';
 import { FlexiPagesTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-flexipages';
@@ -62,7 +62,8 @@ const LIST_RECIPES_AND_TABLE_DEFINITIONS = [
     { recipe: RecipeAliases.EMAIL_TEMPLATES, tableDefinition: new EmailTemplatesTableDefinition() },
     { recipe: RecipeAliases.FLOWS, tableDefinition: new FlowsTableDefinition() },
     { recipe: RecipeAliases.HOME_PAGE_COMPONENTS, tableDefinition: new HomePageComponentsTableDefinition() },
-    { recipe: RecipeAliases.INTERNAL_ACTIVE_USERS, tableDefinition: new UsersTableDefinition() },
+    { recipe: RecipeAliases.INTERNAL_ACTIVE_USERS, tableDefinition: new InternalUsersTableDefinition() },
+    { recipe: RecipeAliases.EXTERNAL_ACTIVE_RISKY_USERS, tableDefinition: new ExternalUsersTableDefinition() },
     { recipe: RecipeAliases.KNOWLEDGE_ARTICLES, tableDefinition: new KnowledgeArticlesTableDefinition() },
     { recipe: RecipeAliases.LIGHTNING_AURA_COMPONENTS, tableDefinition: new AuraComponentsTableDefinition() },
     { recipe: RecipeAliases.LIGHTNING_PAGES, tableDefinition: new FlexiPagesTableDefinition() },

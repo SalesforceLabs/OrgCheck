@@ -7,7 +7,7 @@ import { DatasetAliases } from 'src/api/core/dataset/orgcheck-api-datasets-alias
 import { SfdcUser }from 'src/api/data/orgcheck-api-data-user';
 import { SfdcPermissionSet }from 'src/api/data/orgcheck-api-data-permissionset';
 import { SfdcProfile }from 'src/api/data/orgcheck-api-data-profile';
-import { UsersTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-users';
+import { ExternalUsersTableDefinition, InternalUsersTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-users';
 
 export class RecipeInternalActiveUsers implements ServedRecipe<SfdcUser[], Table> {
 
@@ -56,9 +56,9 @@ export class RecipeInternalActiveUsers implements ServedRecipe<SfdcUser[], Table
         const permissionSets = ingredients.get(DatasetAliases.PERMISSIONSETS) as Map<string, SfdcPermissionSet>;
 
         // Checking data
-        if (!users) throw new Error(`RecipeActiveUsers: Data from dataset alias 'INTERNALACTIVEUSERS' was undefined.`);
-        if (!profiles) throw new Error(`RecipeActiveUsers: Data from dataset alias 'PROFILES' was undefined.`);
-        if (!permissionSets) throw new Error(`RecipeActiveUsers: Data from dataset alias 'PERMISSIONSETS' was undefined.`);
+        if (!users) throw new Error(`RecipeInternalActiveUsers: Data from dataset alias 'INTERNALACTIVEUSERS' was undefined.`);
+        if (!profiles) throw new Error(`RecipeInternalActiveUsers: Data from dataset alias 'PROFILES' was undefined.`);
+        if (!permissionSets) throw new Error(`RecipeInternalActiveUsers: Data from dataset alias 'PERMISSIONSETS' was undefined.`);
 
         // Augment data
         await MediumProcessor.forEach(users, async (user: SfdcUser) => {
@@ -110,7 +110,81 @@ export class RecipeInternalActiveUsers implements ServedRecipe<SfdcUser[], Table
      * @public
      */
     public async serveToTable(mixture: SfdcUser[]): Promise<Table> {
-        return TableFactory.create(this.title, new UsersTableDefinition(), mixture);
+        return TableFactory.create(this.title, new InternalUsersTableDefinition(), mixture);
+    }
+
+    /**
+     * @description We put your plate in a doggy bag
+     * @param {Table} plate - Plate which was on the table
+     * @returns {Promise<ExportedTable>} Meal in a doggy bag, ready to take back home!
+     * @async
+     * @public
+     */
+    public async serveToGo(plate: Table): Promise<ExportedTable> {
+        return TableFactory.export(plate);
+    }
+}
+
+
+
+export class RecipeExternalActiveRiskyUsers implements ServedRecipe<SfdcUser[], Table> {
+
+    /**
+     * @description Title of this recipe
+     * @type {string}
+     * @public
+     */
+    public readonly title: string = '👥 Active External Risky Users';
+
+    /**
+     * @description List all ingredients (aka dataset aliases or datasetRunInfos) that Org Check will use in this recipe
+     * @returns {Array<string | DatasetRunInformation>} The ingredients to use in this recipe
+     * @public
+     */
+    public ingredients(): Array<string | DatasetRunInformation> {
+        return [
+            DatasetAliases.EXTERNALACTIVERISKYUSERS
+        ];
+    }
+
+    /**
+     * @description List the parameters that this mix depends on on
+     * @returns {string[]} List of parameters that this mix dependes on
+     * @public
+     */
+    public mixDependencies(): string[] {
+        return [];
+    }
+
+    /**
+     * @description mix the ingredients all together and return the result
+     * @param {Map<string, any>} ingredients - Records or information grouped by their alias in a Map
+     * @param {SimpleLoggerIntf} _logger - Logger
+     * @returns {Promise<SfdcUser[]>} Returns the mixture
+     * @async
+     * @public
+     */
+    public async mix(ingredients: Map<string, unknown>): Promise<SfdcUser[]> {
+
+        // Get data
+        const users = ingredients.get(DatasetAliases.EXTERNALACTIVERISKYUSERS) as Map<string, SfdcUser>;
+
+        // Checking data
+        if (!users) throw new Error(`RecipeExternalActiveRiskyUsers: Data from dataset alias 'EXTERNALACTIVERISKYUSERS' was undefined.`);
+
+        // Return data
+        return [... users.values()];
+    }
+
+    /**
+     * @description Process the mixed data into a table format
+     * @param {SfdcUser[]} mixture - Mixed data to be served to a table
+     * @returns {Promise<Table>} The processed view
+     * @async
+     * @public
+     */
+    public async serveToTable(mixture: SfdcUser[]): Promise<Table> {
+        return TableFactory.create(this.title, new ExternalUsersTableDefinition(), mixture);
     }
 
     /**

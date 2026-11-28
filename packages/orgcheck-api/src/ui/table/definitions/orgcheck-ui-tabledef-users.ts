@@ -3,7 +3,7 @@ import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
 
-export class UsersTableDefinition implements TableDefinition {
+export class InternalUsersTableDefinition implements TableDefinition {
     
     /**
      * @description List of columns in a table
@@ -44,6 +44,34 @@ export class UsersTableDefinition implements TableDefinition {
      */
     orderIndex: number = 1;
     
+    /**
+     * @description What is the sort order: ASC or DESC?
+     * @type {SortOrder}
+     */
+    orderSort: SortOrder = SortOrder.DESC;
+}
+
+export class ExternalUsersTableDefinition implements TableDefinition {
+
+    /**
+     * @description List of columns in a table
+     * @type {TableColumn[]}
+     */
+    columns: TableColumn[] = [
+        { label: '#',                        type: ColumnType.IDX },
+        { label: 'Score',                    type: ColumnType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'User Name',                type: ColumnType.URL,  data: { value: 'url', label: 'name' }},
+        { label: 'Profile',                  type: ColumnType.URL,  data: { value: 'profileRef.url', label: 'profileRef.name' }},
+        { label: '#Risky Permission Sets',   type: ColumnType.NUM,  data: { value: 'nbRiskyPermissionSets' }},
+        { label: '#Risky Object Perm. Sets', type: ColumnType.NUM,  data: { value: 'nbRiskyObjectPermissionSets' }},
+    ];
+
+    /**
+     * @description Which index column is used for ordering?
+     * @type {number}
+     */
+    orderIndex: number = 1;
+
     /**
      * @description What is the sort order: ASC or DESC?
      * @type {SortOrder}

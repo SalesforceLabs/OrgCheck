@@ -140,7 +140,7 @@ export class DatasetObject implements Dataset {
                         formula: field.calculatedFormula,
                         url: sfdcManager.setupUrl(fieldMapper.id, SalesforceMetadataTypes.STANDARD_FIELD, entity.DurableId as string, sobjectType)
                     },
-                    dependencyData: { records: [], errors: [] }
+                    dependencyData: { items: new Map(), relationships: [], errors: [] }
                 });
             },
             (field: Record<string, unknown>) => standardFieldsMapper.has(field.name)
@@ -192,7 +192,7 @@ export class DatasetObject implements Dataset {
                     type: t.LayoutType,
                     url: sfdcManager.setupUrl(t.Id as string, SalesforceMetadataTypes.PAGE_LAYOUT, entity.DurableId as string)
                 },
-                dependencyData: { records: [], errors: [] }
+                dependencyData: { items: new Map(), relationships: [], errors: [] }
             })
         );
         
@@ -250,7 +250,7 @@ export class DatasetObject implements Dataset {
                     description: t.Description,                
                     url: sfdcManager.setupUrl(t.Id as string, SalesforceMetadataTypes.WEB_LINK, entity.DurableId as string)
                 },
-                dependencyData: { records: [], errors: [] }
+                dependencyData: { items: new Map(), relationships: [], errors: [] }
             })
         );
         

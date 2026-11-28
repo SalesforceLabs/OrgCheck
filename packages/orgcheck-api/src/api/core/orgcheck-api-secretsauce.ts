@@ -275,9 +275,9 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         category: SCORE_RULE_CATEGORIES.USELESS
     }, {
         id: 20,
-        description: 'Active user not under LEX',
-        formula: ((d: SfdcUser) => d?.onLightningExperience === false) as (data: unknown) => boolean,
-        errorMessage: `This user is still using Classic. Time to switch to Lightning for all your users, don't you think?`,
+        description: 'Internal active user not under LEX',
+        formula: ((d: SfdcUser) => d?.isInternal === true && d?.onLightningExperience === false) as (data: unknown) => boolean,
+        errorMessage: `This internal user is still using Classic. Time to switch to Lightning for all your users, don't you think?`,
         badField: 'onLightningExperience',
         applicable: [ DataAliases.SfdcUser ],
         category: SCORE_RULE_CATEGORIES.USER_ADOPTION
@@ -732,6 +732,22 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         errorMessage: `We suspect this custom field contains a formula with javascript code inside. Note that this rule only applies when the component is editable.`,
         badField: 'formula',
         applicable: [ DataAliases.SfdcField ],
+        category: SCORE_RULE_CATEGORIES.SECURITY
+    }, {
+        id: 77,
+        description: 'External user with risky permission sets',
+        formula: ((d: SfdcUser) => d?.isInternal === false && d?.nbRiskyPermissionSets > 0) as (data: unknown) => boolean,
+        errorMessage: `This external user is assigned to a profile and/or permission set that grants "View All" or "Modify All" records. This is very risky for an external user. Please review the permission assignments for this user.`,
+        badField: 'nbRiskyPermissionSets',
+        applicable: [ DataAliases.SfdcUser ],
+        category: SCORE_RULE_CATEGORIES.SECURITY
+    }, {
+        id: 78,
+        description: 'External user with risky object permission sets',
+        formula: ((d: SfdcUser) => d?.isInternal === false && d?.nbRiskyObjectPermissionSets > 0) as (data: unknown) => boolean,
+        errorMessage: `This external user is assigned to a profile and/or permission set that grants "View All" or "Modify All" records on at least one object. This is very risky for an external user. Please review the permission assignments for this user.`,
+        badField: 'nbRiskyObjectPermissionSets',
+        applicable: [ DataAliases.SfdcUser ],
         category: SCORE_RULE_CATEGORIES.SECURITY
     },
     // Lightning Flow Scanner Rules (IDs 100-125)  

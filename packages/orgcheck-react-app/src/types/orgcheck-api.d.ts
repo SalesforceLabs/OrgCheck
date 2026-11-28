@@ -14,6 +14,7 @@ declare module '@orgcheck/api' {
     WEBLINKS: string;
     SHARING_RULES: string;
     INTERNAL_ACTIVE_USERS: string;
+    EXTERNAL_ACTIVE_RISKY_USERS: string;
     PROFILES: string;
     PERMISSION_SETS: string;
     PERMISSION_SET_LICENSES: string;

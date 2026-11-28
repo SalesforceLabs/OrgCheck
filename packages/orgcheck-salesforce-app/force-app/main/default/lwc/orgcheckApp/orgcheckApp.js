@@ -536,6 +536,7 @@ export default class OrgcheckApp extends LightningElement {
                 title: '👮 Security and Access',
                 items: { 
                     USERS:          { key: '0D', data: 'internalactiveusers', recipe: Recipes.INTERNAL_ACTIVE_USERS },
+                    EXT_USERS:      { key: '33', data: 'externalactiveusers', recipe: Recipes.EXTERNAL_ACTIVE_RISKY_USERS },
                     PROFILES:       { key: '0E', data: 'profiles', recipe: Recipes.PROFILES },
                     PSETS:          { key: '0F', data: 'permissionsets', recipe: Recipes.PERMISSION_SETS },
                     PSLS:           { key: '10', data: 'permissionsetlicenses', recipe: Recipes.PERMISSION_SET_LICENSES },

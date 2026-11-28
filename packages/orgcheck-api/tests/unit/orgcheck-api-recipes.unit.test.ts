@@ -13,7 +13,7 @@ import { RecipeEmailTemplates } from 'src/api/recipe/orgcheck-api-recipe-emailte
 import { RecipeFieldPermissions } from 'src/api/recipe/orgcheck-api-recipe-fieldpermissions';
 import { RecipeFlows } from 'src/api/recipe/orgcheck-api-recipe-flows';
 import { RecipeHomePageComponents } from 'src/api/recipe/orgcheck-api-recipe-homepagecomponents';
-import { RecipeInternalActiveUsers } from 'src/api/recipe/orgcheck-api-recipe-internalactiveusers';
+import { RecipeInternalActiveUsers, RecipeExternalActiveRiskyUsers } from 'src/api/recipe/orgcheck-api-recipe-activeusers';
 import { RecipeLightningAuraComponents } from 'src/api/recipe/orgcheck-api-recipe-lightningauracomponents';
 import { RecipeLightningPages } from 'src/api/recipe/orgcheck-api-recipe-lightningpages';
 import { RecipeLightningWebComponents } from 'src/api/recipe/orgcheck-api-recipe-lightningwebcomponents';
@@ -67,6 +67,7 @@ describe('tests.api.unit.Recipes', () => {
       RecipeFlows,
       RecipeHomePageComponents,
       RecipeInternalActiveUsers,
+      RecipeExternalActiveRiskyUsers,
       RecipeLightningAuraComponents,
       RecipeLightningPages,
       RecipeLightningWebComponents,

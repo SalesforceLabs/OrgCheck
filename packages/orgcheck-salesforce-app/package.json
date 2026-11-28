@@ -4,6 +4,7 @@
     "license": "MIT",
     "private": true,
     "scripts": {
+        "all": "yarn verify && yarn build && yarn test && yarn deploy",
         "verify": "yarn verify:lint && yarn verify:code-analyzer:lwc && yarn verify:code-analyzer:securityreview",
         "build": "yarn build:static-resource",
         "test": "yarn test:lwc",

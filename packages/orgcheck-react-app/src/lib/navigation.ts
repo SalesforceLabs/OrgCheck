@@ -83,6 +83,7 @@ export const NAVIGATION: NavSection[] = [
     title: '👮 Security and Access',
     pages: [
       { key: '0D', path: '/users', label: 'Internal active users', kind: 'recipe', recipe: Recipes.INTERNAL_ACTIVE_USERS, dataKey: 'internalactiveusers', emptyMessage: 'There is no active internal user to show.', showScore: true },
+      { key: '33', path: '/external-users', label: 'External active risky users', kind: 'recipe', recipe: Recipes.EXTERNAL_ACTIVE_RISKY_USERS, dataKey: 'externalactiveusers', emptyMessage: 'There is no active external risky user to show.', showScore: true },
       { key: '0E', path: '/profiles', label: 'Profiles', kind: 'recipe', recipe: Recipes.PROFILES, dataKey: 'profiles', emptyMessage: 'There is no profile to show.', showScore: true },
       { key: '0F', path: '/permission-sets', label: 'Permission sets', kind: 'recipe', recipe: Recipes.PERMISSION_SETS, dataKey: 'permissionsets', emptyMessage: 'There is no permission to show.', showScore: true },
       { key: '10', path: '/permission-set-licenses', label: 'Permission set licenses', kind: 'recipe', recipe: Recipes.PERMISSION_SET_LICENSES, dataKey: 'permissionsetlicenses', emptyMessage: 'There is no permission to show.', showScore: true },

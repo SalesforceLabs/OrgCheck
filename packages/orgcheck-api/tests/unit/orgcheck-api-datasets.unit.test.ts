@@ -32,7 +32,7 @@ import { DatasetProfiles } from 'src/api/dataset/orgcheck-api-dataset-profiles';
 import { SfdcProfile } from 'src/api/data/orgcheck-api-data-profile';
 import { DatasetReports } from 'src/api/dataset/orgcheck-api-dataset-reports';
 import { DatasetUserRoles } from 'src/api/dataset/orgcheck-api-dataset-userroles';
-import { DatasetInternalActiveUsers } from 'src/api/dataset/orgcheck-api-dataset-internalactiveusers';
+import { DatasetInternalActiveUsers, DatasetExternalActiveRiskyUsers } from 'src/api/dataset/orgcheck-api-dataset-activeusers';
 import { DatasetValidationRules } from 'src/api/dataset/orgcheck-api-dataset-validationrules';
 import { DatasetVisualForceComponents } from 'src/api/dataset/orgcheck-api-dataset-visualforcecomponents';
 import { DatasetVisualForcePages } from 'src/api/dataset/orgcheck-api-dataset-visualforcepages';
@@ -65,7 +65,7 @@ describe('tests.api.unit.Datasets', () => {
       DatasetPageLayouts, DatasetPermissionSetLicenses, 
       DatasetPermissionSets, DatasetProfilePasswordPolicies, 
       DatasetProfileRestrictions, DatasetProfiles, DatasetReports, DatasetUserRoles, 
-      DatasetInternalActiveUsers, DatasetValidationRules, 
+      DatasetInternalActiveUsers, DatasetExternalActiveRiskyUsers, DatasetValidationRules, 
       DatasetVisualForceComponents, DatasetVisualForcePages, 
       DatasetWorkflows, DatasetRecordTypes, DatasetCollaborationGroups, 
       DatasetHomePageComponents, DatasetCustomTabs, DatasetEmailTemplates,
@@ -813,6 +813,106 @@ describe('tests.api.unit.Datasets', () => {
       expect(results.get('002').nbDirectLoginsWithMFA).toBe(0);
       expect(results.get('002').nbDirectLoginsWithoutMFA).toBe(0);
       expect(results.get('002').nbSSOLogins).toBe(2);
+    });
+  });
+
+  describe('Specific test for DatasetExternalActiveRiskyUsers', () => {
+    const dataset = new DatasetExternalActiveRiskyUsers();
+    it('merges the counts of risky permission sets and risky object permission sets per user', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      // Users having profile/permission sets with risky system permissions (Modify All Data, etc.)
+      sfdcManager.addSoqlQueryResponse('CntRiskyPermissionSets ', [
+        { AssigneeId: '001', CntRiskyPermissionSets: 2 },
+        { AssigneeId: '002', CntRiskyPermissionSets: 1 }
+      ]);
+      // Permission sets / profiles with View All or Modify All on at least one object
+      sfdcManager.addSoqlQueryResponse('SELECT ParentId', [
+        { ParentId: 'PS_A', CntRiskyObjectPermissions: 2 },
+        { ParentId: 'PS_B', CntRiskyObjectPermissions: 1 }
+      ]);
+      // Users assigned to at least one of these permission sets / profiles
+      sfdcManager.addSoqlQueryResponse('CntRiskyObjectPermissionSets ', [
+        { AssigneeId: '002', CntRiskyObjectPermissionSets: 1 },
+        { AssigneeId: '003', CntRiskyObjectPermissionSets: 2 }
+      ]);
+      // Information about these users
+      sfdcManager.addSoqlQueryResponse('FROM User ', [
+        { Id: '001', Name: 'Ext with risky permsets only', ProfileId: 'P1' },
+        { Id: '002', Name: 'Ext with both', ProfileId: 'P2' },
+        { Id: '003', Name: 'Ext with risky object permsets only', ProfileId: 'P2' }
+      ]);
+      const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      expect(results).toBeDefined();
+      expect(results instanceof Map).toBeTruthy();
+      expect(results.size).toBe(3);
+      expect(results.get('001').name).toBe('Ext with risky permsets only');
+      expect(results.get('001').profileId).toBe('P1');
+      expect(results.get('001').nbRiskyPermissionSets).toBe(2);
+      expect(results.get('001').nbRiskyObjectPermissionSets).toBe(0);
+      expect(results.get('002').profileId).toBe('P2');
+      expect(results.get('002').nbRiskyPermissionSets).toBe(1);
+      expect(results.get('002').nbRiskyObjectPermissionSets).toBe(1);
+      expect(results.get('003').nbRiskyPermissionSets).toBe(0);
+      expect(results.get('003').nbRiskyObjectPermissionSets).toBe(2);
+    });
+    it('quotes the ids used in the IN clauses of the follow-up queries', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.addSoqlQueryResponse('CntRiskyPermissionSets ', [ { AssigneeId: '001', CntRiskyPermissionSets: 1 } ]);
+      sfdcManager.addSoqlQueryResponse('SELECT ParentId', [
+        { ParentId: 'PS_A', CntRiskyObjectPermissions: 2 },
+        { ParentId: 'PS_B', CntRiskyObjectPermissions: 1 }
+      ]);
+      sfdcManager.addSoqlQueryResponse('CntRiskyObjectPermissionSets ', [ { AssigneeId: '002', CntRiskyObjectPermissionSets: 1 } ]);
+      sfdcManager.addSoqlQueryResponse('FROM User ', []);
+      await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      expect(sfdcManager.soqlQueriesRan.some((q) => q.includes(`PermissionSetId IN ('PS_A','PS_B')`))).toBeTruthy();
+      expect(sfdcManager.soqlQueriesRan.some((q) => q.includes('FROM User ') && q.includes(`Id IN ('001','002')`))).toBeTruthy();
+    });
+    it('returns no user and does not query the users when nobody is risky', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      expect(results instanceof Map).toBeTruthy();
+      expect(results.size).toBe(0);
+      expect(sfdcManager.soqlQueriesRan.some((q) => q.includes('FROM User '))).toBeFalsy();
+      expect(sfdcManager.soqlQueriesRan.some((q) => q.includes('IN ()'))).toBeFalsy();
+    });
+  });
+
+  describe('Specific test for DatasetObject', () => {
+    const dataset = new DatasetObject();
+    it('creates fields, layouts and web links with (empty) dependencies using the real data factory', async () => {
+      // Regression test: the dependencies given to the data factory must have items, relationships and errors,
+      // otherwise the object documentation fails with "Cannot read properties of undefined (reading 'filter')".
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribe({
+        name: 'Account',
+        label: 'Account',
+        labelPlural: 'Accounts',
+        custom: false,
+        customSetting: false,
+        keyPrefix: '001',
+        fields: [ { name: 'Id', label: 'Account ID', type: 'id', nillable: false, unique: false } ],
+        recordTypeInfos: [],
+        childRelationships: []
+      });
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition ', [{
+        Id: '01', DurableId: 'Account', DeveloperName: 'Account', NamespacePrefix: null, ExternalSharingModel: 'Private', InternalSharingModel: 'Read', LastModifiedDate: 1,
+        ApexTriggers: { records: [] }, FieldSets: { records: [] }, Limits: { records: [] }, ValidationRules: { records: [] },
+        Layouts: { records: [ { Id: '00h000000000001', Name: 'Account Layout', LayoutType: 'Standard' } ] },
+        WebLinks: { records: [ { Id: '00b000000000001', Name: 'My link', Url: 'https://example.com', LinkType: 'url', OpenType: 'newWindow', NamespacePrefix: null } ] }
+      }]);
+      sfdcManager.addSoqlQueryResponse('FROM FieldDefinition ', [ { DurableId: 'Account.Id', QualifiedApiName: 'Id', Description: 'The id', IsIndexed: true } ]);
+      const parameters = new Map<string, unknown>([ [ 'sobject', 'Account' ] ]);
+      const result: any = await dataset.run(sfdcManager, new DataFactory(), new SimpleLoggerMock_DoingNothing(), parameters);
+      expect(result).toBeDefined();
+      expect(result.apiname).toBe('Account');
+      expect(result.standardFields.length).toBe(1);
+      expect(result.standardFields[0].dependencies.hadError).toBe(false);
+      expect(result.standardFields[0].dependencies.using).toEqual([]);
+      expect(result.layouts.length).toBe(1);
+      expect(result.layouts[0].dependencies.hadError).toBe(false);
+      expect(result.webLinks.length).toBe(1);
+      expect(result.webLinks[0].dependencies.hadError).toBe(false);
     });
   });
 
