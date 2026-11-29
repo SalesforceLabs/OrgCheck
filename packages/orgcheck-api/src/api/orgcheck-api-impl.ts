@@ -34,7 +34,7 @@ export class API implements ApiIntf {
      * @type {string}
      * @public
      */
-    public readonly version: string = 'Oxygen [O,8]';
+    public readonly version: string = 'Fluorine [F,9]';
 
     /**
      * @description Numerical representation of the Salesforce API Version we use

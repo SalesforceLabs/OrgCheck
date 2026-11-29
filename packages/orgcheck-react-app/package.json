@@ -1,7 +1,7 @@
 {
   "name": "@orgcheck/react-app",
   "private": true,
-  "version": "8.0.0",
+  "version": "9.0.0",
   "license": "MIT",
   "description": "Org Check React application for analyzing Salesforce org metadata and technical debt.",
   "type": "module",
@@ -31,7 +31,7 @@
     "graphql:schema": "node scripts/get-graphql-schema.mjs"
   },
   "dependencies": {
-    "@orgcheck/api": "8.0.1",
+    "@orgcheck/api": "9.0.0",
     "@salesforce-ux/design-system-2": "^2.264.2",
     "@salesforce/platform-sdk": "^10.24.0",
     "@salesforce/ui-bundle": "^10.24.0",

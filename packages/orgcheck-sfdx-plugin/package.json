@@ -1,7 +1,7 @@
 {
   "name": "@orgcheck/sfdx-plugin",
   "description": "Org Check is an easy-to-install and easy-to-use Salesforce application in order to quickly analyze your org and its technical debt.",
-  "version": "8.0.16",
+  "version": "9.0.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SalesforceLabs/OrgCheck.git",
@@ -10,7 +10,7 @@
   "private": false,
   "dependencies": {
     "@oclif/core": "^4",
-    "@orgcheck/api": "^8.0.1",
+    "@orgcheck/api": "^9.0.0",
     "@salesforce/core": "^9.0.0",
     "@salesforce/sf-plugins-core": "^13",
     "fflate": "^0.8.2",
