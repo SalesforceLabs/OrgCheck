@@ -43,6 +43,13 @@ export function publishIfChanged({ dryRun = false } = {}) {
         for (const line of describeDiff(diff)) {
             console.log(`  ${line}`);
         }
+        if (isAhead(pkg.version, published)) {
+            // A previous run already bumped the version but it has not been published yet.
+            // Bumping again would create one more commit/tag per run, so keep the current version.
+            console.log(`${pkg.name}@${pkg.version} is already ahead of npm (${published}) and not published yet. Skipping the version bump.`);
+            console.log(`Push the commit and tag to main, then run the "Publish to npm" workflow.`);
+            return;
+        }
         publish(pkg, dryRun);
     } finally {
         rmSync(temp, { recursive: true, force: true });
@@ -117,6 +124,25 @@ function assertNextTagIsFree(pkg) {
             `Delete or rename the stale tag, or fix the version, then run the deploy again.`
         );
     }
+}
+
+// True when `local` is a strictly greater X.Y.Z version than `remote`.
+function isAhead(local, remote) {
+    const parse = (version) => {
+        const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+        return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : null;
+    };
+    const a = parse(local);
+    const b = parse(remote);
+    if (!a || !b) {
+        return false;
+    }
+    for (let i = 0; i < 3; i++) {
+        if (a[i] !== b[i]) {
+            return a[i] > b[i];
+        }
+    }
+    return false;
 }
 
 function publishedVersion(name) {
