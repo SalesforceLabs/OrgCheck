@@ -23,7 +23,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static RemoveCommentsFromCode(sourceCode: string): string {
+    public static RemoveCommentsFromCode(sourceCode: string): string {
         return sourceCode?.replaceAll(REGEX_ALLCODE_COMMENTS_AND_NEWLINES, ' ') || '';
     }
 
@@ -34,7 +34,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static RemoveCommentsFromXML(sourceCode: string): string {
+    public static RemoveCommentsFromXML(sourceCode: string): string {
         return sourceCode?.replaceAll(REGEX_XML_COMMENTS_AND_NEWLINES, ' ') || '';
     }
 
@@ -45,7 +45,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static IsInterfaceFromApexCode(sourceCode: string): boolean {
+    public static IsInterfaceFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_ISINTERFACE) !== null || false;
     }
 
@@ -56,7 +56,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static IsEnumFromApexCode(sourceCode: string): boolean {
+    public static IsEnumFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_ISENUM) !== null || false;
     }
 
@@ -67,7 +67,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static FindHardCodedURLs(sourceCode: string): string[] {
+    public static FindHardCodedURLs(sourceCode: string): string[] {
         return sourceCode?.match(REGEX_HARDCODEDURLS) // extract the domains
             ?.filter((domain) => SALESFORCE_DOMAINS.findIndex((sfdomain) => domain.indexOf(sfdomain) >= 0) >= 0)  // filter only the salesforce domains
             .sort() // sorting the domains (if any)
@@ -83,7 +83,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static FindHardCodedIDs(sourceCode: string): string[] {
+    public static FindHardCodedIDs(sourceCode: string): string[] {
         return sourceCode?.match(REGEX_HARDCODEDIDS) // extract the salesforce ids
             ?.map(id => id?.substring(1, id?.length-1)) // remove the surrounding quotes or so
             .sort() // sorting the domains (if any)
@@ -98,7 +98,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static IsTestSeeAllDataFromApexCode(sourceCode: string): boolean {
+    public static IsTestSeeAllDataFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_ISTESTSEEALLDATA) !== null || false;
     }
 
@@ -109,7 +109,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static CountOfAssertsFromApexCode(sourceCode: string): number {
+    public static CountOfAssertsFromApexCode(sourceCode: string): number {
         return sourceCode?.match(REGEX_APEXCODE_TESTNBASSERTS)?.length || 0;
     }
 
@@ -120,7 +120,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static HasSOQLFromApexCode(sourceCode: string): boolean {
+    public static HasSOQLFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_HASSOQL) !== null || false; 
     }
 
@@ -131,7 +131,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static HasDMLFromApexCode(sourceCode: string): boolean {
+    public static HasDMLFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_HASDML) !== null || false;
     }
 }

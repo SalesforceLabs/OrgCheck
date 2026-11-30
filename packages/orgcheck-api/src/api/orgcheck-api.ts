@@ -1,4 +1,4 @@
-import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-limit-usageinformation';
+import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-salesforce-usageinformation';
 import { LoggerSetup } from 'src/api/core/setup/orgcheck-api-setup-logger';
 import { SalesforceManagerSetup } from 'src/api/core/setup/orgcheck-api-setup-salesforcemanager';
 import { StorageSetup } from 'src/api/core/setup/orgcheck-api-setup-storage';

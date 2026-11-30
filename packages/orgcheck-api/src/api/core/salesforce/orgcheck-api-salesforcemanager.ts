@@ -1,5 +1,5 @@
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
-import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-limit-usageinformation';
+import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-salesforce-usageinformation';
 import { DataDependencies } from 'src/api/core/data/orgcheck-api-data-dependencies';
 
 /**

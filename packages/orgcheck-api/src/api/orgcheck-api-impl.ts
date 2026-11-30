@@ -10,7 +10,7 @@ import { RecipeManager } from 'src/api/core/recipe/orgcheck-api-recipemanager-im
 import { RecipeManagerIntf } from 'src/api/core/recipe/orgcheck-api-recipemanager';
 import { SalesforceManager } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager-impl';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
-import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-limit-usageinformation';
+import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-salesforce-usageinformation';
 import { SfdcObject } from 'src/api/data/orgcheck-api-data-object';
 import { SfdcObjectType } from 'src/api/data/orgcheck-api-data-objecttype';
 import { SfdcOrganization } from 'src/api/data/orgcheck-api-data-organization';
