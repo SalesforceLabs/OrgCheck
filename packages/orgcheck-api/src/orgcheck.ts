@@ -15,7 +15,7 @@ export type { SalesforceManagerSetup, SalesforceAuthenticationOptions } from 'sr
 export type { Data, DataWithScore } from 'src/api/core/data/orgcheck-api-data';
 export type { DataMatrixIntf } from 'src/api/core/data/orgcheck-api-data-matrix';
 export type { DataCollectionStatisticsIntf } from 'src/api/core/data/orgcheck-api-data-datacollectionstats';
-export type { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-limit-usageinformation';
+export type { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-salesforce-usageinformation';
 export type { RecipeAliases } from 'src/api/core/recipe/orgcheck-api-recipes-aliases';
 export type { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 export type { Table, ExportedTable } from 'src/ui/table/orgcheck-ui-table';

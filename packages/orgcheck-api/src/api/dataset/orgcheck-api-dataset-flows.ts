@@ -6,7 +6,7 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcFlow, SfdcFlowVersion } from 'src/api/data/orgcheck-api-data-flow';
-import { LFSScanner } from 'src/api/core/salesforce/orgcheck-api-lfs-scanner';
+import { LightningFlowScanner } from 'src/api/core/salesforce/orgcheck-api-salesforce-lightningflowscanner';
 
 // Limited list of known types of Flow ProcessType
 // see all the list at https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_visual_workflow.htm
@@ -126,7 +126,7 @@ export class DatasetFlows implements Dataset {
 
         // Scan flow versions with Lightning Flow Scanner
         logger?.log(`Scanning ${records?.length} flows with Lightning Flow Scanner...`);
-        const lfsViolations = await LFSScanner.scanFlows(records, sfdcManager.caseSafeId);
+        const lfsViolations = await LightningFlowScanner.scanFlows(records, sfdcManager.caseSafeId);
         logger?.log(`LFS gave us ${lfsViolations.size} violations.`);
 
         // Lets parse the flow versions by ourselves
