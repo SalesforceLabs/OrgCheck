@@ -6,7 +6,9 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcObject } from 'src/api/data/orgcheck-api-data-object';
 import { OrgCheckGlobalParameter } from 'src/api/core/orgcheck-api-globalparameter';
+import { SOQL_IDS_PLACEHOLDER } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager-impl';
 
+// Maximum number of shareable entities sent in one EntityLimit query
 const SHAREABLE_ENTITY_BATCH_SIZE = 50;
 
 export class DatasetObjects implements Dataset {
@@ -76,18 +78,6 @@ export class DatasetObjects implements Dataset {
 
         if (isFull === true) {
 
-            const limitQueries: {string: string, tooling: boolean}[] = [];
-            for (let i = 0; i < shareableEntities?.length; i += SHAREABLE_ENTITY_BATCH_SIZE) {
-                const batch = shareableEntities.slice(i, i + SHAREABLE_ENTITY_BATCH_SIZE);
-                limitQueries.push({
-                    string: `SELECT EntityDefinitionId, Type, Max, Remaining `+
-                            `FROM EntityLimit `+
-                            `WHERE EntityDefinitionId IN ('${batch.join("','")}') `+
-                            `AND Type IN ('SharingRules', 'CbsSharingRules') `,
-                    tooling: true
-                });
-            }
-
             const extraResults = await sfdcManager.soqlQuery([
                 {
                     // Get the number of custom fields per object
@@ -131,8 +121,15 @@ export class DatasetObjects implements Dataset {
                             'GROUP BY EntityDefinitionId, Status',
                     tooling: true,
                     queryMoreField: 'CreatedDate' // entityDef does not support calling QueryMore, use the custom instead
-                }, 
-                ...limitQueries
+                }, {
+                    string: `SELECT EntityDefinitionId, Type, Max, Remaining `+
+                            `FROM EntityLimit `+
+                            `WHERE EntityDefinitionId IN (${SOQL_IDS_PLACEHOLDER}) `+
+                            `AND Type IN ('SharingRules', 'CbsSharingRules') `,
+                    ids: shareableEntities,
+                    maxIds: SHAREABLE_ENTITY_BATCH_SIZE,
+                    tooling: true
+                }
             ], logger);
 
             const nbCustomFieldsPerEntity = extraResults[0];
@@ -141,7 +138,7 @@ export class DatasetObjects implements Dataset {
             const nbWorkflowRulesPerEntity = extraResults[3];
             const nbValidationRulesPerEntity = extraResults[4];
             const nbTriggersPerEntity = extraResults[5];
-            const limitsPerEntity = extraResults.slice(6).flat().filter((r) => r.Max !== r.Remaining); // only keep the interesting records
+            const limitsPerEntity = extraResults[6].filter((r: Record<string, unknown>) => r.Max !== r.Remaining); // only keep the interesting records
 
             const SetCounter = (durableId, counterName, value) => {
                 const key = `${durableId}-${counterName}`;

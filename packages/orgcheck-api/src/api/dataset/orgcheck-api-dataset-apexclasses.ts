@@ -7,6 +7,7 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcApexClass, SfdcApexTestMethodResult } from 'src/api/data/orgcheck-api-data-apexclass';
+import { SOQL_IDS_PLACEHOLDER } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager-impl';
 
 export class DatasetApexClasses implements Dataset {
 
@@ -61,33 +62,25 @@ export class DatasetApexClasses implements Dataset {
 
         // Second set of SOQL queries only for the apex classes that are editable
         // This workaround is due to the fact that we can't filter on ApexClassOrTrigger.ManageableState in these queres
-        const apexCodeCoverageQueries: { string: string; queryMoreField: string; tooling: boolean }[] = [];
-        const apexCodeCoverageAggQueries: { string: string; tooling: boolean }[] = [];
-        for (let i = 0; i < apexClassIds?.length; i += 500) {
-            const subsetIds = `'${apexClassIds.slice(i, i + 500).join("','")}'`;
-            apexCodeCoverageQueries.push({
-                string: 'SELECT ApexClassOrTriggerId, ApexTestClassId ' +
-                        'FROM ApexCodeCoverage ' +
-                        `WHERE ApexClassOrTriggerId IN (${subsetIds}) `+
-                        `AND ApexTestClass.ManageableState IN ('installedEditable', 'unmanaged') `+
-                        'GROUP BY ApexClassOrTriggerId, ApexTestClassId ',
-                queryMoreField: 'CreatedDate', 
-                tooling: true
-            });
-            apexCodeCoverageAggQueries.push({
-                string: 'SELECT ApexClassOrTriggerId, NumLinesCovered, ' +
-                            'NumLinesUncovered, Coverage ' +
-                        'FROM ApexCodeCoverageAggregate ' +
-                        `WHERE ApexClassOrTriggerId IN (${subsetIds}) `,
-                tooling: true
-            });
-        }
-        const results2 = await Promise.all([
-            sfdcManager.soqlQuery(apexCodeCoverageQueries, logger),
-            sfdcManager.soqlQuery(apexCodeCoverageAggQueries, logger)
-        ]);
-        const apexCodeCoverageRecords = ([] as Record<string, unknown>[]).concat(...results2[0]);
-        const apexCodeCoverageAggRecords = ([] as Record<string, unknown>[]).concat(...results2[1]);
+        const results2 = await sfdcManager.soqlQuery([{
+            string: 'SELECT ApexClassOrTriggerId, ApexTestClassId ' +
+                    'FROM ApexCodeCoverage ' +
+                    `WHERE ApexClassOrTriggerId IN (${SOQL_IDS_PLACEHOLDER}) `+
+                    `AND ApexTestClass.ManageableState IN ('installedEditable', 'unmanaged') `+
+                    'GROUP BY ApexClassOrTriggerId, ApexTestClassId ',
+            ids: apexClassIds,
+            queryMoreField: 'CreatedDate',
+            tooling: true
+        }, {
+            string: 'SELECT ApexClassOrTriggerId, NumLinesCovered, ' +
+                        'NumLinesUncovered, Coverage ' +
+                    'FROM ApexCodeCoverageAggregate ' +
+                    `WHERE ApexClassOrTriggerId IN (${SOQL_IDS_PLACEHOLDER}) `,
+            ids: apexClassIds,
+            tooling: true
+        }], logger);
+        const apexCodeCoverageRecords = results2[0];
+        const apexCodeCoverageAggRecords = results2[1];
 
         // Create instances of SfdcApexClass
         logger?.log(`Parsing ${apexClassRecords?.length} apex classes...`);

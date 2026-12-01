@@ -868,6 +868,18 @@ describe('tests.api.unit.Datasets', () => {
       expect(sfdcManager.soqlQueriesRan.some((q) => q.includes(`PermissionSetId IN ('PS_A','PS_B')`))).toBeTruthy();
       expect(sfdcManager.soqlQueriesRan.some((q) => q.includes('FROM User ') && q.includes(`Id IN ('001','002')`))).toBeTruthy();
     });
+    it('splits a large list of permission set ids in several queries', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      const bigList = Array.from({ length: 1000 }, (_, i) => `PS${String(i).padStart(13, '0')}`);
+      sfdcManager.addSoqlQueryResponse('SELECT ParentId', bigList.map((id) => ({ ParentId: id, CntRiskyObjectPermissions: 1 })));
+      await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      const psQueries = sfdcManager.soqlQueriesRan.filter((q) => q.includes('PermissionSetId IN ('));
+      expect(psQueries.length).toBeGreaterThan(1);
+      // every id is sent exactly once
+      const sentIds = psQueries.flatMap((q) => Array.from(q.matchAll(/'(PS\d{13})'/g), (m) => m[1]));
+      expect(sentIds.sort()).toEqual([...bigList].sort());
+    });
+
     it('returns no user and does not query the users when nobody is risky', async () => {
       const sfdcManager = new SalesforceManagerMock_SoqlQuery();
       const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());

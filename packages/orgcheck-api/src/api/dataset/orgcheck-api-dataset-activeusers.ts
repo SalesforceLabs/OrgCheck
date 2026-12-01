@@ -6,9 +6,7 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcUser } from 'src/api/data/orgcheck-api-data-user';
-
-// Maximum number of ids sent in one IN clause of a SOQL query
-const BATCH_SIZE = 500;
+import { SOQL_IDS_PLACEHOLDER } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager-impl';
 
 export class DatasetInternalActiveUsers implements Dataset {
 
@@ -243,19 +241,15 @@ export class DatasetExternalActiveRiskyUsers implements Dataset {
 
         // Get the external users that are assigned to at least one the risky object permission sets
         // (the ids are sent by batches, so the counts of a same user may need to be summed)
-        const usersWithRiskyObjectPermissionSetsRecords: Record<string, unknown>[] = [];
-        for (let i = 0; i < riskyObjectPermSetIds.length; i += BATCH_SIZE) {
-            const subsetIds = `'${riskyObjectPermSetIds.slice(i, i + BATCH_SIZE).join("','")}'`;
-            const batchResults = await sfdcManager.soqlQuery([{
-                string: 'SELECT AssigneeId, COUNT(Id) CntRiskyObjectPermissionSets ' +
-                        'FROM PermissionSetAssignment ' +
-                        `WHERE PermissionSetId IN (${subsetIds}) ` +
-                        'AND Assignee.IsActive = true ' +
-                        'AND Assignee.ContactId != NULL ' +
-                        'GROUP BY AssigneeId'
-            }], logger);
-            usersWithRiskyObjectPermissionSetsRecords.push(...(batchResults[0] ?? []));
-        }
+        const usersWithRiskyObjectPermissionSetsRecords: Record<string, unknown>[] = (await sfdcManager.soqlQuery([{
+            string: 'SELECT AssigneeId, COUNT(Id) CntRiskyObjectPermissionSets ' +
+                    'FROM PermissionSetAssignment ' +
+                    `WHERE PermissionSetId IN (${SOQL_IDS_PLACEHOLDER}) ` +
+                    'AND Assignee.IsActive = true ' +
+                    'AND Assignee.ContactId != NULL ' +
+                    'GROUP BY AssigneeId',
+            ids: riskyObjectPermSetIds
+        }], logger))[0];
 
         const usersMap: Map<string, { nbRiskyPermissionSets: number, nbRiskyObjectPermissionSets: number }> = new Map();
 
@@ -292,16 +286,12 @@ export class DatasetExternalActiveRiskyUsers implements Dataset {
 
         // Get information of the risky users (by batches of ids)
         const riskyUserIds = Array.from(usersMap.keys());
-        const riskyUsersDataRecords: Record<string, unknown>[] = [];
-        for (let i = 0; i < riskyUserIds.length; i += BATCH_SIZE) {
-            const subsetIds = `'${riskyUserIds.slice(i, i + BATCH_SIZE).join("','")}'`;
-            const batchResults = await sfdcManager.soqlQuery([{
-                string: 'SELECT Id, Name, ProfileId ' +
-                        'FROM User ' +
-                        `WHERE Id IN (${subsetIds})`
-            }], logger);
-            riskyUsersDataRecords.push(...(batchResults[0] ?? []));
-        }
+        const riskyUsersDataRecords: Record<string, unknown>[] = (await sfdcManager.soqlQuery([{
+            string: 'SELECT Id, Name, ProfileId ' +
+                    'FROM User ' +
+                    `WHERE Id IN (${SOQL_IDS_PLACEHOLDER})`,
+            ids: riskyUserIds
+        }], logger))[0];
 
         // Finally create the risky external users
         logger?.log(`Parsing ${riskyUsersDataRecords.length} user information records...`);

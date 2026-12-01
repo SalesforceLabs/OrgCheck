@@ -2,6 +2,10 @@ import { DataDependencies } from 'src/api/core/data/orgcheck-api-data-dependenci
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
 import { SalesforceUsageInformation } from 'src/api/core/salesforce/orgcheck-api-salesforce-watchdog';
 import { SalesforceManagerIntf, SalesforceMetadataRequest, SalesforceQueryRequest } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
+import { SOQL_IDS_PLACEHOLDER } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager-impl';
+
+// Same budget (in encoded characters) as the real SalesforceManager, so that the mock splits the ids the same way
+const MOCK_MAX_ENCODED_CHARACTERS_IN_QUERY_STRING = 1700;
 
 export class SalesforceManagerMock_DoingNothing implements SalesforceManagerIntf {
     get apiVersion() { return 53; }
@@ -56,17 +60,43 @@ export class SalesforceManagerMock_SoqlQuery extends SalesforceManagerMock_Doing
     return this.#soqlQueriesRan;
   }
 
-  async soqlQuery(queries: any[], _logger: SimpleLoggerIntf) { 
+  async soqlQuery(queries: SalesforceQueryRequest[], _logger: SimpleLoggerIntf) { 
     const soqlQueryResponsesKeys = Array.from(this.#soqlQueryResponses.keys());
-    return queries.map((query: { string: string; }) => { 
-      this.#soqlQueriesRan.push(query?.string);
-      const key = soqlQueryResponsesKeys.find((p) => query?.string?.indexOf(p) !== -1);
-      if (key) {
-        const response = this.#soqlQueryResponses.get(key);
-        return response ?? [];
+    const results: Record<string, unknown>[][] = queries.map(() => []);
+    queries.forEach((request, index) => {
+      // The list of query strings to run for this request (one per batch of ids)
+      const queryStrings: string[] = [];
+      if (!request.ids) {
+        queryStrings.push(request.string);
+      } else if (request.ids.length > 0) {
+        const queryParts = request.string.split(SOQL_IDS_PLACEHOLDER);
+        const numberOfIdsPlaceholders = queryParts.length - 1;
+        const fixedLength = queryParts.reduce((total, part) => total + encodeURIComponent(part).length, 0);
+        const maxIdsInBatch = request.maxIds && request.maxIds > 0 ? request.maxIds : Number.POSITIVE_INFINITY;
+        const substitute = (ids: string[]) => request.string.split(SOQL_IDS_PLACEHOLDER).join(`'${ids.join("','")}'`);
+        let batch: string[] = [];
+        let batchLength = fixedLength;
+        request.ids.forEach((id) => {
+          const idLength = numberOfIdsPlaceholders * encodeURIComponent(`'${id}',`).length;
+          if (batch.length > 0 && (batch.length >= maxIdsInBatch || batchLength + idLength > MOCK_MAX_ENCODED_CHARACTERS_IN_QUERY_STRING)) {
+            queryStrings.push(substitute(batch));
+            batch = [];
+            batchLength = fixedLength;
+          }
+          batch.push(id);
+          batchLength += idLength;
+        });
+        queryStrings.push(substitute(batch));
       }
-      return [];
+      // Run each query string and keep its records for the original request
+      queryStrings.forEach((queryString) => {
+        this.#soqlQueriesRan.push(queryString);
+        const key = soqlQueryResponsesKeys.find((p) => queryString.indexOf(p) !== -1);
+        const records = (key ? this.#soqlQueryResponses.get(key) : undefined) ?? [];
+        results[index] = results[index].concat(records);
+      });
     });
+    return results;
   }
   async describeGlobal(_logger: SimpleLoggerIntf) { return this.#describeGlobal; }
   async describe(_sobjectDevName: string, _logger: SimpleLoggerIntf) { return this.#describe; }

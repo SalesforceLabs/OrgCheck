@@ -9,6 +9,12 @@ import { LargeProcessor } from 'src/api/core/orgcheck-api-processor';
 import { DataDependencies, DataDependencyItem, DataDependencyItemStatus } from 'src/api/core/data/orgcheck-api-data-dependencies';
 
 /**
+ * @description Placeholder used in a SOQL string to tell where the list of ids must be injected
+ * @public
+ */
+export const SOQL_IDS_PLACEHOLDER: string = '{ids}';
+
+/**
  * @description JsForce Query Result
  * @private
  */
@@ -57,13 +63,6 @@ interface JsForceLib {
 const MAX_IDS_IN_DAPI_REQUEST_SIZE: number = 100;
 
 /**
- * @description Maximum number of Ids that is contained per classical SOQL query (the real limit is in number of characters 
- *              of the query, so we can include way more ids than in a DAPI query)
- * @private
- */
-const MAX_IDS_IN_SOQL_REQUEST_SIZE: number = 2000;
-
-/**
  * @description When requesting a lot of dependencies, we will start the nth first, wait for all them to finish, 
  *                  and continue with the next batch
  * @private
@@ -83,6 +82,22 @@ const MAX_ATSCALE_TOOLING_BATCH_SIZE: number = 1000;
  * @private
  */
 const MAX_NOQUERYMORE_BATCH_SIZE: number = 2000;
+
+
+/**
+ * @description Maximum number of characters of a SOQL query string once URL-encoded. JsForce sends the queries with a GET 
+ *                  request (".../query?q=" + encodeURIComponent(soql)). Salesforce recommends limiting the whole URI to 
+ *                  2000 characters (the hard limit is 16,384 bytes for the URI and headers together, but the SOQL can be
+ *                  rejected before that). So the budget is 2000 minus:
+ *                    - about 40 characters for the endpoint (/services/data/vXX.0/tooling/query/?q=)
+ *                    - about 200 characters for the code added by the custom queryMore (MAX(field), WHERE field > value, 
+ *                      ORDER BY, LIMIT) once encoded
+ *                  Note: encodeURIComponent keeps the single quote as is but turns a comma into %2C (3 characters), so a 
+ *                  quoted 15-character Id followed by a comma takes 20 characters, i.e. about 85 Ids per query.
+ * @see https://developer.salesforce.com/docs/atlas.en-us.salesforce_app_limits_cheatsheet.meta/salesforce_app_limits_cheatsheet/salesforce_app_limits_platform_api.htm
+ * @private
+ */
+const MAX_ENCODED_CHARACTERS_IN_QUERY_STRING: number = 1700;
 
 /**
  * @description Maximum batch size when calling the Query api (saleforce can choose to use less). This is only up to the 
@@ -273,13 +288,12 @@ export class SalesforceManager implements SalesforceManagerIntf {
 
     /**
      * @see SalesforceManagerIntf.caseSafeId
-     * @param {string} id - Salesforce ID (15 or 18)
-     * @returns {string} Salesforce ID 15
+     * @param {string} id - Salesforce Id
+     * @returns {string} Salesforce Id case-safed
      * @public
      */
     public caseSafeId(id: string): string {
-        if (id && id?.length === 18) return id.substr(0, 15);
-        return id;
+        return CASE_SAFE_ID(id);
     }
 
     /**
@@ -582,71 +596,138 @@ export class SalesforceManager implements SalesforceManagerIntf {
 
     /**
      * @see SalesforceManagerIntf.soqlQuery
-     * @param {SalesforceQueryRequest[]} queries - List of queries
+     * @param {SalesforceQueryRequest[]} requests - List of queries
      * @param {SimpleLoggerIntf} logger - Logger
      * @returns {Promise<Array<any[]>} List of list records -- order is the same as queries.
      * @throws {SalesforceError} If an error occurs during the query
      * @public
      */
-    public async soqlQuery(queries: SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]> {
+    public async soqlQuery(requests: SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]> {
+
+        // Queries with ids are split into multiple queries (one per batch of ids that fits in the query budget), 
+        //   each one keeping the index of its original request so that we can merge the results 
+        //   back together in the right order.
+        const data: { index: number; request: SalesforceQueryRequest; results?: Record<string, unknown>[] }[] = [];
+        requests.forEach((request, index) => {
+            if (!request.ids) {
+                data.push({ index, request });
+                return;
+            }
+            if (request.ids.length === 0) {
+                data.push({ index, request, results: [] });
+                return;
+            }
+            const queryParts = request.string.split(SOQL_IDS_PLACEHOLDER);
+            const numberOfIdsPlaceholders = queryParts.length - 1;
+            if (numberOfIdsPlaceholders < 1) {
+                throw new SalesforceError(
+                    `The query <${request.string}> does not have the placeholder <${SOQL_IDS_PLACEHOLDER}> but the ids are specified in the request.`,
+                    'SoqlQueryMissingIdsPlaceholder',
+                    {
+                        'SoqlQuery': request.string ?? '(empty)',
+                        'Tooling': request.tooling,
+                        'Ids': request.ids.join(', '),
+                        'Cause': `Missing placeholder <${SOQL_IDS_PLACEHOLDER}> in the query`,
+                        'Where': 'SalesforceManagerImpl.soqlQuery'
+                    }
+                );
+            }
+            const maxIdsInBatch = request.maxIds && request.maxIds > 0 ? request.maxIds : Number.POSITIVE_INFINITY;
+            const fixedLength = queryParts.reduce((total, part) => total + encodeURIComponent(part).length, 0);
+            let batch: string[] = [];
+            let batchLength = fixedLength;
+            request.ids.forEach((id) => {
+                // Quoted id followed by a comma, repeated in every placeholder
+                const idLength = numberOfIdsPlaceholders * encodeURIComponent(`'${id}',`).length;
+                if (fixedLength + idLength > MAX_ENCODED_CHARACTERS_IN_QUERY_STRING) {
+                    throw new SalesforceError(
+                        `The query <${request.string}> has too many characters and cannot be executed with the id <${id}>.`,
+                        'SoqlQueryTooManyCharacters',
+                        {
+                            'SoqlQuery': request.string ?? '(empty)',
+                            'Tooling': request.tooling,
+                            'Id': id,
+                            'Cause': `Too many characters in the query string`,
+                            'Where': 'SalesforceManagerImpl.soqlQuery'
+                        }
+                    );
+                }
+                if (batch.length > 0 && (batch.length >= maxIdsInBatch || batchLength + idLength > MAX_ENCODED_CHARACTERS_IN_QUERY_STRING)) {
+                    data.push({ index, request: { ...request, string: SUBSTITUTE_IDS_PLACEHOLDER(request.string, batch) } });
+                    batch = [];
+                    batchLength = fixedLength;
+                }
+                batch.push(id);
+                batchLength += idLength;
+            });
+            data.push({ index, request: { ...request, string: SUBSTITUTE_IDS_PLACEHOLDER(request.string, batch) } });
+        });
+
         // Now we can start, log some message
-        logger?.log(`Preparing ${queries?.length} SOQL ${queries?.length>1?'queries':'query'}...`);
-        let nbRecords = 0, nbQueryMore = 0;
-        const pendingEntities: Set<string> = new Set(), 
-              doneEntities: Set<string> = new Set(), 
-              errorEntities: Set<string> = new Set();
+        logger?.log(`Preparing ${data?.length} SOQL ${data?.length>1?'queries':'query'}...`);
+        let nbRecords = 0, nbQueryMore = 0, pendingQueries = 0, doneQueries = 0, errorQueries = 0;
         const errors: Error[] = [];
         const updateLogInformation = () => {
-            logger?.log(`Processing ${queries?.length} SOQLs, 🧮 Records=${nbRecords}, 📣 QueryMoreCalls=${nbQueryMore}, 🏃‍♀️‍➡️ Pending=${pendingEntities?.size}, ✅ Done=${doneEntities?.size}, ❌ Error=${errorEntities?.size}...`);
+            logger?.log(
+                `Processing ${data?.length} SOQLs, `+
+                `🧮 Records=${nbRecords}, `+
+                `📣 QueryMoreCalls=${nbQueryMore}, `+
+                `🏃‍♀️‍➡️ Pending=${pendingQueries}, `+
+                `✅ Done=${doneQueries}, `+
+                `❌ Error=${errorQueries}...`
+            );
         }
         const updateLogInformationOnQuery = (nbRec: number) => {
             nbQueryMore++; 
             nbRecords += nbRec;
             updateLogInformation();
         }
-            // We'll run the queries in parallel, each query will be mapped as a promise and ran with Promise.allSettled() (and not all() to make sure we properly finish all promises)
-        const allSettledPromisesResult = await Promise.allSettled(queries.map(async (query) => {
-            // Dynamically get the entityName of the Query
-            const str = query.string.lastIndexOf('FROM ')+5;
-            const end = query.string.indexOf(' ', str);
-            const entityName = query.string.substring(str, end === -1 ? query.string?.length : end);
-            pendingEntities.add(entityName);
-            // Are we doing a custom Query More?
+
+        // We'll run the queries in parallel, each query will be mapped as a promise and ran with Promise.allSettled() (and not all() to make sure we properly finish all promises)
+        const allSettledPromisesResult = await Promise.allSettled(data.map(async (d) => {
+            if (d.results) {
+                // This query was already executed and has no ids, so we can just return the results
+                return { records: d.results, index: d.index };
+            }
             let records: Record<string, unknown>[] = [];
+            // Are we doing a custom Query More?
             try {
-                if (query.queryMoreField) {
+                pendingQueries++;
+                if (d.request.queryMoreField) {
                     // yes!! do the custom one based on Ids (for non aggregate queries) -- In case the query does not support queryMore we have an alternative, based on ids
-                    records = await this._customSOQLQuery(query.tooling, query.string, query.queryMoreField, updateLogInformationOnQuery);
+                    records = await this._customSOQLQuery(d.request.tooling, d.request.string, d.request.queryMoreField, updateLogInformationOnQuery);
                 } else {
                     // no!!! use the standard one
-                    records = await this._standardSOQLQuery(query.tooling, query.string, query.byPasses, updateLogInformationOnQuery);
+                    records = await this._standardSOQLQuery(d.request.tooling, d.request.string, d.request.byPasses, updateLogInformationOnQuery);
                 }
-                doneEntities.add(entityName)
+                doneQueries++;
             } catch (error) {
-                errorEntities.add(entityName);
+                errorQueries++;
                 errors.push(error);
             } finally {
-                pendingEntities.delete(entityName);
+                pendingQueries--;
                 updateLogInformation();
             }
-            return records;
+            return { records: records, index: d.index };
         }));
-        logger?.log(`Done running ${queries?.length} SOQL ${queries?.length>1?'queries':'query'}.`);
+        logger?.log(`Done running ${data?.length} SOQL ${data?.length > 1 ? 'queries' : 'query'}.`);
         // if errors has at least one item, it means one of the Promises failed
         if (errors?.length > 0) {
             logger?.log(`❌ We had ${errors.length} errors during soqlQuery: ${errors.map((e,i) => (`${i}: ${e?.message}`)).join(', ')}`);
             throw errors[0];
         }
-        // at this point all promises have been settled (or 'successful' if you)
-        const results = allSettledPromisesResult.filter((result) => result.status === 'fulfilled')
-                                                .map((result) => result.value); // filter just to make sure we have only the fulfilled ones!
-        // return the results
+        // return the results (only the fulfilled ones!) merged back in the order of the requests
+        const results: Record<string, unknown>[][] = Array.from({ length: requests.length }, () => []);
+        allSettledPromisesResult.filter((result) => result.status === 'fulfilled')
+            .map((result) => result.value).forEach(({ index, records }) => {
+               results[index] = results[index].length === 0 ? records : results[index].concat(records);
+            });
         return results;
     }
 
     /**
      * @description Method to call a list of SOSL queries (tooling or not)
-     * @param {SalesforceQueryRequest | any[]} queries - List of queries
+     * @param {SalesforceQueryRequest[]} queries - List of queries
      * @param {SimpleLoggerIntf} logger - Logger
      * @returns {Promise<Array<any[]>} List of list records -- order is the same as queries.
      * @throws {SalesforceError} If an error occurs during the query
@@ -810,8 +891,8 @@ export class SalesforceManager implements SalesforceManagerIntf {
                     // multiple response in one batch
                     successBody.records.forEach((r: Record<string, unknown>) => { 
                         // Manipulate only ID15s
-                        const id = this.caseSafeId(r.MetadataComponentId as string);
-                        const refId = this.caseSafeId(r.RefMetadataComponentId as string);
+                        const id = CASE_SAFE_ID(r.MetadataComponentId as string);
+                        const refId = CASE_SAFE_ID(r.RefMetadataComponentId as string);
                         // Add the dependency relationship to the list
                         addRelationShip(id, refId);
                         // Add the dependency item to the list
@@ -846,28 +927,25 @@ export class SalesforceManager implements SalesforceManagerIntf {
             extender(
                 // addUsing function to add a "using item" to the dependencies records
                 (id, usedId, usedName, usedType) => {
-                    addRelationShip(this.caseSafeId(id), this.caseSafeId(usedId));
-                    addItem(this.caseSafeId(usedId), usedName, usedType);
+                    addRelationShip(CASE_SAFE_ID(id), CASE_SAFE_ID(usedId));
+                    addItem(CASE_SAFE_ID(usedId), usedName, usedType);
                 },
                 // addReferenced function to add a "referencing item" to the dependencies records
                 (id, referencingId, referencingName, referencingType) => {
-                    addRelationShip(this.caseSafeId(referencingId), this.caseSafeId(id));
-                    addItem(this.caseSafeId(referencingId), referencingName, referencingType);
+                    addRelationShip(CASE_SAFE_ID(referencingId), CASE_SAFE_ID(id));
+                    addItem(CASE_SAFE_ID(referencingId), referencingName, referencingType);
                 }
             );
         }
         // Additional processing for flow versions
         if (flowVersionIds.size > 0) {
-            const flowVersions = await this.soqlQuery(
-                SPLIT_IN_CHUNKS(Array.from(flowVersionIds), MAX_IDS_IN_SOQL_REQUEST_SIZE).map((idsChunk) => ({
-                    string: `SELECT Id, VersionNumber, Status `+
-                            `FROM Flow `+
-                            `WHERE Id IN ('${idsChunk.join("','")}')`,
-                    tooling: true,
-                })), logger);
-            const flowVersionRecords = flowVersions.flat();
+            const flowVersionRecords = (await this.soqlQuery([{
+                string: `SELECT Id, VersionNumber, Status FROM Flow WHERE Id IN (${SOQL_IDS_PLACEHOLDER})`,
+                tooling: true,
+                ids: Array.from(flowVersionIds)
+            }], logger))[0];
             flowVersionRecords.forEach((record) => {
-                const id = this.caseSafeId(record.Id as string);
+                const id = CASE_SAFE_ID(record.Id as string);
                 const flowVersionItem = dependencyItems.get(id);
                 if (flowVersionItem) {
                     flowVersionItem.name = `${flowVersionItem.name} (${record.VersionNumber} - ${record.Status})`;
@@ -1272,4 +1350,21 @@ const ACTIVITY_OBJECT_THAT_SHOULD_BE_RETURNED_BY_DESCRIBE: Record<string, unknow
     customSetting: false,
     custom: false,
     keyPrefix: '00T'
+};
+
+/**
+ * @description Case a DAFE ID to its 15-character version
+ * @private
+ */
+const CASE_SAFE_ID = (id: string): string => {
+    if (id && id?.length === 18) return id.substr(0, 15);
+    return id;
+};
+
+/**
+ * @description Substitute all the ids placeholders in a SOQL query with the given list of ids
+ * @private
+ */
+const SUBSTITUTE_IDS_PLACEHOLDER = (query: string, ids: string[]): string => {
+    return query.split(SOQL_IDS_PLACEHOLDER).join(`'${ids.join("','")}'`);
 };

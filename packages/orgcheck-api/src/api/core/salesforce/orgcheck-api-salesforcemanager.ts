@@ -38,6 +38,22 @@ export interface SalesforceQueryRequest {
      * @readonly
      */
     queryMoreField?: string;
+
+    /**
+     * @description List of Ids to inject in the {ids} placeholder of the SOQL string
+     * @type {string[]} [ids]
+     * @public
+     * @readonly
+     */
+    ids?: string[];
+
+    /**
+     * @description Optional maximum number of Ids per SOQL query, on top of the size budget
+     * @type {number} [maxIds]
+     * @public
+     * @readonly
+     */
+    maxIds?: number;
 }
 
 /**
@@ -90,9 +106,9 @@ export interface SalesforceManagerIntf {
     apiVersion: number;
 
     /**
-     * @description Make sure the given Salesforce Id is an ID15
-     * @param {string} id - Salesforce ID 15 or 18
-     * @returns {string} Salesforce ID 15
+     * @see SalesforceManagerIntf.caseSafeId
+     * @param {string} id - Salesforce Id
+     * @returns {string} Salesforce Id case-safed
      * @public
      */
     caseSafeId(id: string): string;
@@ -134,25 +150,25 @@ export interface SalesforceManagerIntf {
 
     /**
      * @description Method to call a list of SOQL queries (tooling or not)
-     * @param {SalesforceQueryRequest | any[]} queries - Array of queries to be called
+     * @param {SalesforceQueryRequest[]} requests - Array of queries to be called
      * @param {SimpleLoggerIntf} logger - Logger to use
      * @returns {Promise<Array<any[]>} Results of the called queries
      * @throws {SalesforceError} If an error occurs during the query
      * @async
      * @public
      */
-    soqlQuery(queries: SalesforceQueryRequest | SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]>;
+    soqlQuery(requests: SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]>;
 
     /**
      * @description Method to call a list of SOSL queries (tooling or not)
-     * @param {SalesforceQueryRequest | any[]} queries - Array of queries to be called
+     * @param {SalesforceQueryRequest[]} requests - Array of requests to be called
      * @param {SimpleLoggerIntf} logger - Logger to use
      * @returns {Promise<Array<any[]>>} Results of the called queries
      * @throws {SalesforceError} If an error occurs during the query
      * @async
      * @public
      */
-    soslQuery(queries: SalesforceQueryRequest | SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]>;
+    soslQuery(requests: SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]>;
 
     /**
      * @param {string[]} ids - Array of Salesforce Ids
