@@ -1,7 +1,7 @@
 import { isLocalSalesforceDevHost, rememberSalesforceInstanceUrl } from '@/lib/oauth';
 import { setOrgInstanceUrl } from '@/lib/org-instance-url';
 import { createOrgScopedStorage } from '@/lib/org-cache-storage';
-import 'xlsx/dist/xlsx.mini.min.js';
+import * as sheetJsModule from 'xlsx/dist/xlsx.mini.min.js';
 import * as fflate from 'fflate';
 import {
   ApiFactory,
@@ -65,8 +65,11 @@ function attachGlobals(): void {
       'jsforce browser bundle is not loaded. Ensure public/jsforce.min.js is included before the app.'
     );
   }
-  const sheetJs = (globalThis as typeof globalThis & { XLSX?: unknown }).XLSX;
-  if (!sheetJs) {
+  // When bundled as CommonJS, the SheetJS UMD fills `exports` but sets window.XLSX
+  // to an empty object, so the global must come from the module exports.
+  const sheetJsExports = sheetJsModule as { utils?: unknown; default?: { utils?: unknown } };
+  const sheetJs = sheetJsExports.utils ? sheetJsExports : sheetJsExports.default;
+  if (!sheetJs?.utils) {
     throw new Error('XLSX library is not available.');
   }
   root.XLSX = sheetJs;

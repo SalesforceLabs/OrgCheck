@@ -13,6 +13,10 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
+declare module 'xlsx/dist/xlsx.mini.min.js' {
+  export * from 'xlsx';
+}
+
 interface SfdcEnv {
   basePath?: string;
   accessToken?: string;
