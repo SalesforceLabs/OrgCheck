@@ -36,8 +36,8 @@ Filename of the XLSX output
 # flags.invalidate-cache.summary
 Make sure the entries you need from the cache are flushed before starting
 
-
-
+# flags.disable-version-check.summary
+Disable the version auto check with NPMjs server
 
 
 

@@ -5,7 +5,7 @@ import orgcheck from '@orgcheck/api';
 import { OrgCheckSfPluginLoadThirdParties } from './orgcheck-sfplugin-thirdparties.js';
 import { OrgCheckSfPluginLoggerSetup } from './orgcheck-sfplugin-logger-setup.js';
 import { OrgCheckSfPluginStorageSetup } from './orgcheck-sfplugin-storage-setup.js';
-import { ifCurrentVersionIsNPMVersion } from './orgcheck-sfplugin-version-check.js';
+import { checkLatestVersion } from './orgcheck-sfplugin-version-check.js';
 
 /**
  * @description Wildcard used by Org Check recipes to mean "all values"
@@ -196,6 +196,11 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
       char: 'i',
       required: false,
       summary: messages.getMessage('flags.invalidate-cache.summary')
+    }),
+    'disable-version-check': Flags.boolean({
+      char: 'v',
+      required: false,
+      summary: messages.getMessage('flags.disable-version-check.summary')
     })
   };
 
@@ -206,13 +211,18 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
    */
   public async run(): Promise<CheckResult> {
     
-    if (await ifCurrentVersionIsNPMVersion(this.ctor.plugin?.version) === false) {
-      this.warn('Your version of the Org Check plugin is not the latest version available. Please update to the latest version.');
-    } else {
-      this.logSuccess(`Your version of the Org Check plugin ${this.ctor.plugin?.version} is the latest version available.`);
-    }
-
     const { flags } = await this.parseFlags();
+
+    if (flags['disable-version-check'] !== true) {
+      const checkVersionResult = await checkLatestVersion(this.ctor.plugin?.version);
+      if (checkVersionResult.isSuccess === false) {
+        this.warn(`We could not check the latest version of the Org Check plugin: ${checkVersionResult.errorMessage}`);
+      } else if (checkVersionResult.isLatest === false) {
+        this.warn(`Your version of the Org Check plugin ${this.ctor.plugin?.version} is not the latest version available (${checkVersionResult.latestVersion}). Consider updating to the latest version.`);
+      } else {
+        this.logSuccess(`Your version of the Org Check plugin ${this.ctor.plugin?.version} is the latest version available.`);
+      }
+    }
 
     // Initialize some variables
     const connection: Connection = flags['target-org'].getConnection(undefined);
