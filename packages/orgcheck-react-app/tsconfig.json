@@ -22,6 +22,7 @@
 
     /* Path mapping */
     "paths": {
+      "@orgcheck/api": ["../orgcheck-api/dist/orgcheck.d.ts"],
       "@/*": ["./src/*"],
       "@api/*": ["./src/api/*"],
       "@components/*": ["./src/components/*"],

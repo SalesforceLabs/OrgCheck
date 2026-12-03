@@ -181,7 +181,13 @@ export default function OAuthLogin({ initialError }: { initialError?: string }) 
                         <li>Perform requests at any time</li>
                       </ul>
                     </li>
-                    <li>Make sure the <b>Require Proof Key for Code Exchange (PKCE)..."</b> checkbox is ticked</li>
+                    <li>In the <b>Security</b> settings:
+                      <ul className="slds-list_dotted">
+                        <li>Untick the <b>Require secret for Web Server Flow</b> checkbox</li>
+                        <li>Untick the <b>Require secret for Refresh Token Flow</b> checkbox</li>
+                        <li>Make sure the <b>Require Proof Key for Code Exchange (PKCE)...</b> checkbox is ticked</li>
+                      </ul>
+                    </li>
                   </ul>
                 </li>
                 <li>Hit the <b>create button</b> to create the External Client App in your Salesforce organization.</li>

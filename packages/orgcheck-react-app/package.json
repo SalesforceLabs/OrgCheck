@@ -13,7 +13,7 @@
     "verify": "yarn verify:lint",
     "build": "yarn build:vite",
     "test": "yarn test:vitest",
-    "run": "yarn run:preview",
+    "launch": "yarn launch:preview",
 
     "verify:lint": "eslint .",
 
@@ -23,9 +23,9 @@
     "test:vitest": "vitest run",
     "test:vitest:watch": "vitest",
 
-    "run:dev": "node scripts/copy-vendor.mjs && vite",
-    "run:dev:design": "node scripts/copy-vendor.mjs && vite --mode design",
-    "run:preview": "vite preview",
+    "launch:dev": "node scripts/copy-vendor.mjs && vite",
+    "launch:dev:design": "node scripts/copy-vendor.mjs && vite --mode design",
+    "launch:preview": "vite preview",
 
     "graphql:codegen": "graphql-codegen",
     "graphql:schema": "node scripts/get-graphql-schema.mjs"

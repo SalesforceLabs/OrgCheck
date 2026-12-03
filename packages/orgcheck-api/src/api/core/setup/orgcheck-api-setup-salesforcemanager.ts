@@ -1,9 +1,7 @@
 export interface SalesforceAuthenticationOptions {
-    accessToken?: string; 
-    clientId?: string; 
-    clientSecret?: string; 
-    redirectUri?: string;
-    loginUrl?: string;
+    accessToken: string; 
+    instanceUrl?: string;
+    version?: string;
 }
 
 export interface SalesforceManagerSetup {

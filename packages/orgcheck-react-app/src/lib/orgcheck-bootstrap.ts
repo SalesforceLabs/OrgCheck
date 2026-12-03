@@ -11,11 +11,12 @@ import {
   type ApiIntf,
   type ExportedTable,
   type LoggerSetup,
+  type SortOrder,
   type Table,
 } from '@orgcheck/api';
 
 export { Recipes, Rules, TableUtils };
-export type { ApiIntf, ExportedTable, Table };
+export type { ApiIntf, ExportedTable, SortOrder, Table };
 
 type SpinnerLike = {
   open: () => void;
@@ -79,23 +80,6 @@ function orgIdFromAccessToken(accessToken: string): string | undefined {
   return undefined;
 }
 
-async function resolveSalesforceOrgId(
-  connection: JsForceConnection,
-  accessToken: string
-): Promise<string> {
-  const fromToken = orgIdFromAccessToken(accessToken);
-  if (fromToken) return fromToken;
-
-  const result = await connection.query?.('SELECT Id FROM Organization LIMIT 1');
-  const orgId = result?.records?.[0]?.Id;
-  if (!orgId) {
-    throw new Error(
-      'Unable to resolve the Salesforce organization Id, so the data cache cannot be isolated.'
-    );
-  }
-  return orgId;
-}
-
 export async function createOrgCheckApi(
   session: { accessToken: string; instanceUrl: string },
   loggers: OrgCheckLoggers
@@ -157,14 +141,14 @@ export async function createOrgCheckApi(
   };
 
   try {
-    const connection = new jsforce.Connection({
-      accessToken: auth.accessToken,
-      instanceUrl: auth.instanceUrl,
-      maxRequest: 15,
-    });
-    const orgId = await resolveSalesforceOrgId(connection, session.accessToken);
+    const orgId = orgIdFromAccessToken(auth.accessToken) ?? 'unknown-org';
     return ApiFactory.create({
-      salesforce: { connection },
+      salesforce: { 
+        authenticationOptions: {
+          accessToken: auth.accessToken,
+          instanceUrl: auth.instanceUrl
+        }
+      },
       storage: createOrgScopedStorage(orgId),
       logSettings,
     });

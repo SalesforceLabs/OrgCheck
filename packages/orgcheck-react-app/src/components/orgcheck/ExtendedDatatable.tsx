@@ -8,7 +8,12 @@ import DependencyLink from '@/components/orgcheck/DependencyLink';
 import DependencyViewer from '@/components/orgcheck/DependencyViewer';
 import ExportButton from '@/components/orgcheck/ExportButton';
 import BooleanToggle from '@/components/orgcheck/BooleanToggle';
-import { TableUtils, type ExportedTable, type Table as OrgTable } from '@/lib/orgcheck-bootstrap';
+import {
+  TableUtils,
+  type ExportedTable,
+  type SortOrder,
+  type Table as OrgTable,
+} from '@/lib/orgcheck-bootstrap';
 import {
   asBoolean,
   asNumber,
@@ -239,10 +244,11 @@ export default function ExtendedDatatable({
                       if (!current.working) return current;
                       const next = cloneTable(current.working);
                       if (next.orderIndex === index) {
-                        next.orderSort = next.orderSort === 'asc' ? 'desc' : 'asc';
+                        // SortOrder is exported by the API as a type only, so use its string values
+                        next.orderSort = (next.orderSort === 'asc' ? 'desc' : 'asc') as SortOrder;
                       } else {
                         next.orderIndex = index;
-                        next.orderSort = 'asc';
+                        next.orderSort = 'asc' as SortOrder;
                       }
                       TableUtils.sort(next, next.orderIndex, next.orderSort);
                       TableUtils.filter(next, current.search);
