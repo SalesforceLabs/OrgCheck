@@ -52,7 +52,7 @@ export class RecipeLightningAuraComponents implements ServedRecipe<SfdcLightning
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!components) throw new Error(`RecipeLightningAuraComponents: Data from dataset alias 'LIGHTNINGAURACOMPONENTS' was undefined.`);
+        if (!components) throw new Error(`RecipeLightningAuraComponents: Data from 🔖 dataset 'LIGHTNINGAURACOMPONENTS' was undefined.`);
 
         // Filter data
         const array: SfdcLightningAuraComponent[] = [];

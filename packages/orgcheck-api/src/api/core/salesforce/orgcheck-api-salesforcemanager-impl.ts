@@ -669,12 +669,12 @@ export class SalesforceManager implements SalesforceManagerIntf {
         const errors: Error[] = [];
         const updateLogInformation = () => {
             logger?.log(
-                `Processing ${data?.length} SOQLs, `+
+                `🎁 Queries=${data?.length}, `+
                 `🧮 Records=${nbRecords}, `+
-                `📣 QueryMoreCalls=${nbQueryMore}, `+
-                `🏃‍♀️‍➡️ Pending=${pendingQueries}, `+
-                `✅ Done=${doneQueries}, `+
-                `❌ Error=${errorQueries}...`
+                `📣 QueryMore=${nbQueryMore}, `+
+                `⏳ Pending=${pendingQueries}, `+
+                `✅ Success=${doneQueries}, `+
+                `❌ Errors=${errorQueries}...`
             );
         }
         const updateLogInformationOnQuery = (nbRec: number) => {
@@ -807,7 +807,14 @@ export class SalesforceManager implements SalesforceManagerIntf {
                 } finally {
                     // Update the stats
                     nbPending--;
-                    logger?.log(`${label} progress: 🧮 Total=${bodies.length}, ✅ BatchesDone=${batchCount}, 🏃‍♀️‍➡️ Pending=${nbPending}, ✅ Done=${nbDone}, ❌ Errors=${nbErrors}`);
+                    logger?.log(
+                        `${label}, `+
+                        `🧮 Total=${bodies.length}, `+
+                        `📣 Batch=${batchCount}, `+
+                        `⏳ Pending=${nbPending}, `+
+                        `✅ Success=${nbDone}, `+
+                        `❌ Errors=${nbErrors}`
+                    );
                 }
             }));
             allResults.push(...(results.filter((result) => result !== undefined) as R[])); // only add the non empty results

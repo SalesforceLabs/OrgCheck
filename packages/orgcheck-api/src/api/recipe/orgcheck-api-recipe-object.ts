@@ -119,12 +119,12 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
         const customFields = ingredients.get(DatasetAliases.CUSTOMFIELDS) as Map<string, SfdcField>;
 
         // Checking data
-        if (!types) throw new Error(`RecipeObject: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!object) throw new Error(`RecipeObject: Data from dataset alias 'OBJECT' was undefined.`);
-        if (!apexTriggers) throw new Error(`RecipeObject: Data from dataset alias 'APEXTRIGGERS' was undefined.`);
-        if (!workflowRules) throw new Error(`RecipeObject: Data from dataset alias 'WORKFLOWS' was undefined.`);
-        if (!pages) throw new Error(`RecipeObject: Data from dataset alias 'LIGHTNINGPAGES' was undefined.`);
-        if (!customFields) throw new Error(`RecipeObject: Data from dataset alias 'CUSTOMFIELDS' was undefined.`);
+        if (!types) throw new Error(`RecipeObject: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!object) throw new Error(`RecipeObject: Data from 🔖 dataset 'OBJECT' was undefined.`);
+        if (!apexTriggers) throw new Error(`RecipeObject: Data from 🔖 dataset 'APEXTRIGGERS' was undefined.`);
+        if (!workflowRules) throw new Error(`RecipeObject: Data from 🔖 dataset 'WORKFLOWS' was undefined.`);
+        if (!pages) throw new Error(`RecipeObject: Data from 🔖 dataset 'LIGHTNINGPAGES' was undefined.`);
+        if (!customFields) throw new Error(`RecipeObject: Data from 🔖 dataset 'CUSTOMFIELDS' was undefined.`);
 
         // Augment data
         const typeRef = types.get(object.typeId);

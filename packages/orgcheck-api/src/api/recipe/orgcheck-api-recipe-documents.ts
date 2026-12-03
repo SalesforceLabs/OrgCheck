@@ -52,7 +52,7 @@ export class RecipeDocuments implements ServedRecipe<SfdcDocument[], Table> {
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!documents) throw new Error(`RecipeDocuments: Data from dataset alias 'DOCUMENTS' was undefined.`);
+        if (!documents) throw new Error(`RecipeDocuments: Data from 🔖 dataset 'DOCUMENTS' was undefined.`);
 
         // Filter data
         const array: SfdcDocument[] = [];

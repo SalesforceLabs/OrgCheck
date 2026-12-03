@@ -54,7 +54,7 @@ export class RecipeStaticResources implements ServedRecipe<SfdcStaticResource[],
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!staticResources) throw new Error(`RecipeStaticResources: Data from dataset alias 'STATICRESOURCES' was undefined.`);
+        if (!staticResources) throw new Error(`RecipeStaticResources: Data from 🔖 dataset 'STATICRESOURCES' was undefined.`);
 
         // Augment and filter data
         const array: SfdcStaticResource[] = [];

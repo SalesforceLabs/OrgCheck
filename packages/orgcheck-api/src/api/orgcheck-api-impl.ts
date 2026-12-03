@@ -179,7 +179,7 @@ export class API implements ApiIntf {
         // DO NOT CALL _throwExceptionIfUsageTermsNotAccepted
         const logger = this._loggerFactory?.create('Get Organization Information', false);
         try {
-            logger?.log(`Calling the prepare method for recipe: ${RecipeAliases.ORGANIZATION}`);
+            logger?.log(`Preparing 📔 ${RecipeAliases.ORGANIZATION}`);
             // @ts-expect-error: prepare() returns a broad union type, but ORGANIZATION recipe always resolves to SfdcOrganization at runtime
             const org: SfdcOrganization = (await this._recipeManager.prepare(RecipeAliases.ORGANIZATION, undefined, logger?.toSimpleLogger()));
             this.orgId = org?.id;
@@ -216,7 +216,7 @@ export class API implements ApiIntf {
             logger?.log(`Checking if usage terms were accepted...`);
             await this._throwExceptionIfUsageTermsNotAccepted();
             logger?.log(`Passed the terms checking.`);
-            logger?.log(`Calling the prepare method for recipe: ${RecipeAliases.CURRENT_USER_PERMISSIONS}`);
+            logger?.log(`Preparing 📔 ${RecipeAliases.CURRENT_USER_PERMISSIONS}`);
             // @ts-expect-error: prepare() returns a broad union type, but CURRENT_USER_PERMISSIONS recipe always resolves to Map<string, boolean> at runtime
             const perms: Map = (await this._recipeManager.prepare(RecipeAliases.CURRENT_USER_PERMISSIONS, new Map([
                 [OrgCheckGlobalParameter.SYSTEM_PERMISSIONS_LIST, [ 'ModifyAllData', 'AuthorApex', 'ApiEnabled', 'InstallPackaging' ]]
@@ -372,7 +372,7 @@ export class API implements ApiIntf {
             logger?.log(`Checking if usage terms were accepted...`);
             await this._throwExceptionIfUsageTermsNotAccepted();
             logger?.log(`Passed the terms checking.`);
-            logger?.log(`Calling the prepare method for recipe: ${RecipeAliases.PACKAGES}`);
+            logger?.log(`Preparing 📔 ${RecipeAliases.PACKAGES}`);
             // @ts-expect-error: prepare() returns a broad union type, but PACKAGES recipe always resolves to the expected SfdcPackage data at runtime
             return await this._recipeManager.prepare(RecipeAliases.PACKAGES, undefined, logger?.toSimpleLogger());
         } catch (error) {
@@ -398,7 +398,7 @@ export class API implements ApiIntf {
             logger?.log(`Checking if usage terms were accepted...`);
             await this._throwExceptionIfUsageTermsNotAccepted();
             logger?.log(`Passed the terms checking.`);
-            logger?.log(`Calling the prepare method for recipe: ${RecipeAliases.OBJECT_TYPES}`);
+            logger?.log(`Preparing 📔 ${RecipeAliases.OBJECT_TYPES}`);
             // @ts-expect-error: prepare() returns a broad union type, but OBJECT_TYPES recipe always resolves to the expected SfdcObjectType data at runtime
             return await this._recipeManager.prepare(RecipeAliases.OBJECT_TYPES, undefined, logger?.toSimpleLogger());
         } catch (error) {
@@ -426,7 +426,7 @@ export class API implements ApiIntf {
             logger?.log(`Checking if usage terms were accepted...`);
             await this._throwExceptionIfUsageTermsNotAccepted();
             logger?.log(`Passed the terms checking.`);
-            logger?.log(`Calling the prepare method for recipe: ${RecipeAliases.OBJECTS_LITE}`);
+            logger?.log(`Preparing 📔 ${RecipeAliases.OBJECTS_LITE}`);
             // @ts-expect-error: prepare() returns a broad union type, but OBJECTS_LITE recipe always resolves to the expected SfdcObject data at runtime
             return await this._recipeManager.prepare(RecipeAliases.OBJECTS_LITE, new Map([
                 [OrgCheckGlobalParameter.PACKAGE_NAME, namespace],
@@ -447,7 +447,7 @@ export class API implements ApiIntf {
     public clearObjects() {
         const logger = this._loggerFactory?.create('Clear Objects from Cache', false);
         try {
-            logger?.log(`Calling the clean method for recipe: ${RecipeAliases.OBJECTS_LITE}`);
+            logger?.log(`Cleaning 📔 ${RecipeAliases.OBJECTS_LITE}`);
             this._recipeManager.clean(RecipeAliases.OBJECTS_LITE);
             logger?.log(`Done.`);
         } catch (error) {
@@ -465,7 +465,7 @@ export class API implements ApiIntf {
     public clearPackages() {
         const logger = this._loggerFactory?.create('Clear Packages from Cache', false);
         try {
-            logger?.log(`Calling the clean method for recipe: ${RecipeAliases.PACKAGES}`);
+            logger?.log(`Cleaning 📔 ${RecipeAliases.PACKAGES}`);
             this._recipeManager.clean(RecipeAliases.PACKAGES);
             logger?.log(`Done.`);
         } catch (error) {
@@ -491,7 +491,7 @@ export class API implements ApiIntf {
             logger?.log(`Checking if usage terms were accepted...`);
             await this._throwExceptionIfUsageTermsNotAccepted();
             logger?.log(`Passed the terms checking.`);
-            logger?.log(`Calling the prepare method for recipe: ${RecipeAliases.USER_ROLES}`);
+            logger?.log(`Preparing 📔 ${RecipeAliases.USER_ROLES}`);
             // @ts-expect-error: prepare() returns a broad union type, but USER_ROLES recipe always resolves to Map<string, SfdcUserRole> at runtime
             const allRoles: Map<string, SfdcUserRole> = (await this._recipeManager.prepare(RecipeAliases.USER_ROLES, undefined, logger?.toSimpleLogger()));
             // Key for artificial ROOT
@@ -551,7 +551,7 @@ export class API implements ApiIntf {
     public cachestampData(alias: RecipeAliases, namespace: string, sobjectType: string, sobject: string): string {
         const logger = this._loggerFactory?.create('Cache Stamp Data', false);
         try {
-            logger?.log(`Calling the cachestamp method for recipe: ${alias} with namespace: ${namespace}, sobjectType: ${sobjectType} and sobject: ${sobject}`);
+            logger?.log(`Cachestamping 📔 ${alias} with namespace: ${namespace}, sobjectType: ${sobjectType} and sobject: ${sobject}`);
             const results = this._recipeManager.cachestamp(alias, new Map([
                 [OrgCheckGlobalParameter.SOBJECT_NAME, sobject],
                 [OrgCheckGlobalParameter.PACKAGE_NAME, namespace],
@@ -580,7 +580,7 @@ export class API implements ApiIntf {
      * @public
      */
     public async prepareData(alias: RecipeAliases, namespace: string, sobjectType: string, sobject: string): Promise<DataWithScore | DataWithScore[] | DataMatrixIntf | Map<string, boolean> | DataCollectionStatisticsIntf[]> {
-        const logger = this._loggerFactory?.create(`Preparing data for recipe: ${alias}`, false);
+        const logger = this._loggerFactory?.create(`Preparing 📔 ${alias}`, false);
         try {
             // Check if usage terms were accepted
             logger?.log(`Checking if usage terms were accepted...`);
@@ -613,7 +613,7 @@ export class API implements ApiIntf {
      * @public
      */
     public async serveData(alias: RecipeAliases, mixture: DataWithScore | DataWithScore[] | DataMatrixIntf | Map<string, boolean> | DataCollectionStatisticsIntf[]): Promise<Table | SfdcObjectAsTable | GlobalViewAsTable | Table[]> {
-        const logger = this._loggerFactory?.create(`Serving data for recipe: ${alias}`, false);
+        const logger = this._loggerFactory?.create(`Serving 📔 ${alias}`, false);
         try {
             // Serve the data
             logger?.log(`Generating the table`);
@@ -636,7 +636,7 @@ export class API implements ApiIntf {
      * @public
      */
     public async exportData(alias: RecipeAliases, plate: Table | SfdcObjectAsTable | GlobalViewAsTable | Table[]): Promise<ExportedTable | ExportedTable[]> {
-        const logger = this._loggerFactory?.create(`Exporting data for recipe: ${alias}`, false);
+        const logger = this._loggerFactory?.create(`Exporting 📔 ${alias}`, false);
         try {
             // Export the data
             logger?.log(`Generating the exported table(s)`);
@@ -676,7 +676,7 @@ export class API implements ApiIntf {
      * @public
      */
     public cleanData(alias: RecipeAliases, namespace: string, sobjectType: string, sobject: string): void {
-        const logger = this._loggerFactory?.create(`Clean Data for recipe: ${alias}`, false);
+        const logger = this._loggerFactory?.create(`Cleaning 📔 ${alias}`, false);
         try {
             // Clean the data
             logger?.log(`Using the following parameters: namespace: ${namespace}, sobjectType: ${sobjectType} and sobject: ${sobject}`);

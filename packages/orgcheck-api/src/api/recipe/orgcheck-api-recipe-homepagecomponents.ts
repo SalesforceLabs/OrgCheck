@@ -49,7 +49,7 @@ export class RecipeHomePageComponents implements ServedRecipe<SfdcHomePageCompon
         const pages = ingredients.get(DatasetAliases.HOMEPAGECOMPONENTS) as Map<string, SfdcHomePageComponent>;
 
         // Checking data
-        if (!pages) throw new Error(`RecipeHomePageComponents: Data from dataset alias 'HOMEPAGECOMPONENTS' was undefined.`);
+        if (!pages) throw new Error(`RecipeHomePageComponents: Data from 🔖 dataset 'HOMEPAGECOMPONENTS' was undefined.`);
 
         // Return data
         return [... pages.values()];

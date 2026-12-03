@@ -53,8 +53,8 @@ export class RecipeUserRoles implements ServedRecipe<SfdcUserRole[], Table> {
         const users = ingredients.get(DatasetAliases.INTERNALACTIVEUSERS) as Map<string, SfdcUser>;
 
         // Checking data
-        if (!userRoles) throw new Error(`RecipeUserRoles: Data from dataset alias 'USERROLES' was undefined.`);
-        if (!users) throw new Error(`RecipeUserRoles: Data from dataset alias 'USERS' was undefined.`);
+        if (!userRoles) throw new Error(`RecipeUserRoles: Data from 🔖 dataset 'USERROLES' was undefined.`);
+        if (!users) throw new Error(`RecipeUserRoles: Data from 🔖 dataset 'USERS' was undefined.`);
 
         // Augment data
         await MediumProcessor.forEach(userRoles, async (userRole: SfdcUserRole) => {

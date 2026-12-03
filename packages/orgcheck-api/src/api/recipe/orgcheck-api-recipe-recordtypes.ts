@@ -63,9 +63,9 @@ export class RecipeRecordType implements ServedRecipe<SfdcRecordType[], Table> {
         const object = OrgCheckGlobalParameter.getSObjectName(parameters);
 
         // Checking data
-        if (!recordTypes) throw new Error(`RecipeRecordTypes: Data from dataset alias 'RECORDTYPES' was undefined.`);
-        if (!types) throw new Error(`RecipeRecordTypes: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!objects) throw new Error(`RecipeRecordTypes: Data from dataset alias 'OBJECTS' was undefined.`);
+        if (!recordTypes) throw new Error(`RecipeRecordTypes: Data from 🔖 dataset 'RECORDTYPES' was undefined.`);
+        if (!types) throw new Error(`RecipeRecordTypes: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!objects) throw new Error(`RecipeRecordTypes: Data from 🔖 dataset 'OBJECTS' was undefined.`);
         
 
         // Augment and filter data

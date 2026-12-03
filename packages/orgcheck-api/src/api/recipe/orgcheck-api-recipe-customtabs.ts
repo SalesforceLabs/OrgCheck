@@ -49,7 +49,7 @@ export class RecipeCustomTabs implements ServedRecipe<SfdcCustomTab[], Table> {
         const pages = ingredients.get(DatasetAliases.CUSTOMTABS) as Map<string, SfdcCustomTab>;
 
         // Checking data
-        if (!pages) throw new Error(`RecipeCustomTabs: Data from dataset alias 'CUSTOMTABS' was undefined.`);
+        if (!pages) throw new Error(`RecipeCustomTabs: Data from 🔖 dataset 'CUSTOMTABS' was undefined.`);
 
         // Return data
         return [... pages.values()];

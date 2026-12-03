@@ -56,9 +56,9 @@ export class RecipeInternalActiveUsers implements ServedRecipe<SfdcUser[], Table
         const permissionSets = ingredients.get(DatasetAliases.PERMISSIONSETS) as Map<string, SfdcPermissionSet>;
 
         // Checking data
-        if (!users) throw new Error(`RecipeInternalActiveUsers: Data from dataset alias 'INTERNALACTIVEUSERS' was undefined.`);
-        if (!profiles) throw new Error(`RecipeInternalActiveUsers: Data from dataset alias 'PROFILES' was undefined.`);
-        if (!permissionSets) throw new Error(`RecipeInternalActiveUsers: Data from dataset alias 'PERMISSIONSETS' was undefined.`);
+        if (!users) throw new Error(`RecipeInternalActiveUsers: Data from 🔖 dataset 'INTERNALACTIVEUSERS' was undefined.`);
+        if (!profiles) throw new Error(`RecipeInternalActiveUsers: Data from 🔖 dataset 'PROFILES' was undefined.`);
+        if (!permissionSets) throw new Error(`RecipeInternalActiveUsers: Data from 🔖 dataset 'PERMISSIONSETS' was undefined.`);
 
         // Augment data
         await MediumProcessor.forEach(users, async (user: SfdcUser) => {
@@ -170,7 +170,7 @@ export class RecipeExternalActiveRiskyUsers implements ServedRecipe<SfdcUser[], 
         const users = ingredients.get(DatasetAliases.EXTERNALACTIVERISKYUSERS) as Map<string, SfdcUser>;
 
         // Checking data
-        if (!users) throw new Error(`RecipeExternalActiveRiskyUsers: Data from dataset alias 'EXTERNALACTIVERISKYUSERS' was undefined.`);
+        if (!users) throw new Error(`RecipeExternalActiveRiskyUsers: Data from 🔖 dataset 'EXTERNALACTIVERISKYUSERS' was undefined.`);
 
         // Return data
         return [... users.values()];

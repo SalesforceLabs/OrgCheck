@@ -62,9 +62,9 @@ export class RecipeCustomFields implements ServedRecipe<SfdcField[], Table> {
         const object = OrgCheckGlobalParameter.getSObjectName(parameters);
 
         // Checking data
-        if (!types) throw new Error(`RecipeCustomFields: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!objects) throw new Error(`RecipeCustomFields: Data from dataset alias 'OBJECTS' was undefined.`);
-        if (!customFields) throw new Error(`RecipeCustomFields: Data from dataset alias 'CUSTOMFIELDS' was undefined.`);
+        if (!types) throw new Error(`RecipeCustomFields: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!objects) throw new Error(`RecipeCustomFields: Data from 🔖 dataset 'OBJECTS' was undefined.`);
+        if (!customFields) throw new Error(`RecipeCustomFields: Data from 🔖 dataset 'CUSTOMFIELDS' was undefined.`);
 
         // Augment and filter data
         const array: SfdcField[] = [];

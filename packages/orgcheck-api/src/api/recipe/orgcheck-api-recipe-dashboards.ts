@@ -50,8 +50,8 @@ export class RecipeDashboards implements ServedRecipe<SfdcDashboard[], Table> {
         const users = ingredients.get(DatasetAliases.INTERNALACTIVEUSERS) as Map<string, SfdcUser>;
 
         // Checking data
-        if (!dashboards) throw new Error(`RecipeDashboards: Data from dataset alias 'DASHBOARDS' was undefined.`);
-        if (!users) throw new Error(`RecipeDashboards: Data from dataset alias 'INTERNALACTIVEUSERS' was undefined.`);
+        if (!dashboards) throw new Error(`RecipeDashboards: Data from 🔖 dataset 'DASHBOARDS' was undefined.`);
+        if (!users) throw new Error(`RecipeDashboards: Data from 🔖 dataset 'INTERNALACTIVEUSERS' was undefined.`);
 
         // Augment data
         await MediumProcessor.forEach(dashboards, async (dashboard: SfdcDashboard) => {

@@ -153,10 +153,10 @@ export class DatasetManager implements DatasetManagerIntf {
      */
     public async run(datasets: Array<string | DatasetRunInformation>, parentLogger?: SimpleLoggerIntf): Promise<Map<string, unknown>> {
         if (datasets === undefined || datasets === null) {
-            throw new TypeError(`The given datasets is not defined.`);
+            throw new TypeError(`The given 🔖 datasets is not defined.`);
         }
         if (datasets instanceof Array === false) {
-            throw new TypeError(`The given datasets is not an instance of Array (typeof= ${typeof datasets}).`);
+            throw new TypeError(`The given 🔖 datasets is not an instance of Array (typeof= ${typeof datasets}).`);
         }
         const data: unknown[] = await InfiniteProcessor.runAll<unknown>(datasets.map((dataset) => async (): Promise<unknown[]> => {
             const alias      = (typeof dataset === 'string' ? dataset : dataset.alias);
@@ -166,7 +166,7 @@ export class DatasetManager implements DatasetManagerIntf {
             if (alreadyCached === false) {
                 // When a parentLogger is given, log dataset progress as messages under the parent section.
                 // Otherwise, create a dedicated section logger for this dataset (existing behaviour).
-                const sectionLogger = parentLogger ? undefined : this.loggerFactory?.create(`Running dataset: ${alias}`, true);
+                const sectionLogger = parentLogger ? undefined : this.loggerFactory?.create(`🔖 ${alias}`, true);
                 const logger: SimpleLoggerIntf | undefined = parentLogger ?? sectionLogger?.toSimpleLogger();
                 let executionPromise: Promise<unknown[]> | undefined;
                 this._datasetPromisesCache.set(cacheKey, (): Promise<unknown[]> => {
@@ -222,7 +222,7 @@ export class DatasetManager implements DatasetManagerIntf {
                 });
             }
             if (alreadyCached === true) {
-                parentLogger?.log(`Dataset "${alias}" was already requested by another recipe; reusing its result.`);
+                parentLogger?.log(`🔖 ${alias} was already requested; reusing.`);
             }
             const datasetPromise = this._datasetPromisesCache.get(cacheKey);
             return datasetPromise ? (await datasetPromise()) : [];
@@ -238,10 +238,10 @@ export class DatasetManager implements DatasetManagerIntf {
      */
     public clean(datasets: Array<string | DatasetRunInformation>) {
         if (datasets === undefined || datasets === null) {
-            throw new TypeError(`The given datasets is not defined.`);
+            throw new TypeError(`The given 🔖 datasets is not defined.`);
         }
         if (datasets instanceof Array === false) {
-            throw new TypeError(`The given datasets is not an instance of Array (typeof= ${typeof datasets}).`);
+            throw new TypeError(`The given 🔖 datasets is not an instance of Array (typeof= ${typeof datasets}).`);
         }
         datasets.forEach((dataset) => {
             try {

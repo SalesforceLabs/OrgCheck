@@ -44,7 +44,7 @@ export class RecipePackages implements Recipe<SfdcPackage[]> {
         const packages = ingredients.get(DatasetAliases.PACKAGES) as Map<string, SfdcPackage>;
 
         // Checking data
-        if (!packages) throw new Error(`RecipePackages: Data from dataset alias 'PACKAGES' was undefined.`);
+        if (!packages) throw new Error(`RecipePackages: Data from 🔖 dataset 'PACKAGES' was undefined.`);
 
         // Return data
         return [... packages.values()];

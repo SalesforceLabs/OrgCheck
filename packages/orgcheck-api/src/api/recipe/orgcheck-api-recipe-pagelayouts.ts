@@ -62,9 +62,9 @@ export class RecipePageLayouts implements ServedRecipe<SfdcPageLayout[], Table> 
         const object = OrgCheckGlobalParameter.getSObjectName(parameters);
 
         // Checking data
-        if (!types) throw new Error(`RecipePageLayouts: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!objects) throw new Error(`RecipePageLayouts: Data from dataset alias 'OBJECTS' was undefined.`);
-        if (!pageLayouts) throw new Error(`RecipePageLayouts: Data from dataset alias 'PAGELAYOUTS' was undefined.`);
+        if (!types) throw new Error(`RecipePageLayouts: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!objects) throw new Error(`RecipePageLayouts: Data from 🔖 dataset 'OBJECTS' was undefined.`);
+        if (!pageLayouts) throw new Error(`RecipePageLayouts: Data from 🔖 dataset 'PAGELAYOUTS' was undefined.`);
 
         // Augment and filter data
         const array: SfdcPageLayout[] = [];

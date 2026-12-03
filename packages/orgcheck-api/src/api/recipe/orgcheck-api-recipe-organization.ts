@@ -44,7 +44,7 @@ export class RecipeOrganization implements Recipe<SfdcOrganization> {
         const organization = ingredients.get(DatasetAliases.ORGANIZATION) as SfdcOrganization;
 
         // Checking data
-        if (!organization) throw new Error(`RecipeOrganization: Data from dataset alias 'ORGANIZATION' was undefined.`);
+        if (!organization) throw new Error(`RecipeOrganization: Data from 🔖 dataset 'ORGANIZATION' was undefined.`);
 
         // Return data
         return organization;

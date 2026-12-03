@@ -46,7 +46,7 @@ export class RecipeSharingRules implements ServedRecipe<SfdcSharingRule[], Table
     public async mix(ingredients: Map<string, unknown>): Promise<SfdcSharingRule[]> {
 
         const sharingRules = ingredients.get(DatasetAliases.SHARINGRULES) as Map<string, SfdcSharingRule>;
-        if (!sharingRules) throw new Error(`RecipeSharingRules: Data from dataset alias 'SHARINGRULES' was undefined.`);
+        if (!sharingRules) throw new Error(`RecipeSharingRules: Data from 🔖 dataset 'SHARINGRULES' was undefined.`);
 
         return Array.from(sharingRules.values());
     }

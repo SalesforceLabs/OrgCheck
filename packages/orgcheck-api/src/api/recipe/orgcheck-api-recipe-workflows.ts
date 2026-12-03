@@ -47,7 +47,7 @@ export class RecipeWorkflows implements ServedRecipe<SfdcWorkflow[], Table> {
         const workflows = ingredients.get(DatasetAliases.WORKFLOWS) as Map<string, SfdcWorkflow>;
 
         // Checking data
-        if (!workflows) throw new Error(`RecipeWorkflows: Data from dataset alias 'WORKFLOWS' was undefined.`);
+        if (!workflows) throw new Error(`RecipeWorkflows: Data from 🔖 dataset 'WORKFLOWS' was undefined.`);
 
         // Return data
         return [... workflows.values()];

@@ -54,7 +54,7 @@ export class RecipePermissionSets implements ServedRecipe<SfdcPermissionSet[], T
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!permissionSets) throw new Error(`RecipePermissionSets: Data from dataset alias 'PERMISSIONSETS' was undefined.`);
+        if (!permissionSets) throw new Error(`RecipePermissionSets: Data from 🔖 dataset 'PERMISSIONSETS' was undefined.`);
 
         // Augment and Filter data
         const array: SfdcPermissionSet[] = [];

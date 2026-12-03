@@ -56,7 +56,7 @@ abstract class AbstractRecipeApexClasses implements ServedRecipe<SfdcApexClass[]
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!apexClasses) throw new Error(`RecipeApexClasses: Data from dataset alias 'APEXCLASSES' was undefined.`);
+        if (!apexClasses) throw new Error(`RecipeApexClasses: Data from 🔖 dataset 'APEXCLASSES' was undefined.`);
 
         // Augment and filter data
         const array: SfdcApexClass[] = [];

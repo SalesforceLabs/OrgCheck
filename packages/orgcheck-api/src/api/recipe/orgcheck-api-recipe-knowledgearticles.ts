@@ -47,7 +47,7 @@ export class RecipeKnowledgeArticles implements ServedRecipe<SfdcKnowledgeArticl
         const articles = ingredients.get(DatasetAliases.KNOWLEDGEARTICLES) as Map<string, SfdcKnowledgeArticle>;
 
         // Checking data
-        if (!articles) throw new Error(`RecipeDocuments: Data from dataset alias 'KNOWLEDGEARTICLES' was undefined.`);
+        if (!articles) throw new Error(`RecipeKnowledgeArticles: Data from 🔖 dataset 'KNOWLEDGEARTICLES' was undefined.`);
 
         // Return data
         return [... articles.values()];

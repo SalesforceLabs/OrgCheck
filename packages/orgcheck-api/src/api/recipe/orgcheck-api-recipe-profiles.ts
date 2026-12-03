@@ -52,7 +52,7 @@ export class RecipeProfiles implements ServedRecipe<SfdcProfile[], Table> {
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!profiles) throw new Error(`RecipeProfiles: Data from dataset alias 'PROFILES' was undefined.`);
+        if (!profiles) throw new Error(`RecipeProfiles: Data from 🔖 dataset 'PROFILES' was undefined.`);
 
         // Filter data
         

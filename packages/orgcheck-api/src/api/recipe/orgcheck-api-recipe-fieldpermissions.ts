@@ -68,9 +68,9 @@ export class RecipeFieldPermissions implements ServedRecipe<DataMatrixIntf, Tabl
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!fieldPermissions) throw new Error(`RecipeFieldPermissions: Data from dataset alias 'FIELDPERMISSIONS' was undefined.`);
-        if (!profiles) throw new Error(`RecipeFieldPermissions: Data from dataset alias 'PROFILES' was undefined.`);
-        if (!permissionSets) throw new Error(`RecipeFieldPermissions: Data from dataset alias 'PERMISSIONSETS' was undefined.`);
+        if (!fieldPermissions) throw new Error(`RecipeFieldPermissions: Data from 🔖 dataset 'FIELDPERMISSIONS' was undefined.`);
+        if (!profiles) throw new Error(`RecipeFieldPermissions: Data from 🔖 dataset 'PROFILES' was undefined.`);
+        if (!permissionSets) throw new Error(`RecipeFieldPermissions: Data from 🔖 dataset 'PERMISSIONSETS' was undefined.`);
 
         // Augment and filter data
         const workingMatrix = DataMatrixFactory.create();

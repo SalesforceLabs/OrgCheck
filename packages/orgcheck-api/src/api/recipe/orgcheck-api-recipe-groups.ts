@@ -51,8 +51,8 @@ abstract class AbstractRecipeGroups implements ServedRecipe<SfdcGroup[], Table> 
         const users = ingredients.get(DatasetAliases.INTERNALACTIVEUSERS) as Map<string, SfdcUser>;
 
         // Checking data
-        if (!groups) throw new Error(`RecipePublicGroups: Data from dataset alias 'PUBLICGROUPSANDQUEUES' was undefined.`);
-        if (!users) throw new Error(`RecipePublicGroups: Data from dataset alias 'INTERNALACTIVEUSERS' was undefined.`);
+        if (!groups) throw new Error(`RecipePublicGroups: Data from 🔖 dataset 'PUBLICGROUPSANDQUEUES' was undefined.`);
+        if (!users) throw new Error(`RecipePublicGroups: Data from 🔖 dataset 'INTERNALACTIVEUSERS' was undefined.`);
 
         // Augment and filter data
         

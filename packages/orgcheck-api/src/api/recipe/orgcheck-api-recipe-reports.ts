@@ -50,8 +50,8 @@ export class RecipeReports implements ServedRecipe<SfdcReport[], Table> {
         const users = ingredients.get(DatasetAliases.INTERNALACTIVEUSERS) as Map<string, SfdcUser>;
 
         // Checking data
-        if (!reports) throw new Error(`RecipeReports: Data from dataset alias 'REPORTS' was undefined.`);
-        if (!users) throw new Error(`RecipeReports: Data from dataset alias 'INTERNALACTIVEUSERS' was undefined.`);
+        if (!reports) throw new Error(`RecipeReports: Data from 🔖 dataset 'REPORTS' was undefined.`);
+        if (!users) throw new Error(`RecipeReports: Data from 🔖 dataset 'INTERNALACTIVEUSERS' was undefined.`);
 
         // Augment data
         await MediumProcessor.forEach(reports, async (report: SfdcReport) => {

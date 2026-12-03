@@ -62,9 +62,9 @@ export class RecipeValidationRules implements ServedRecipe<SfdcValidationRule[],
         const object = OrgCheckGlobalParameter.getSObjectName(parameters);
 
         // Checking data
-        if (!types) throw new Error(`RecipeValidationRules: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!objects) throw new Error(`RecipeValidationRules: Data from dataset alias 'OBJECTS' was undefined.`);
-        if (!validationRules) throw new Error(`RecipeValidationRules: Data from dataset alias 'VALIDATIONRULES' was undefined.`);
+        if (!types) throw new Error(`RecipeValidationRules: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!objects) throw new Error(`RecipeValidationRules: Data from 🔖 dataset 'OBJECTS' was undefined.`);
+        if (!validationRules) throw new Error(`RecipeValidationRules: Data from 🔖 dataset 'VALIDATIONRULES' was undefined.`);
 
         // Augment and filter data
         

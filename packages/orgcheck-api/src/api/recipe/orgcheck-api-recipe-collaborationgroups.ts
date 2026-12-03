@@ -49,7 +49,7 @@ export class RecipeCollaborationGroups implements ServedRecipe<SfdcCollaboration
         const groups = ingredients.get(DatasetAliases.COLLABORATIONGROUPS) as Map<string, SfdcCollaborationGroup>;
 
         // Checking data
-        if (!groups) throw new Error(`RecipeCollaborationGroups: Data from dataset alias 'COLLABORATIONGROUPS' was undefined.`);
+        if (!groups) throw new Error(`RecipeCollaborationGroups: Data from 🔖 dataset 'COLLABORATIONGROUPS' was undefined.`);
 
         // Return data
         return [... groups.values()];

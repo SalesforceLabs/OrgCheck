@@ -52,7 +52,7 @@ export class RecipeEmailTemplates implements ServedRecipe<SfdcEmailTemplate[], T
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!emailTemplates) throw new Error(`RecipeDocuments: Data from dataset alias 'EMAILTEMPLATES' was undefined.`);
+        if (!emailTemplates) throw new Error(`RecipeEmailTemplates: Data from 🔖 dataset 'EMAILTEMPLATES' was undefined.`);
 
         // Filter data
         const array: SfdcEmailTemplate[] = [];

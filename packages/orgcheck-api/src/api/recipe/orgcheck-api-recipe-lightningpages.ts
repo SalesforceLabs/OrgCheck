@@ -57,8 +57,8 @@ export class RecipeLightningPages implements ServedRecipe<SfdcLightningPage[], T
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!pages) throw new Error(`RecipeLightningPages: Data from dataset alias 'LIGHTNINGPAGES' was undefined.`);
-        if (!objects) throw new Error(`RecipeLightningPages: Data from dataset alias 'OBJECTS' was undefined.`);
+        if (!pages) throw new Error(`RecipeLightningPages: Data from 🔖 dataset 'LIGHTNINGPAGES' was undefined.`);
+        if (!objects) throw new Error(`RecipeLightningPages: Data from 🔖 dataset 'OBJECTS' was undefined.`);
 
         // Augment and filter data
         

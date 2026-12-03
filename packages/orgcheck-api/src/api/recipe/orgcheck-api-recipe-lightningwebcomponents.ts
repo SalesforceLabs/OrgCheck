@@ -52,7 +52,7 @@ export class RecipeLightningWebComponents implements ServedRecipe<SfdcLightningW
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!components) throw new Error(`RecipeLightningWebComponents: Data from dataset alias 'LIGHTNINGWEBCOMPONENTS' was undefined.`);
+        if (!components) throw new Error(`RecipeLightningWebComponents: Data from 🔖 dataset 'LIGHTNINGWEBCOMPONENTS' was undefined.`);
 
         // Filter data
         

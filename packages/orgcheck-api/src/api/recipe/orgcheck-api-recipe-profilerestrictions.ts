@@ -57,8 +57,8 @@ export class RecipeProfileRestrictions implements ServedRecipe<SfdcProfileRestri
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!profiles) throw new Error(`RecipeProfileRestrictions: Data from dataset alias 'PROFILES' was undefined.`);
-        if (!profileRestrictions) throw new Error(`RecipeProfileRestrictions: Data from dataset alias 'PROFILERESTRICTIONS' was undefined.`);
+        if (!profiles) throw new Error(`RecipeProfileRestrictions: Data from 🔖 dataset 'PROFILES' was undefined.`);
+        if (!profileRestrictions) throw new Error(`RecipeProfileRestrictions: Data from 🔖 dataset 'PROFILERESTRICTIONS' was undefined.`);
 
         // Augment and Filter data
         const array: SfdcProfileRestrictions[] = [];

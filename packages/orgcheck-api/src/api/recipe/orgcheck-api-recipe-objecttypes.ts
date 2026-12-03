@@ -44,7 +44,7 @@ export class RecipeObjectTypes implements Recipe<SfdcObjectType[]> {
         const types = ingredients.get(DatasetAliases.OBJECTTYPES) as Map<string, SfdcObjectType>;
 
         // Checking data
-        if (!types) throw new Error(`RecipeObjectTypes: Data from dataset alias 'OBJECTTYPES' was undefined.`);
+        if (!types) throw new Error(`RecipeObjectTypes: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
 
         // Return data
         return [... types.values()];

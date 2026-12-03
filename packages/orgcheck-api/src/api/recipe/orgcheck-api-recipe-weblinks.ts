@@ -62,9 +62,9 @@ export class RecipeWebLinks implements ServedRecipe<SfdcWebLink[], Table> {
         const object = OrgCheckGlobalParameter.getSObjectName(parameters);
 
         // Checking data
-        if (!types) throw new Error(`RecipeWebLinks: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!objects) throw new Error(`RecipeWebLinks: Data from dataset alias 'OBJECTS' was undefined.`);
-        if (!weblinks) throw new Error(`RecipeWebLinks: Data from dataset alias 'WEBLINKS' was undefined.`);
+        if (!types) throw new Error(`RecipeWebLinks: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!objects) throw new Error(`RecipeWebLinks: Data from 🔖 dataset 'OBJECTS' was undefined.`);
+        if (!weblinks) throw new Error(`RecipeWebLinks: Data from 🔖 dataset 'WEBLINKS' was undefined.`);
 
         // Augment and filter data
         

@@ -52,7 +52,7 @@ export class RecipeVisualForcePages implements ServedRecipe<SfdcVisualForcePage[
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!pages) throw new Error(`RecipeVisualForcePages: Data from dataset alias 'VISUALFORCEPAGES' was undefined.`);
+        if (!pages) throw new Error(`RecipeVisualForcePages: Data from 🔖 dataset 'VISUALFORCEPAGES' was undefined.`);
 
         // Filter data
         

@@ -64,8 +64,8 @@ abstract class AbstractRecipeObjects implements ServedRecipe<SfdcObject[], Table
         const type = OrgCheckGlobalParameter.getSObjectTypeName(parameters);
 
         // Checking data
-        if (!types) throw new Error(`RecipeObjects: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!objects) throw new Error(`RecipeObjects: Data from dataset alias 'OBJECTS' was undefined.`);
+        if (!types) throw new Error(`RecipeObjects: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!objects) throw new Error(`RecipeObjects: Data from 🔖 dataset 'OBJECTS' was undefined.`);
 
         // Augment and Filter data
         

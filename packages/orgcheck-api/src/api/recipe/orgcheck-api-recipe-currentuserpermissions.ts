@@ -52,7 +52,7 @@ export class RecipeCurrentUserPermissions implements Recipe<Map<string, boolean>
         const currentUserPermissions = ingredients.get(DatasetAliases.CURRENTUSERPERMISSIONS) as Map<string, boolean>;
         
         // Checking data
-        if (!currentUserPermissions) throw new Error(`RecipeCurrentUserPermissions: Data from dataset alias 'CURRENTUSERPERMISSIONS' was undefined.`);
+        if (!currentUserPermissions) throw new Error(`RecipeCurrentUserPermissions: Data from 🔖 dataset 'CURRENTUSERPERMISSIONS' was undefined.`);
 
         // Return all data
         return currentUserPermissions;

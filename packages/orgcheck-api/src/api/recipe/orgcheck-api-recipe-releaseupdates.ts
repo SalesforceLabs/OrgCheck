@@ -46,7 +46,7 @@ export class RecipeReleaseUpdates implements ServedRecipe<SfdcReleaseUpdate[], T
         const releaseUpdates = ingredients.get(DatasetAliases.RELEASEUPDATES) as Map<string, SfdcReleaseUpdate>;
 
         // Checking data
-        if (!releaseUpdates) throw new Error(`RecipeReleaseUpdates: Data from dataset alias 'RELEASEUPDATES' was undefined.`);
+        if (!releaseUpdates) throw new Error(`RecipeReleaseUpdates: Data from 🔖 dataset 'RELEASEUPDATES' was undefined.`);
 
         // Return data
         return [...releaseUpdates.values()];

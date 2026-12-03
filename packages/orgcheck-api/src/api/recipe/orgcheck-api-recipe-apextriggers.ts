@@ -57,8 +57,8 @@ export class RecipeApexTriggers implements ServedRecipe<SfdcApexTrigger[], Table
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!apexTriggers) throw new Error(`RecipeApexTriggers: Data from dataset alias 'APEXTRIGGERS' was undefined.`);
-        if (!objects) throw new Error(`RecipeApexTriggers: Data from dataset alias 'OBJECTS' was undefined.`);
+        if (!apexTriggers) throw new Error(`RecipeApexTriggers: Data from 🔖 dataset 'APEXTRIGGERS' was undefined.`);
+        if (!objects) throw new Error(`RecipeApexTriggers: Data from 🔖 dataset 'OBJECTS' was undefined.`);
 
         // Augment and filter data
         const array: SfdcApexTrigger[] = [];

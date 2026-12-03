@@ -47,7 +47,7 @@ export class RecipeBrowsers implements ServedRecipe<SfdcBrowser[], Table> {
         const browsers = ingredients.get(DatasetAliases.BROWSERS) as Map<string, SfdcBrowser>;
 
         // Checking data
-        if (!browsers) throw new Error(`RecipeBrowsers: Data from dataset alias 'BROWSERS' was undefined.`);
+        if (!browsers) throw new Error(`RecipeBrowsers: Data from 🔖 dataset 'BROWSERS' was undefined.`);
 
         // Return all data
         return [... browsers.values()];

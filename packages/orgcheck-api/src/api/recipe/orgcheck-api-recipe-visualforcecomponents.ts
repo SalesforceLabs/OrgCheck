@@ -52,7 +52,7 @@ export class RecipeVisualForceComponents implements ServedRecipe<SfdcVisualForce
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!components) throw new Error(`RecipeVisualForceComponents: Data from dataset alias 'VISUALFORCECOMPONENTS' was undefined.`);
+        if (!components) throw new Error(`RecipeVisualForceComponents: Data from 🔖 dataset 'VISUALFORCECOMPONENTS' was undefined.`);
 
         // Filter data
         

@@ -48,7 +48,7 @@ export class RecipeFlows implements ServedRecipe<SfdcFlow[], Table> {
         const flows = ingredients.get(DatasetAliases.FLOWS) as Map<string, SfdcFlow>;
 
         // Checking data and filter
-        if (!flows) throw new Error(`RecipeFlows: Data from dataset alias 'FLOWS' was undefined.`);
+        if (!flows) throw new Error(`RecipeFlows: Data from 🔖 dataset 'FLOWS' was undefined.`);
 
         // Filter data
         const array: SfdcFlow[] = [];
