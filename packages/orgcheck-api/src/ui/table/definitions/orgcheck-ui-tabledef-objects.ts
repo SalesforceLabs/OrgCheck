@@ -10,23 +10,25 @@ export class ObjectsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                       type: ColumnType.IDX },
-        { label: 'Score',                   type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Label',                   type: ColumnType.URL, data: { value: 'url', label: 'label' }},
-        { label: 'Name',                    type: ColumnType.TXT, data: { value: 'name' }},
-        { label: 'Package',                 type: ColumnType.TXT, data: { value: 'package' }},
-        { label: 'Custom fields',           type: ColumnType.NUM, data: { value: 'nbCustomFields' }},
-        { label: 'Page layouts',            type: ColumnType.NUM, data: { value: 'nbPageLayouts' }},
-        { label: 'Record types',            type: ColumnType.NUM, data: { value: 'nbRecordTypes' }},
-        { label: 'Workflows',               type: ColumnType.NUM, data: { value: 'nbWorkflowRules' }},
-        { label: 'Apex Triggers',           type: ColumnType.NUM, data: { value: 'nbApexTriggers' }},
-        { label: 'Inactive Apex Triggers',  type: ColumnType.NUM, data: { value: 'nbInactiveApexTriggers' }},
+        { label: '#',                         type: ColumnType.IDX },
+        { label: 'Score',                     type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Label',                     type: ColumnType.URL, data: { value: 'url', label: 'label' }},
+        { label: 'Name',                      type: ColumnType.TXT, data: { value: 'name' }},
+        { label: 'Package',                   type: ColumnType.TXT, data: { value: 'package' }},
+        { label: 'Last Modified Date',        type: ColumnType.DTM, data: { value: 'lastModifiedDate' }},
+        { label: 'Last Modified Age',         type: ColumnType.DTM, data: { value: 'lastModifiedDate' }, modifier: { format: 'age'}},
+        { label: 'Custom fields',             type: ColumnType.NUM, data: { value: 'nbCustomFields' }},
+        { label: 'Page layouts',              type: ColumnType.NUM, data: { value: 'nbPageLayouts' }},
+        { label: 'Record types',              type: ColumnType.NUM, data: { value: 'nbRecordTypes' }},
+        { label: 'Workflows',                 type: ColumnType.NUM, data: { value: 'nbWorkflowRules' }},
+        { label: 'Apex Triggers',             type: ColumnType.NUM, data: { value: 'nbApexTriggers' }},
+        { label: 'Inactive Apex Triggers',    type: ColumnType.NUM, data: { value: 'nbInactiveApexTriggers' }},
         { label: 'Validation Rules',          type: ColumnType.NUM, data: { value: 'nbValidationRules' }},
         { label: 'Inactive Validation Rules', type: ColumnType.NUM, data: { value: 'nbInactiveValidationRules' }},
-        { label: 'Ownership Sharing Rules', type: ColumnType.NUM, data: { value: 'nbOwnershipBasedSharingRules' }},
-        { label: 'Criteria Sharing Rules',  type: ColumnType.NUM, data: { value: 'nbCriteriaBasedSharingRules' }},
-        { label: 'Internal OWD',            type: ColumnType.TXT, data: { value: 'internalSharingModel' }},
-        { label: 'External OWD',            type: ColumnType.TXT, data: { value: 'externalSharingModel' }}
+        { label: 'Ownership Sharing Rules',   type: ColumnType.NUM, data: { value: 'nbOwnershipBasedSharingRules' }},
+        { label: 'Criteria Sharing Rules',    type: ColumnType.NUM, data: { value: 'nbCriteriaBasedSharingRules' }},
+        { label: 'Internal OWD',              type: ColumnType.TXT, data: { value: 'internalSharingModel' }},
+        { label: 'External OWD',              type: ColumnType.TXT, data: { value: 'externalSharingModel' }}
     ];
 
     /**

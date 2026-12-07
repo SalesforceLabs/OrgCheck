@@ -41,4 +41,10 @@ export interface Modifier {
      * @type {string}
      */
     valueAfterMax?: string;
+
+    /**
+     * @description Format to use (e.g. 'age' for age in days, or 'date' for date in format YYYY-MM-DD)
+     * @type {string}
+     */
+    format?: string;
 }

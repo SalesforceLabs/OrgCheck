@@ -63,18 +63,13 @@ export default function ObjectDescription() {
         />
       </div>
       <nav className="slds-text-body_small">
-        {[
-          { id: 'dataInformation', title: 'Data Information' },
-          ...sections
+        {
+          sections
             .filter(section => section.table?.hasData)
-            .map(section => ({
-              id: section.id,
-              title: `${section.title} (${section.table?.nbAllRows})`,
-            })),
-        ].map((item, index) => (
-          <span key={item.id}>
+            .map((section, index) => (
+          <span key={section.id}>
             {index > 0 ? ' | ' : null}
-            <a href={`#${item.id}`}>{item.title}</a>
+            <a href={`#${section.id}`}>{section.title} ({section.table?.nbAllRows})</a>
           </span>
         ))}
       </nav>
@@ -88,40 +83,16 @@ export default function ObjectDescription() {
         <ReadOnlyField label="Description" value={asString(object.description)} />
         <ReadOnlyField label="Key Prefix" value={asString(object.keyPrefix)} />
         <FormBooleanToggle label="Is Custom?" checked={asBoolean(object.isCustom)} readOnly />
-        <FormBooleanToggle
-          label="Feed Enable?"
-          checked={asBoolean(object.isFeedEnabled)}
-          readOnly
-        />
-        <FormBooleanToggle
-          label="Most Recent Enabled?"
-          checked={asBoolean(object.isMostRecentEnabled)}
-          readOnly
-        />
-        <FormBooleanToggle
-          label="Global Search Enabled?"
-          checked={asBoolean(object.isSearchable)}
-          readOnly
-        />
+        <FormBooleanToggle label="Feed Enable?" checked={asBoolean(object.isFeedEnabled)} readOnly />
+        <FormBooleanToggle label="Most Recent Enabled?" checked={asBoolean(object.isMostRecentEnabled)} readOnly />
+        <FormBooleanToggle label="Global Search Enabled?" checked={asBoolean(object.isSearchable)} readOnly />
         <ReadOnlyField label="Internal Sharing" value={asString(object.internalSharingModel)} />
         <ReadOnlyField label="External Sharing" value={asString(object.externalSharingModel)} />
+        <ReadOnlyField label="Record Count" value={String(asNumber(object.recordCount) ?? '')} />
+        <ReadOnlyField label="Last Record Modified" value={formatDate(object.lastModifiedRecordDate)} />
+        <ReadOnlyField label="Object Last Modified" value={formatDate(object.lastModifiedDate)} />
       </div>
-      <h3 id="dataInformation" className="slds-text-heading_medium">
-        Data information
-      </h3>
       <div className="grid gap-3 sm:grid-cols-3">
-        <ReadOnlyField
-          label="Record Count"
-          value={String(asNumber(object.recordCount) ?? '')}
-        />
-        <ReadOnlyField
-          label="Last Record Modified"
-          value={formatDate(object.lastModifiedRecordDate)}
-        />
-        <ReadOnlyField
-          label="Object Last Modified"
-          value={formatDate(object.lastModifiedDate)}
-        />
       </div>
       {sections
         .filter(section => section.table?.hasData)

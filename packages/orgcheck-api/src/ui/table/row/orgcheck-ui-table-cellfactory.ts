@@ -110,6 +110,27 @@ const DECORATE = (cell: { data: Record<string, unknown> | unknown; [key: string]
                 cell['decoration'] = modifier.valueAfterMax;
             }
         }
+        if (modifier.format !== undefined) {
+            if (data !== undefined && typeof data === 'string' && modifier.format === 'age') {
+                let days: number = Math.floor((Date.now() - Date.parse(data)) / (1000 * 60 * 60 * 24));
+                cell['decoration'] = [
+                    { nbDays: 365, unit: 'year' },
+                    { nbDays: 30, unit: 'month' },
+                    { nbDays: 7, unit: 'week' },
+                    { nbDays: 1, unit: 'day' }
+                ].map((r) => {
+                    if (days >= r.nbDays) {
+                        const nb = Math.floor(days / r.nbDays);
+                        days = days % r.nbDays;
+                        return `${nb} ${r.unit}${nb > 1 ? 's' : ''}`;
+                    }
+                    return undefined;
+                })
+                .filter((r) => r !== undefined)
+                .join(', ')
+                .replace(/,([^,]*)$/, ' and$1');
+            }
+        }
     }
     return cell;
 }

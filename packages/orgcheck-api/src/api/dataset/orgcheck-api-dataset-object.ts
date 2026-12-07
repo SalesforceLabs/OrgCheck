@@ -51,7 +51,7 @@ export class DatasetObject implements Dataset {
             sfdcManager.describe(fullObjectApiName, logger),
             sfdcManager.soqlQuery([{
                 tooling: true, // We need the tooling to get the Description, ApexTriggers, FieldSets, ... which are not accessible from REST API)
-                string: 'SELECT Id, DurableId, DeveloperName, Description, NamespacePrefix, ExternalSharingModel, InternalSharingModel, LastModifiedDate,' +
+                string: 'SELECT Id, DurableId, DeveloperName, Description, NamespacePrefix, ExternalSharingModel, InternalSharingModel, LastModifiedDate, ' +
                             '(SELECT Id, Status FROM ApexTriggers), ' +
                             '(SELECT Id, MasterLabel, Description FROM FieldSets), ' +
                             '(SELECT Id, Name, LayoutType FROM Layouts), ' +
