@@ -58,7 +58,8 @@ import { RecipeWorkflows } from 'src/api/recipe/orgcheck-api-recipe-workflows';
 import { DataCollectionStatisticsIntf } from 'src/api/core/data/orgcheck-api-data-datacollectionstats';
 import { RecipeScoreRules } from 'src/api/recipe/orgcheck-api-recipe-scorerules';
 import { Recipe, ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { SecretSauce } from '../orgcheck-api-secretsauce';
 
 /**

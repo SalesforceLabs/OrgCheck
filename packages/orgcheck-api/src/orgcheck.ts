@@ -2,7 +2,8 @@ import { API } from 'src/api/orgcheck-api-impl';
 import { ApiIntf, ApiSetup } from 'src/api/orgcheck-api';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { RecipeAliases } from 'src/api/core/recipe/orgcheck-api-recipes-aliases';
 import { SecretSauce } from 'src/api/core/orgcheck-api-secretsauce';
 import { ScoreRule } from 'src/api/core/orgcheck-api-data-scorerule';
@@ -18,7 +19,8 @@ export type { DataCollectionStatisticsIntf } from 'src/api/core/data/orgcheck-ap
 export type { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-salesforce-usageinformation';
 export type { RecipeAliases } from 'src/api/core/recipe/orgcheck-api-recipes-aliases';
 export type { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
-export type { Table, ExportedTable } from 'src/ui/table/orgcheck-ui-table';
+export type { Table } from 'src/ui/table/orgcheck-ui-table';
+export type { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 export type { SfdcObjectAsTable } from 'src/api/recipe/orgcheck-api-recipe-object';
 export type { GlobalViewAsTable } from 'src/api/recipecollection/orgcheck-api-recipe-globalview';
 

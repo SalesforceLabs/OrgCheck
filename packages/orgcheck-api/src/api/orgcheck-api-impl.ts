@@ -21,7 +21,8 @@ import { ApiSetup, ApiIntf } from 'src/api/orgcheck-api';
 import { SfdcObjectAsTable } from 'src/api/recipe/orgcheck-api-recipe-object';
 import { DataMatrixIntf, DataWithScore, GlobalViewAsTable, SfdcUserRole } from 'src/orgcheck';
 import { DataCollectionStatisticsIntf } from 'src/api/core/data/orgcheck-api-data-datacollectionstats';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { CacheItem } from 'src/api/data/orgcheck-api-data-cacheitem';
 
 /**

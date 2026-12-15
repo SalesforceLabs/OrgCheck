@@ -79,24 +79,3 @@ export interface Table {
      */
     isFilteredDataEmpty: boolean;
 }
-
-export interface ExportedTable {
-
-    /**
-     * @description Name of the exported table (like a title)
-     * @type {string}
-     */
-    label: string;
-
-    /**
-     * @description List of column labels
-     * @type {string[]}
-     */
-    columns: string[];
-
-    /**
-     * @description List of rows with cells
-     * @type {string[][]}
-     */
-    rows: string[][];
-}

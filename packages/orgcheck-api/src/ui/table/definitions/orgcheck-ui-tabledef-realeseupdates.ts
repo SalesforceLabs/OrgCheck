@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,18 +10,18 @@ export class ReleaseUpdatesTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                      type: ColumnType.IDX },
-        { label: 'Score',                  type: ColumnType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Name',                   type: ColumnType.URL,  data: { value: 'url', label: 'name' }},
-        { label: 'Category',               type: ColumnType.TXT,  data: { value: 'category' }},
-        { label: 'Due date',               type: ColumnType.DTM,  data: { value: 'dueDate' }},
-        { label: 'Remaining days',         type: ColumnType.NUM,  data: { value: 'remainingDaysBeforeDueDate' }},
-        { label: 'Released yet?',          type: ColumnType.CHK,  data: { value: 'isReleased' }},
-        { label: 'Completed steps',        type: ColumnType.NUM,  data: { value: 'nbCompletedSteps' }},
-        { label: 'Total steps',            type: ColumnType.NUM,  data: { value: 'nbAllSteps' }},
-        { label: 'Completion',             type: ColumnType.PRC,  data: { value: 'completionPercentage' }},
-        { label: 'Release',                type: ColumnType.TXT,  data: { value: 'sfdcReleaseLabel' }},
-        { label: 'Status',                 type: ColumnType.TXT,  data: { value: 'status' }}
+        { label: '#',                      type: DecorationType.IDX },
+        { label: 'Score',                  type: DecorationType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Name',                   type: DecorationType.URL,  data: { value: 'url', label: 'name' }},
+        { label: 'Category',               type: DecorationType.TXT,  data: { value: 'category' }},
+        { label: 'Due date',               type: DecorationType.DTM,  data: { value: 'dueDate' }},
+        { label: 'Remaining days',         type: DecorationType.NUM,  data: { value: 'remainingDaysBeforeDueDate' }},
+        { label: 'Released yet?',          type: DecorationType.CHK,  data: { value: 'isReleased' }},
+        { label: 'Completed steps',        type: DecorationType.NUM,  data: { value: 'nbCompletedSteps' }},
+        { label: 'Total steps',            type: DecorationType.NUM,  data: { value: 'nbAllSteps' }},
+        { label: 'Completion',             type: DecorationType.PRC,  data: { value: 'completionPercentage' }},
+        { label: 'Release',                type: DecorationType.TXT,  data: { value: 'sfdcReleaseLabel' }},
+        { label: 'Status',                 type: DecorationType.TXT,  data: { value: 'status' }}
     ];
 
     /**

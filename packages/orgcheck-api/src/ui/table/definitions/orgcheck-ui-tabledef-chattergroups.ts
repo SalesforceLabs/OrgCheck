@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,12 +10,12 @@ export class ChatterGroupsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                   type: ColumnType.IDX },
-        { label: 'Score',               type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Group',               type: ColumnType.URL, data: { value: 'url', label: 'name' }},
-        { label: 'Description',         type: ColumnType.TXT, data: { value: 'description' }, modifier: { maximumLength: 45, valueIfEmpty: 'No description.' }},
-        { label: 'Hardcoded URLs',      type: ColumnType.TXTS, data: { values: 'hardCodedURLs', value: '.' }},
-        { label: 'Hardcoded IDs',       type: ColumnType.TXTS, data: { values: 'hardCodedIDs', value: '.' }}
+        { label: '#',                   type: DecorationType.IDX },
+        { label: 'Score',               type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Group',               type: DecorationType.URL, data: { value: 'url', label: 'name' }},
+        { label: 'Description',         type: DecorationType.TXT, data: { value: 'description' }, modifier: { maximumLength: 45, valueIfEmpty: 'No description.' }},
+        { label: 'Hardcoded URLs',      type: DecorationType.TXTS, data: { values: 'hardCodedURLs', value: '.' }},
+        { label: 'Hardcoded IDs',       type: DecorationType.TXTS, data: { values: 'hardCodedIDs', value: '.' }}
     ];
 
     /**

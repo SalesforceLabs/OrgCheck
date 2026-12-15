@@ -1,4 +1,4 @@
-export interface Modifier {
+export interface DecorationModifier {
 
     /**
      * @description If value is empty (undefined, empty string, numerical zero, empty list, etc...), this is the substitute text to use
@@ -13,12 +13,6 @@ export interface Modifier {
     maximumLength?: number;
 
     /**
-     * @description If text value will be rendered as preformatted (like code or formulas etc.)
-     * @type {boolean}
-     */
-    preformatted?: boolean;
-
-        /**
      * @description If the value is less that this value, the text will be substituted.
      * @type {number}
      */
@@ -47,4 +41,10 @@ export interface Modifier {
      * @type {string}
      */
     format?: string;
+
+    /**
+     * @description Template to use to format the value
+     * @type {function(Record<string, unknown>): string}
+     */
+    template?: (value: Record<string, unknown>) => string;
 }

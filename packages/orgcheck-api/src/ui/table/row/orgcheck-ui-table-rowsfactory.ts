@@ -1,4 +1,4 @@
-import { CellFactory } from 'src/ui/table/row/orgcheck-ui-table-cellfactory';
+import { DecorationValueFactory } from 'src/ui/decoration/orgcheck-ui-decoration-factory';
 import { Row } from 'src/ui/table/row/orgcheck-ui-table-row';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
 import { TableDefinition } from '../orgcheck-ui-table-definition';
@@ -22,7 +22,7 @@ export class RowsFactory {
                 badFields: record['badFields'] as string[], // needed to see the score explanation in a modal
                 badReasonIds: record['badReasonIds'] as string[], // needed to see the score explanation in a modal
                 cells: tableDefinition.columns.map((column: TableColumn, cIndex: number) => {
-                    const cell = CellFactory.create(column, record);
+                    const cell = DecorationValueFactory.create(column, record);
                     // Potentially alter the cell
                     const badFields = record['badFields'] as string[] | undefined;
                     const colData = column['data'] as unknown as Record<string, string> | undefined;

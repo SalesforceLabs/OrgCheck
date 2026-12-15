@@ -1,5 +1,5 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
@@ -24,24 +24,13 @@ import { ValidationRulesInObjectTableDefinition } from 'src/ui/table/definitions
 import { RecordTypesInObjectTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-recordtypes';
 import { RelationshipsTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-relationships';
 import { WorkflowsTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-workflows';
+import { FormFactory } from 'src/ui/form/orgcheck-ui-form-factory';
+import { ObjectFormDefinition } from 'src/ui/form/definitions/orgcheck-ui-formdef-object';
+import { Form } from 'src/ui/form/orgcheck-ui-form';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 
 export interface SfdcObjectAsTable {
-    apiname: string;
-    package: string;
-    label: string;
-    labelPlural: string;
-    description : string;
-    keyPrefix: string;
-    recordCount: number;
-    lastModifiedRecordDate: number;
-    lastModifiedDate: number;
-    isCustom: boolean;
-    isFeedEnabled: boolean;
-    isMostRecentEnabled: boolean;
-    isSearchable: boolean;
-    internalSharingModel: string;
-    externalSharingModel: string;
-    type: string;
+    generalInformation: Form,
     standardFields: Table,
     customFields: Table,
     apexTriggers: Table,
@@ -187,22 +176,7 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
      */
     public async serveToTable(mixture: SfdcObject): Promise<SfdcObjectAsTable> {
         return {
-            apiname: mixture.apiname,
-            package: mixture.package,
-            label: mixture.label,
-            labelPlural: mixture.labelPlural,
-            description : mixture.description,
-            type: mixture.typeRef?.label ?? '',
-            keyPrefix: mixture.keyPrefix,
-            recordCount: mixture.recordCount,
-            lastModifiedRecordDate: mixture.lastModifiedRecordDate,
-            lastModifiedDate: mixture.lastModifiedDate,
-            isCustom: mixture.isCustom,
-            isFeedEnabled: mixture.isFeedEnabled,
-            isMostRecentEnabled: mixture.isMostRecentEnabled,
-            isSearchable: mixture.isSearchable,
-            internalSharingModel: mixture.internalSharingModel,
-            externalSharingModel: mixture.externalSharingModel,
+            generalInformation: FormFactory.create('General information', new ObjectFormDefinition(), mixture),
             standardFields: TableFactory.create('Standard Fields', new StandardFieldsTableDefinition(), mixture.standardFields),
             customFields: TableFactory.create('Custom Fields', new CustomFieldsInObjectTableDefinition(), mixture.customFieldRefs),
             apexTriggers: TableFactory.create('Apex Triggers', new ApexTriggersInObjectTableDefinition(), mixture.apexTriggerRefs),
@@ -228,27 +202,7 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
      */
     public async serveToGo(plate: SfdcObjectAsTable): Promise<ExportedTable[]> {
         return [
-            { 
-                label: 'General information',
-                columns: [ 'Label', 'Value' ],
-                rows: [
-                    [ 'API Name', `${plate.apiname ?? ''}` ],
-                    [ 'Package', `${plate.package ?? ''}` ],
-                    [ 'Singular Label', `${plate.label ?? ''}` ],
-                    [ 'Plural Label', `${plate.labelPlural ?? ''}` ],
-                    [ 'Description', `${plate.description ?? ''}` ],
-                    [ 'Key Prefix', `${plate.keyPrefix ?? ''}` ],
-                    [ 'Record Count (including deleted ones)', `${plate.recordCount}` ],
-                    [ 'Last Modified Record', `${plate.lastModifiedRecordDate}` ],
-                    [ 'Object Last Modified', `${plate.lastModifiedDate}` ],
-                    [ 'Is Custom?', `${plate.isCustom?'true':'false'}` ],
-                    [ 'Feed Enable?', `${plate.isFeedEnabled?'true':'false'}` ],
-                    [ 'Most Recent Enabled?', `${plate.isMostRecentEnabled?'true':'false'}` ],
-                    [ 'Global Search Enabled?', `${plate.isSearchable?'true':'false'}` ],
-                    [ 'Internal Sharing', `${plate.internalSharingModel ?? ''}` ],
-                    [ 'External Sharing', `${plate.externalSharingModel ?? ''}` ]
-                ]
-            },
+            FormFactory.export(plate.generalInformation),
             TableFactory.export(plate.standardFields),
             TableFactory.export(plate.customFields),
             TableFactory.export(plate.apexTriggers),

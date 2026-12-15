@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,16 +10,16 @@ export class SharingRulesTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                      type: ColumnType.IDX },
-//        { label: 'Score',                  type: ColumnType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Object',                 type: ColumnType.TXT,  data: { value: 'objectType' }},
-        { label: 'Name',                   type: ColumnType.TXT,  data: { value: 'name' }},
-        { label: 'Type',                   type: ColumnType.TXT,  data: { value: 'type' }},
-        { label: 'Shared From Conditions', type: ColumnType.TXTS, data: { values: 'sharedFromConditions', value: '.' }},
-        { label: 'Shared From Logic',      type: ColumnType.TXT,  data: { value: 'sharedFromLogic' }},
-        { label: 'Access Level',           type: ColumnType.TXT,  data: { value: 'accessLevel' }},
-        { label: 'Shared To Name',         type: ColumnType.TXT,  data: { value: 'sharedToName' }},
-        { label: 'Shared To Type',         type: ColumnType.TXT,  data: { value: 'sharedToType' }},
+        { label: '#',                      type: DecorationType.IDX },
+//        { label: 'Score',                  type: DecorationType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Object',                 type: DecorationType.TXT,  data: { value: 'objectType' }},
+        { label: 'Name',                   type: DecorationType.TXT,  data: { value: 'name' }},
+        { label: 'Type',                   type: DecorationType.TXT,  data: { value: 'type' }},
+        { label: 'Shared From Conditions', type: DecorationType.TXTS, data: { values: 'sharedFromConditions', value: '.' }},
+        { label: 'Shared From Logic',      type: DecorationType.TXT,  data: { value: 'sharedFromLogic' }},
+        { label: 'Access Level',           type: DecorationType.TXT,  data: { value: 'accessLevel' }},
+        { label: 'Shared To Name',         type: DecorationType.TXT,  data: { value: 'sharedToName' }},
+        { label: 'Shared To Type',         type: DecorationType.TXT,  data: { value: 'sharedToType' }},
     ];
 
     /**

@@ -12,7 +12,8 @@ import { RecipeAliases } from 'src/api/core/recipe/orgcheck-api-recipes-aliases'
 import { DataWithScore } from 'src/api/core/data/orgcheck-api-data';
 import { DataCollectionStatisticsIntf } from 'src/api/core/data/orgcheck-api-data-datacollectionstats';
 import { DataMatrixIntf } from 'src/api/core/data/orgcheck-api-data-matrix';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { GlobalViewAsTable } from 'src/api/recipecollection/orgcheck-api-recipe-globalview';
 import { SfdcUserRole } from 'src/api/data/orgcheck-api-data-userrole';
 

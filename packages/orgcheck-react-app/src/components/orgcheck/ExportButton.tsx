@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { TableUtils, type ExportedTable } from '@/lib/orgcheck-bootstrap';
+import { TableUtils } from '@/lib/orgcheck-bootstrap';
+import { ExportedTable } from '@/lib/orgcheck-bootstrap';
 
 type ExportButtonProps = {
   source?: ExportedTable | ExportedTable[];

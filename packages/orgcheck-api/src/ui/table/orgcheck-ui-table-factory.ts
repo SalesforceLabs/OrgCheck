@@ -1,10 +1,11 @@
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { RowsFactory } from 'src/ui/table/row/orgcheck-ui-table-rowsfactory';
 import { SecretSauce } from 'src/api/core/orgcheck-api-secretsauce';
 import { DataDependenciesForOneItem } from 'src/api/core/data/orgcheck-api-data-dependencies';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 
 export class TableFactory {
 
@@ -52,9 +53,9 @@ export class TableFactory {
         const column = table?.definition?.columns[columnIndex];
         if (! column) return;
         const iOrder = order === SortOrder.ASC ? 1 : -1;
-        const isIterative = column.type == ColumnType.OBJS || column.type == ColumnType.TXTS || column.type == ColumnType.URLS;
-        const isDependency = column.type == ColumnType.DEP;
-        const property = column.type == ColumnType.URL ? 'label' : 'value';
+        const isIterative = column.type == DecorationType.OBJS || column.type == DecorationType.TXTS || column.type == DecorationType.URLS;
+        const isDependency = column.type == DecorationType.DEP;
+        const property = column.type == DecorationType.URL ? 'label' : 'value';
         let index = 0;
         let value1: unknown, value2: unknown;
         table.rows.sort((row1, row2) => {
@@ -147,7 +148,7 @@ export class TableFactory {
                 // In case we have a score column, then we want two things (instead of only one)
                 // 1- The score
                 // 2- The list of bad reason ids
-                case ColumnType.SCR:  { 
+                case DecorationType.SCR:  { 
                     exportedRows.columns.push(column.label, 'Reasons'); 
                     break; 
                 }
@@ -155,14 +156,14 @@ export class TableFactory {
                 // In case we have a URL column (or a multiple URLs column), then we want two things (instead of only one)
                 // 1- The label (used as the clickable text of the link)
                 // 2- The URL (used as the target of the link)
-                case ColumnType.URL:  
-                case ColumnType.URLS: { 
+                case DecorationType.URL:  
+                case DecorationType.URLS: { 
                     exportedRows.columns.push(`${column.label} (label)`, `${column.label} (URL)`); 
                     break; 
                 }
                 //---
                 // In case we have the dependency column, then we want to export only the list of items that are USED and REFENRECED
-                case ColumnType.DEP: {
+                case DecorationType.DEP: {
                     exportedRows.columns.push(`List of used`, `List of referenced`); 
                     break; 
                 }

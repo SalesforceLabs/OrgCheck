@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,17 +10,17 @@ export class DocumentsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                   type: ColumnType.IDX },
-        { label: 'Score',               type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Name',                type: ColumnType.URL, data: { value: 'url', label: 'name' }},
-        { label: 'Package',             type: ColumnType.TXT, data: { value: 'package' }},
-        { label: 'Folder',              type: ColumnType.TXT, data: { value: 'folderName' }},
-        { label: 'Document URL',        type: ColumnType.TXT, data: { value: 'documentUrl' }},
-        { label: 'Size (bytes)',        type: ColumnType.NUM, data: { value: 'size' }},
-        { label: 'Type',                type: ColumnType.TXT, data: { value: 'type' }},
-        { label: 'Created date',        type: ColumnType.DTM, data: { value: 'createdDate' }},
-        { label: 'Modified date',       type: ColumnType.DTM, data: { value: 'lastModifiedDate' }},
-        { label: 'Description',         type: ColumnType.TXT, data: { value: 'description' }, modifier: { maximumLength: 45, valueIfEmpty: 'No description.' }}
+        { label: '#',                   type: DecorationType.IDX },
+        { label: 'Score',               type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Name',                type: DecorationType.URL, data: { value: 'url', label: 'name' }},
+        { label: 'Package',             type: DecorationType.TXT, data: { value: 'package' }},
+        { label: 'Folder',              type: DecorationType.TXT, data: { value: 'folderName' }},
+        { label: 'Document URL',        type: DecorationType.TXT, data: { value: 'documentUrl' }},
+        { label: 'Size (bytes)',        type: DecorationType.NUM, data: { value: 'size' }},
+        { label: 'Type',                type: DecorationType.TXT, data: { value: 'type' }},
+        { label: 'Created date',        type: DecorationType.DTM, data: { value: 'createdDate' }},
+        { label: 'Modified date',       type: DecorationType.DTM, data: { value: 'lastModifiedDate' }},
+        { label: 'Description',         type: DecorationType.TXT, data: { value: 'description' }, modifier: { maximumLength: 45, valueIfEmpty: 'No description.' }}
     ];
 
     /**

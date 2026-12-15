@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,12 +10,12 @@ export class BrowsersTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                   type: ColumnType.IDX },
-        { label: 'Score',               type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Full name',           type: ColumnType.TXT, data: { value: 'fullName' }},
-        { label: 'Name',                type: ColumnType.TXT, data: { value: 'name' }},
-        { label: 'Version',             type: ColumnType.NUM, data: { value: 'version' }},
-        { label: '#Application Logins', type: ColumnType.NUM, data: { value: 'nbApplicationLogin' }}
+        { label: '#',                   type: DecorationType.IDX },
+        { label: 'Score',               type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Full name',           type: DecorationType.TXT, data: { value: 'fullName' }},
+        { label: 'Name',                type: DecorationType.TXT, data: { value: 'name' }},
+        { label: 'Version',             type: DecorationType.NUM, data: { value: 'version' }},
+        { label: '#Application Logins', type: DecorationType.NUM, data: { value: 'nbApplicationLogin' }}
     ];
 
     /**

@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -11,33 +11,33 @@ class AbstractApexTriggersTableDefinition implements TableDefinition {
      */
     constructor(isObjectInformationNeeded: boolean) {
         this.columns = [
-            { label: '#',               type: ColumnType.IDX },
-            { label: 'Score',           type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
-            { label: 'Name',            type: ColumnType.URL, data: { value: 'url', label: 'name' }},
-            { label: 'API Version',     type: ColumnType.NUM, data: { value: 'apiVersion' }, modifier: { valueIfEmpty: 'No version.' }},
-            { label: 'Package',         type: ColumnType.TXT, data: { value: 'package' }},
-            { label: 'Size',            type: ColumnType.NUM, data: { value: 'length' }},
-            { label: 'Hardcoded URLs',  type: ColumnType.TXTS, data: { values: 'hardCodedURLs', value: '.' }},
-            { label: 'Hardcoded IDs',   type: ColumnType.TXTS, data: { values: 'hardCodedIDs', value: '.' }},
-            { label: 'Active?',         type: ColumnType.CHK, data: { value: 'isActive' }},
-            { label: 'Has SOQL?',       type: ColumnType.CHK, data: { value: 'hasSOQL' }},
-            { label: 'Has DML?',        type: ColumnType.CHK, data: { value: 'hasDML' }},
-            { label: '*Insert',         type: ColumnType.CHK, data: { value: 'beforeInsert' }},
-            { label: 'Insert*',         type: ColumnType.CHK, data: { value: 'afterInsert' }},
-            { label: '*Update',         type: ColumnType.CHK, data: { value: 'beforeUpdate' }},
-            { label: 'Update*',         type: ColumnType.CHK, data: { value: 'afterUpdate' }},
-            { label: '*Delete',         type: ColumnType.CHK, data: { value: 'beforeDelete' }},
-            { label: 'Delete*',         type: ColumnType.CHK, data: { value: 'afterDelete' }},
-            { label: 'Undelete',        type: ColumnType.CHK, data: { value: 'afterUndelete' }},
-            { label: 'Using',           type: ColumnType.NUM, data: { value: 'dependencies.using.length' }},
-            { label: 'Dependencies',    type: ColumnType.DEP, data: { value: 'dependencies', id: 'id', name: 'name' }},
-            { label: 'Created date',    type: ColumnType.DTM, data: { value: 'createdDate' }},
-            { label: 'Modified date',   type: ColumnType.DTM, data: { value: 'lastModifiedDate' }},
+            { label: '#',               type: DecorationType.IDX },
+            { label: 'Score',           type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
+            { label: 'Name',            type: DecorationType.URL, data: { value: 'url', label: 'name' }},
+            { label: 'API Version',     type: DecorationType.NUM, data: { value: 'apiVersion' }, modifier: { valueIfEmpty: 'No version.' }},
+            { label: 'Package',         type: DecorationType.TXT, data: { value: 'package' }},
+            { label: 'Size',            type: DecorationType.NUM, data: { value: 'length' }},
+            { label: 'Hardcoded URLs',  type: DecorationType.TXTS, data: { values: 'hardCodedURLs', value: '.' }},
+            { label: 'Hardcoded IDs',   type: DecorationType.TXTS, data: { values: 'hardCodedIDs', value: '.' }},
+            { label: 'Active?',         type: DecorationType.CHK, data: { value: 'isActive' }},
+            { label: 'Has SOQL?',       type: DecorationType.CHK, data: { value: 'hasSOQL' }},
+            { label: 'Has DML?',        type: DecorationType.CHK, data: { value: 'hasDML' }},
+            { label: '*Insert',         type: DecorationType.CHK, data: { value: 'beforeInsert' }},
+            { label: 'Insert*',         type: DecorationType.CHK, data: { value: 'afterInsert' }},
+            { label: '*Update',         type: DecorationType.CHK, data: { value: 'beforeUpdate' }},
+            { label: 'Update*',         type: DecorationType.CHK, data: { value: 'afterUpdate' }},
+            { label: '*Delete',         type: DecorationType.CHK, data: { value: 'beforeDelete' }},
+            { label: 'Delete*',         type: DecorationType.CHK, data: { value: 'afterDelete' }},
+            { label: 'Undelete',        type: DecorationType.CHK, data: { value: 'afterUndelete' }},
+            { label: 'Using',           type: DecorationType.NUM, data: { value: 'dependencies.using.length' }},
+            { label: 'Dependencies',    type: DecorationType.DEP, data: { value: 'dependencies', id: 'id', name: 'name' }},
+            { label: 'Created date',    type: DecorationType.DTM, data: { value: 'createdDate' }},
+            { label: 'Modified date',   type: DecorationType.DTM, data: { value: 'lastModifiedDate' }},
         ];
         if (isObjectInformationNeeded === true) {
             this.columns.splice(8, 0, // Bewteen Hardcoded IDs and Active column
-                { label: 'Object API Name', type: ColumnType.TXT, data: { value: 'objectId' }}, 
-                { label: 'Object Name',     type: ColumnType.URL, data: { value: 'objectRef.url', label: 'objectRef.name' }, modifier: { valueIfEmpty: 'N/A' }}
+                { label: 'Object API Name', type: DecorationType.TXT, data: { value: 'objectId' }}, 
+                { label: 'Object Name',     type: DecorationType.URL, data: { value: 'objectRef.url', label: 'objectRef.name' }, modifier: { valueIfEmpty: 'N/A' }}
             );
         }
     }

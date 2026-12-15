@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,9 +10,9 @@ export class LayoutsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',     type: ColumnType.IDX },
-        { label: 'Label', type: ColumnType.URL, data: { value: 'url', label: 'name' }},
-        { label: 'Type',  type: ColumnType.TXT, data: { value: 'type' }},
+        { label: '#',     type: DecorationType.IDX },
+        { label: 'Label', type: DecorationType.URL, data: { value: 'url', label: 'name' }},
+        { label: 'Type',  type: DecorationType.TXT, data: { value: 'type' }},
     ];
 
     /**

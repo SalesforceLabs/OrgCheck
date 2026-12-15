@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,15 +10,15 @@ export class PublicGroupsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                       type: ColumnType.IDX },
-        { label: 'Score',                   type: ColumnType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Name',                    type: ColumnType.URL,  data: { value: 'url', label: 'name' }},
-        { label: 'Developer Name',          type: ColumnType.TXT,  data: { value: 'developerName' }},
-        { label: 'With bosses?',            type: ColumnType.CHK,  data: { value: 'includeBosses' }},
-        { label: '#Explicit members',       type: ColumnType.NUM,  data: { value: 'nbDirectMembers' }},
-        { label: 'Explicit groups (links)', type: ColumnType.URLS, data: { values: 'directGroupRefs', value: 'url', label: 'name' }},
-        { label: 'Explicit groups (info)',  type: ColumnType.OBJS, data: { values: 'directGroupRefs', value: '.', template: (g) => `${g.name} (${g.type}${g.includeBosses?' with bosses':''}${g.includeSubordinates?' with subordinates':''})` }},
-        { label: 'Explicit users',          type: ColumnType.URLS, data: { values: 'directUserRefs', value: 'url', label: 'name' }}
+        { label: '#',                       type: DecorationType.IDX },
+        { label: 'Score',                   type: DecorationType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Name',                    type: DecorationType.URL,  data: { value: 'url', label: 'name' }},
+        { label: 'Developer Name',          type: DecorationType.TXT,  data: { value: 'developerName' }},
+        { label: 'With bosses?',            type: DecorationType.CHK,  data: { value: 'includeBosses' }},
+        { label: '#Explicit members',       type: DecorationType.NUM,  data: { value: 'nbDirectMembers' }},
+        { label: 'Explicit groups (links)', type: DecorationType.URLS, data: { values: 'directGroupRefs', value: 'url', label: 'name' }},
+        { label: 'Explicit groups (info)',  type: DecorationType.OBJS, data: { values: 'directGroupRefs', value: '.' }, modifier: { template: (g) => `${g.name} (${g.type}${g.includeBosses?' with bosses':''}${g.includeSubordinates?' with subordinates':''})` }},
+        { label: 'Explicit users',          type: DecorationType.URLS, data: { values: 'directUserRefs', value: 'url', label: 'name' }}
     ];
 
     /**

@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,11 +10,11 @@ export class HardCodedURLsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: 'Type of items', type: ColumnType.TXT, data: { value: 'name' }}, 
-        { label: '✅ count', type: ColumnType.NUM, data: { value: 'countGood' }},
-        { label: '❌ count', type: ColumnType.NUM, data: { value: 'countBad' }},
-        { label: 'Items', type: ColumnType.URLS, data: { values: 'badItems', value: 'data.url', label: 'data.name' }},
-        { label: 'URLs found', type: ColumnType.TXTS, data: { values: 'distinctBadValues', value: '.' }}
+        { label: 'Type of items', type: DecorationType.TXT, data: { value: 'name' }}, 
+        { label: '✅ count', type: DecorationType.NUM, data: { value: 'countGood' }},
+        { label: '❌ count', type: DecorationType.NUM, data: { value: 'countBad' }},
+        { label: 'Items', type: DecorationType.URLS, data: { values: 'badItems', value: 'data.url', label: 'data.name' }},
+        { label: 'URLs found', type: DecorationType.TXTS, data: { values: 'distinctBadValues', value: '.' }}
     ];
 
     /**

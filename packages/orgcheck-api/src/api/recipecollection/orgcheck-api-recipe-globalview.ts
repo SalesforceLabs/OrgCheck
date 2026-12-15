@@ -2,7 +2,8 @@ import { RecipeCollection } from 'src/api/core/recipe/orgcheck-api-recipecollect
 import { RecipeAliases } from 'src/api/core/recipe/orgcheck-api-recipes-aliases';
 import { ScoreRule } from 'src/api/core/orgcheck-api-data-scorerule';
 import { DataCollectionStatisticsIntf } from '../core/data/orgcheck-api-data-datacollectionstats';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { GlobalViewGlobalTableDefinition, GlobalViewPerRuleTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-globalview';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';

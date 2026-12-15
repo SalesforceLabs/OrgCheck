@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,21 +10,21 @@ export class PageLayoutsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                type: ColumnType.IDX },
-        { label: 'Score',            type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Name',             type: ColumnType.URL, data: { value: 'url', label: 'name' }},
-        { label: 'Package',          type: ColumnType.TXT, data: { value: 'package' }},
-        { label: 'Type',             type: ColumnType.TXT, data: { value: 'type' }},
-        { label: 'Object',           type: ColumnType.URL, data: { value: 'objectRef.url', label: 'objectRef.name' }, modifier: { valueIfEmpty: 'Not related to an object.' }},
-        { label: 'Assignment Count', type: ColumnType.NUM, data: { value: 'profileAssignmentCount' }},
-        { label: '#Fields',          type: ColumnType.NUM, data: { value: 'nbFields' }},
-        { label: '#Related Lists',   type: ColumnType.NUM, data: { value: 'nbRelatedLists' }},
-        { label: 'Attachment List?', type: ColumnType.CHK, data: { value: 'isAttachmentRelatedListIncluded' }},
-        { label: 'Created date',     type: ColumnType.DTM, data: { value: 'createdDate' }},
-        { label: 'Modified date',    type: ColumnType.DTM, data: { value: 'lastModifiedDate' }},
-        { label: 'Using',            type: ColumnType.NUM, data: { value: 'dependencies.using.length' }},
-        { label: 'Referenced in',    type: ColumnType.NUM, data: { value: 'dependencies.referenced.length' }, modifier: { minimum: 1, valueBeforeMin: 'Not referenced anywhere.', valueIfEmpty: 'N/A' }}, 
-        { label: 'Dependencies',     type: ColumnType.DEP, data: { value: 'dependencies', id: 'id', name: 'name' }}
+        { label: '#',                type: DecorationType.IDX },
+        { label: 'Score',            type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Name',             type: DecorationType.URL, data: { value: 'url', label: 'name' }},
+        { label: 'Package',          type: DecorationType.TXT, data: { value: 'package' }},
+        { label: 'Type',             type: DecorationType.TXT, data: { value: 'type' }},
+        { label: 'Object',           type: DecorationType.URL, data: { value: 'objectRef.url', label: 'objectRef.name' }, modifier: { valueIfEmpty: 'Not related to an object.' }},
+        { label: 'Assignment Count', type: DecorationType.NUM, data: { value: 'profileAssignmentCount' }},
+        { label: '#Fields',          type: DecorationType.NUM, data: { value: 'nbFields' }},
+        { label: '#Related Lists',   type: DecorationType.NUM, data: { value: 'nbRelatedLists' }},
+        { label: 'Attachment List?', type: DecorationType.CHK, data: { value: 'isAttachmentRelatedListIncluded' }},
+        { label: 'Created date',     type: DecorationType.DTM, data: { value: 'createdDate' }},
+        { label: 'Modified date',    type: DecorationType.DTM, data: { value: 'lastModifiedDate' }},
+        { label: 'Using',            type: DecorationType.NUM, data: { value: 'dependencies.using.length' }},
+        { label: 'Referenced in',    type: DecorationType.NUM, data: { value: 'dependencies.referenced.length' }, modifier: { minimum: 1, valueBeforeMin: 'Not referenced anywhere.', valueIfEmpty: 'N/A' }}, 
+        { label: 'Dependencies',     type: DecorationType.DEP, data: { value: 'dependencies', id: 'id', name: 'name' }}
     ];
 
     /**

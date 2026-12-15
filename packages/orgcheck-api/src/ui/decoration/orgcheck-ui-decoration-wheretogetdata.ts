@@ -1,7 +1,7 @@
 /**
  * @description This interface describe the field/property name in a Row where we find the "value" to show
  */
-export interface WhereToGetData {
+export interface DecorationWhereToGetData {
 
     /**
      * @description Property containing the value
@@ -13,7 +13,7 @@ export interface WhereToGetData {
 /**
  * @description This interface describe the field/property name in a Row where we find the "values" to iterate over
  */
-export interface WhereToGetMultipleData {
+export interface DecorationWhereToGetMultipleData {
 
     /**
      * @description Property containing the values
@@ -25,7 +25,7 @@ export interface WhereToGetMultipleData {
 /**
  * @description The score is the value in this case, and we add the fields to find the id and name of the item that has this score
  */
-export interface WhereToGetScoreData extends WhereToGetData {
+export interface DecorationWhereToGetScoreData extends DecorationWhereToGetData {
 
     /**
      * @description Property containing the Salesforce ID of the entity that has this score
@@ -43,12 +43,12 @@ export interface WhereToGetScoreData extends WhereToGetData {
 /**
  * @description The text is the value in this case, no additional field needed
  */ 
-export type WhereToGetTextData = WhereToGetData;
+export type DecorationWhereToGetTextData = DecorationWhereToGetData;
 
 /**
  * @description The URL is the value in this case, and we add the field to find the label for the hyperlink
  */
-export interface WhereToGetLinkData extends WhereToGetData {
+export interface DecorationWhereToGetLinkData extends DecorationWhereToGetData {
 
     /**
      * @description Property containing the label to be used in the link
@@ -60,7 +60,7 @@ export interface WhereToGetLinkData extends WhereToGetData {
 /**
  * @description The Object is the value in this case, and we add a method to render this object as a string
  */
-export interface WhereToGetObjectData extends WhereToGetData {
+export interface DecorationWhereToGetObjectData extends DecorationWhereToGetData {
 
     /**
      * @description Template function to generate a text based on the object
@@ -69,21 +69,20 @@ export interface WhereToGetObjectData extends WhereToGetData {
     template(arg0: Record<string, unknown>): string;
 }
 
-
 /**
  * @description Values is the list, Value is the field to get the object (for each item)
  */ 
-export interface WhereToGetObjectsData extends WhereToGetObjectData, WhereToGetMultipleData {
+export interface DecorationWhereToGetObjectsData extends DecorationWhereToGetObjectData, DecorationWhereToGetMultipleData {
 }
 
 /**
  * @description Values is the list, Value is the field to get the text (for each item)
  */ 
-export interface WhereToGetTextsData extends WhereToGetTextData, WhereToGetMultipleData {
+export interface DecorationWhereToGetTextsData extends DecorationWhereToGetTextData, DecorationWhereToGetMultipleData {
 }
 
 /**
  * @description Values is the list, Value is the field to get the URL (for each item)
  */ 
-export interface WhereToGetLinksData extends WhereToGetLinkData, WhereToGetMultipleData {
+export interface DecorationWhereToGetLinksData extends DecorationWhereToGetLinkData, DecorationWhereToGetMultipleData {
 }

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useOrgCheck } from '@/context/OrgCheckContext';
 import { usePageLoader } from '@/hooks/usePageLoader';
 import { allPages } from '@/lib/navigation';
-import type { Table, ExportedTable } from '@/lib/orgcheck-bootstrap';
+import { Table, ExportedTable } from '@/lib/orgcheck-bootstrap';
 
 export default function RecipePage() {
   const match = useMatches().at(-1);

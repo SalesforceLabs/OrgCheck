@@ -1,4 +1,4 @@
-export enum ColumnType {
+export enum DecorationType {
     IDX  = 'index',
     SCR  = 'score',
     TXT  = 'text',

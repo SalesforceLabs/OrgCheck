@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,20 +10,20 @@ export class PermissionSetLicensesTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                     type: ColumnType.IDX },
-        { label: 'Score',                 type: ColumnType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
-        { label: 'Name',                  type: ColumnType.URL,  data: { value: 'url', label: 'name' }},
-        { label: 'Total',                 type: ColumnType.NUM,  data: { value: 'totalCount' }},
-        { label: 'Used',                  type: ColumnType.NUM,  data: { value: 'usedCount' }},
-        { label: 'Used (%)',              type: ColumnType.PRC,  data: { value: 'usedPercentage' }},
-        { label: 'Remaining',             type: ColumnType.NUM,  data: { value: 'remainingCount' }},
-        { label: 'Users Really Assigned', type: ColumnType.NUM,  data: { value: 'distinctActiveAssigneeCount' }},
-        { label: 'Permission Sets',       type: ColumnType.URLS, data: { values: 'permissionSetRefs', value: 'url', label: 'name' }},
-        { label: 'Status',                type: ColumnType.TXT,  data: { value: 'status' }},
-        { label: 'Expiration Date',       type: ColumnType.DTM,  data: { value: 'expirationDate' }},
-        { label: 'For Integration?',      type: ColumnType.CHK,  data: { value: 'isAvailableForIntegrations' }},
-        { label: 'Created date',          type: ColumnType.DTM,  data: { value: 'createdDate' }},
-        { label: 'Modified date',         type: ColumnType.DTM,  data: { value: 'lastModifiedDate' }},
+        { label: '#',                     type: DecorationType.IDX },
+        { label: 'Score',                 type: DecorationType.SCR,  data: { value: 'score', id: 'id', name: 'name' }},
+        { label: 'Name',                  type: DecorationType.URL,  data: { value: 'url', label: 'name' }},
+        { label: 'Total',                 type: DecorationType.NUM,  data: { value: 'totalCount' }},
+        { label: 'Used',                  type: DecorationType.NUM,  data: { value: 'usedCount' }},
+        { label: 'Used (%)',              type: DecorationType.PRC,  data: { value: 'usedPercentage' }},
+        { label: 'Remaining',             type: DecorationType.NUM,  data: { value: 'remainingCount' }},
+        { label: 'Users Really Assigned', type: DecorationType.NUM,  data: { value: 'distinctActiveAssigneeCount' }},
+        { label: 'Permission Sets',       type: DecorationType.URLS, data: { values: 'permissionSetRefs', value: 'url', label: 'name' }},
+        { label: 'Status',                type: DecorationType.TXT,  data: { value: 'status' }},
+        { label: 'Expiration Date',       type: DecorationType.DTM,  data: { value: 'expirationDate' }},
+        { label: 'For Integration?',      type: DecorationType.CHK,  data: { value: 'isAvailableForIntegrations' }},
+        { label: 'Created date',          type: DecorationType.DTM,  data: { value: 'createdDate' }},
+        { label: 'Modified date',         type: DecorationType.DTM,  data: { value: 'lastModifiedDate' }},
     ];
 
     /**

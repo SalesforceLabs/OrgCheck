@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -10,14 +10,14 @@ export class LimitsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',         type: ColumnType.IDX },
-        { label: 'Score',     type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'label' }},
-        { label: 'Label',     type: ColumnType.TXT, data: { value: 'label' }},
-        { label: 'Type',      type: ColumnType.TXT, data: { value: 'type' }},
-        { label: 'Max',       type: ColumnType.NUM, data: { value: 'max' }},
-        { label: 'Used',      type: ColumnType.NUM, data: { value: 'used' }},
-        { label: 'Used (%)',  type: ColumnType.PRC, data: { value: 'usedPercentage' }},
-        { label: 'Remaining', type: ColumnType.NUM, data: { value: 'remaining' }}
+        { label: '#',         type: DecorationType.IDX },
+        { label: 'Score',     type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'label' }},
+        { label: 'Label',     type: DecorationType.TXT, data: { value: 'label' }},
+        { label: 'Type',      type: DecorationType.TXT, data: { value: 'type' }},
+        { label: 'Max',       type: DecorationType.NUM, data: { value: 'max' }},
+        { label: 'Used',      type: DecorationType.NUM, data: { value: 'used' }},
+        { label: 'Used (%)',  type: DecorationType.PRC, data: { value: 'usedPercentage' }},
+        { label: 'Remaining', type: DecorationType.NUM, data: { value: 'remaining' }}
     ];
 
     /**
