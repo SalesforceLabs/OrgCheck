@@ -21,8 +21,8 @@ export class RowsFactory {
                 name : (record['name'] ?? record['label']) as string, // try to get the "name" of that record
                 badFields: record['badFields'] as string[], // needed to see the score explanation in a modal
                 badReasonIds: record['badReasonIds'] as string[], // needed to see the score explanation in a modal
-                cells: tableDefinition.columns.map((column: TableColumn, cIndex: number) => {
-                    const cell = DecorationValueFactory.create(column, record);
+                cells: (tableDefinition.columns.map((column: TableColumn, cIndex: number) => {
+                    const cell = DecorationValueFactory.create(column, record, rIndex + 1);
                     // Potentially alter the cell
                     const badFields = record['badFields'] as string[] | undefined;
                     const colData = column['data'] as unknown as Record<string, string> | undefined;
@@ -34,7 +34,7 @@ export class RowsFactory {
                     );
                     // Finally return the cell
                     return cell;
-                }),
+                })) as unknown as Record<string, unknown>[],
                 isVisible: true
             }
             // Potentially alter the row

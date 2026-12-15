@@ -20,6 +20,7 @@ import {
   asRecord,
   asString,
   type TableCell,
+  type TableCellObjectData,
   type TableRowView,
 } from '@/lib/table-types';
 import { toSalesforceHref } from '@/lib/html';
@@ -348,10 +349,11 @@ function CellView({
 }) {
   if (cell.typeofindex) return <>{row.index}</>;
   if (cell.typeofscore) {
+    const data = asRecord(cell.data);
     return (
       <ScoreLink
-        whatId={asString(cell.data?.id)}
-        whatName={asString(cell.data?.name)}
+        whatId={asString(data?.id)}
+        whatName={asString(data?.name)}
         score={row.score}
         reasonIds={row.badReasonIds}
         fields={row.badFields}
@@ -360,24 +362,44 @@ function CellView({
     );
   }
   if (cell.typeofdependencies) {
+    const data = asRecord(cell.data);
     return (
       <DependencyLink
-        whatId={asString(cell.data?.id)}
-        whatName={asString(cell.data?.name)}
-        dependencies={cell.data?.value}
+        whatId={asString(data?.id)}
+        whatName={asString(data?.name)}
+        dependencies={data?.value}
         onView={onViewDependency}
       />
     );
   }
-  if (cell.decoration) return <>{asString(cell.decoration)}</>;
-  if (cell.typeofid) return <IdCell data={cell.data} />;
-  if (cell.typeofids) return <ListCell values={cell.data?.values} kind="id" />;
+  if (cell.typeofids) {
+    return (
+      <ListCell
+        values={Array.isArray(cell.data) ? cell.data : undefined}
+        decorations={Array.isArray(cell.decoration) ? cell.decoration : undefined}
+        kind="id"
+      />
+    );
+  }
+  if (cell.typeoftexts || cell.typeofobjects) {
+    return (
+      <ListCell
+        values={Array.isArray(cell.data) ? cell.data : undefined}
+        decorations={Array.isArray(cell.decoration) ? cell.decoration : undefined}
+        kind="text"
+      />
+    );
+  }
+  if (cell.decoration !== undefined && cell.decoration !== null) {
+    return <>{asString(cell.decoration)}</>;
+  }
+  if (cell.typeofid) return <IdCell data={asRecord(cell.data) as TableCellObjectData | undefined} />;
   if (cell.typeofpercentage) {
-    const value = asNumber(cell.data?.value);
+    const value = asNumber(cell.data);
     return value === undefined ? null : <>{(value * 100).toFixed(2)}%</>;
   }
   if (cell.typeofnumeric) {
-    const value = asNumber(cell.data?.value);
+    const value = asNumber(cell.data);
     return value === undefined ? null : <>{new Intl.NumberFormat().format(value)}</>;
   }
   if (cell.typeofboolean) {
@@ -385,7 +407,7 @@ function CellView({
     return (
       <div className="slds-text-align_center">
         <BooleanToggle
-          checked={asBoolean(cell.data?.value)}
+          checked={asBoolean(cell.data)}
           readOnly={!editable}
           onChange={editable ? cell.onChange : undefined}
         />
@@ -393,18 +415,16 @@ function CellView({
     );
   }
   if (cell.typeofdatetime) {
-    const value = cell.data?.value;
+    const value = cell.data;
     if (!value) return null;
     const date = new Date(value as string | number);
     return Number.isNaN(date.getTime()) ? null : <>{date.toLocaleString()}</>;
   }
-  if (cell.typeoftext) return <>{asString(cell.data?.value)}</>;
-  if (cell.typeoftexts) return <ListCell values={cell.data?.values} kind="text" />;
-  if (cell.typeofobjects) return <ListCell values={cell.data?.values} kind="text" />;
+  if (cell.typeoftext) return <>{asString(cell.data)}</>;
   return <span>Type we don't have yet for {asString(cell.tostring)}</span>;
 }
 
-function IdCell({ data }: { data?: TableCell['data'] }) {
+function IdCell({ data }: { data?: TableCellObjectData }) {
   if (data?.decoration) return <>{asString(data.decoration)}</>;
   const href = toSalesforceHref(asString(data?.value));
   const label = asString(data?.label);
@@ -426,9 +446,11 @@ function IdCell({ data }: { data?: TableCell['data'] }) {
 
 function ListCell({
   values,
+  decorations,
   kind,
 }: {
   values?: unknown[];
+  decorations?: unknown[];
   kind: 'id' | 'text';
 }) {
   if (!values || values.length === 0) return null;
@@ -438,14 +460,14 @@ function ListCell({
         <i>{values.length} item(s)</i>
       </small>
       {values.map((item, index) => {
-        const record = asRecord(item);
+        const decoration = decorations?.[index];
         let content: ReactNode;
-        if (record?.decoration) {
-          content = asString(record.decoration);
+        if (decoration !== undefined && decoration !== null) {
+          content = asString(decoration);
         } else if (kind === 'id') {
-          content = <IdCell data={asRecord(record?.data) as TableCell['data']} />;
+          content = <IdCell data={asRecord(item) as TableCellObjectData | undefined} />;
         } else {
-          content = asString(record?.data ?? item);
+          content = asString(item);
         }
         return (
           <div key={index} className="orgcheck-list-item">

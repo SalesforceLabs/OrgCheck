@@ -55,25 +55,32 @@ export class TableFactory {
         const iOrder = order === SortOrder.ASC ? 1 : -1;
         const isIterative = column.type == DecorationType.OBJS || column.type == DecorationType.TXTS || column.type == DecorationType.URLS;
         const isDependency = column.type == DecorationType.DEP;
-        const property = column.type == DecorationType.URL ? 'label' : 'value';
+        const isUrl = column.type == DecorationType.URL;
+        const isScore = column.type == DecorationType.SCR;
         let index = 0;
         let value1: unknown, value2: unknown;
         table.rows.sort((row1, row2) => {
             const cell1 = row1.cells[columnIndex];
             const cell2 = row2.cells[columnIndex];
-            const data1 = cell1?.['data'] as Record<string, unknown> | undefined;
-            const data2 = cell2?.['data'] as Record<string, unknown> | undefined;
+            const data1 = cell1?.['data'];
+            const data2 = cell2?.['data'];
             if (isIterative === true) {
-                value1 = (data1?.['values'] as unknown[] | undefined)?.length || 0;
-                value2 = (data2?.['values'] as unknown[] | undefined)?.length || 0;
+                value1 = Array.isArray(data1) ? data1.length : 0;
+                value2 = Array.isArray(data2) ? data2.length : 0;
             } else if (isDependency === true) {
                 // The cell value is an object, so we sort on the total number of dependencies
                 // (undefined if there are none or if there was an error, so these rows are considered empty)
-                value1 = DEPENDENCY_COUNT(data1?.[property]);
-                value2 = DEPENDENCY_COUNT(data2?.[property]);
+                value1 = DEPENDENCY_COUNT((data1 as Record<string, unknown> | undefined)?.['value']);
+                value2 = DEPENDENCY_COUNT((data2 as Record<string, unknown> | undefined)?.['value']);
+            } else if (isUrl === true) {
+                value1 = (data1 as Record<string, unknown> | undefined)?.['label'];
+                value2 = (data2 as Record<string, unknown> | undefined)?.['label'];
+            } else if (isScore === true) {
+                value1 = (data1 as Record<string, unknown> | undefined)?.['value'];
+                value2 = (data2 as Record<string, unknown> | undefined)?.['value'];
             } else {
-                value1 = data1?.[property];
-                value2 = data2?.[property];
+                value1 = data1;
+                value2 = data2;
             }
             if (value1 && typeof value1 === 'string') value1 = value1.toUpperCase();
             if (value2 && typeof value2 === 'string') value2 = value2.toUpperCase();
@@ -180,30 +187,39 @@ export class TableFactory {
             // Add the row in the first table
             const exportRow: string[] = [];
             row.cells?.forEach((cell) => {
-                const cellData = cell?.['data'] as Record<string, unknown> | undefined;
+                const cellData = cell?.['data'];
                 if (cell?.['typeofindex'] === true) { // for INDEX typed cell, we set the row's index
                     exportRow.push(`${row?.index}`);
                 } else if (cell?.['typeofscore'] === true) { // for SCORE typed cell, we set the row's score and we add a JSON representation of the rule descriptions
                     exportRow.push(`${row?.score}`, ARRAY_TO_STRING(row?.badReasonIds?.map((id) => SecretSauce.GetScoreRuleDescription(Number.parseInt(id)))));
                 } else if (cell?.['typeofid'] === true) { // for URL typed cell, we set the label and then the URL
-                    exportRow.push(`${cellData?.['label']}`, `${cellData?.['value']}`);
+                    const urlData = cellData as Record<string, unknown> | undefined;
+                    exportRow.push(`${urlData?.['label']}`, `${urlData?.['value']}`);
                 } else if (cell?.['typeofids'] === true) { // for multiple URLs typed cell, we set a JSON representation of the labels and then a JSON representation of the URLs
+                    const items = Array.isArray(cellData) ? (cellData as Record<string, unknown>[]) : undefined;
                     exportRow.push(
-                        ARRAY_TO_STRING((cellData?.['values'] as Record<string, unknown>[] | undefined)?.map(v => `${(v?.['data'] as Record<string, unknown> | undefined)?.['label']}`)), 
-                        ARRAY_TO_STRING((cellData?.['values'] as Record<string, unknown>[] | undefined)?.map(v => `${(v?.['data'] as Record<string, unknown> | undefined)?.['value']}`))
+                        ARRAY_TO_STRING(items?.map(v => `${v?.['label']}`)),
+                        ARRAY_TO_STRING(items?.map(v => `${v?.['value']}`))
                     );
                 } else if (cell?.['typeofdependencies'] === true) { // for DEPENDENCIES typed cell, we set a JSON representation of the USING and REFERENCED items
-                    const depValue = cellData?.['value'] as Record<string, unknown[]> | undefined;
+                    const depValue = (cellData as Record<string, unknown> | undefined)?.['value'] as Record<string, unknown[]> | undefined;
                     exportRow.push(
                         ARRAY_TO_STRING((depValue?.['using'] as Record<string, unknown>[] | undefined)?.map(v => `${v?.['name']} (${v?.['type']} - ${v?.['id']})`)),
                         ARRAY_TO_STRING((depValue?.['referenced'] as Record<string, unknown>[] | undefined)?.map(v => `${v?.['name']} (${v?.['type']} - ${v?.['id']})`))
                     );
-                } else if (cell?.['typeofobjects'] === true || cell?.['typeoftexts'] === true) { 
+                } else if (cell?.['typeofobjects'] === true || cell?.['typeoftexts'] === true) {
                     // for multiple Objects typed cell, we previously used a template function to decorate the object into an array of strings
                     // for multiple Texts typed cell, we have already an array of strings
-                    exportRow.push(ARRAY_TO_STRING((cellData?.['values'] as Record<string, unknown>[] | undefined)?.map(v => `${v?.['data']}`)));
-                } else { // for any other type use data?.value
-                    exportRow.push(`${cellData?.['value'] ?? ''}`);
+                    const cellDecoration = cell?.['decoration'];
+                    if (Array.isArray(cellDecoration)) {
+                        const items = Array.isArray(cellData) ? cellData : [];
+                        exportRow.push(ARRAY_TO_STRING(cellDecoration.map((d, i) => `${d ?? items[i] ?? ''}`)));
+                    } else {
+                        const items = Array.isArray(cellData) ? cellData : undefined;
+                        exportRow.push(ARRAY_TO_STRING(items?.map(v => `${v}`)));
+                    }
+                } else { // for any other type use scalar data
+                    exportRow.push(`${cellData ?? ''}`);
                 }
             });
             exportedRows.rows.push(exportRow);
@@ -229,15 +245,19 @@ const STRING_MATCHER = (value: unknown, searchingValue: string) => {
     return `${value}`.toUpperCase().indexOf(searchingValue) >= 0;
 }
 
+const VALUE_MATCHER = (value: unknown, searchingValue: string): boolean => {
+    if (value === undefined || value === null) return false;
+    if (Array.isArray(value)) {
+        return value.some((v) => VALUE_MATCHER(v, searchingValue));
+    }
+    if (typeof value === 'object') {
+        return Object.values(value as Record<string, unknown>).some((v) => VALUE_MATCHER(v, searchingValue));
+    }
+    return STRING_MATCHER(value, searchingValue);
+}
+
 const ARRAY_MATCHER = (array: Record<string, unknown>[], s: string) => {
-    return array.findIndex((item) => {
-        return Object.values(item?.['data'] as Record<string, unknown> ?? {}).findIndex((property) => {
-            if (Array.isArray(property)) {
-                return ARRAY_MATCHER(property as Record<string, unknown>[], s);
-            }
-            return STRING_MATCHER(property, s);
-        }) >= 0;
-    }) >= 0
+    return array.some((item) => VALUE_MATCHER(item?.['data'], s) || VALUE_MATCHER(item?.['decoration'], s));
 }
 
 const ARRAY_TO_STRING = (array: unknown[] | undefined) => {

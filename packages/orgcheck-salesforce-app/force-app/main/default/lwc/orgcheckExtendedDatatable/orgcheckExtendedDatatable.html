@@ -45,46 +45,30 @@
                 <template if:true={visibleRows}><template for:each={visibleRows} for:item="row">
                     <template if:true={row}><tr key={row.key} class={row.cssClass}>
                         <template for:each={row.cells} for:item="cell">
-                            <template if:true={cell}><template if:true={cell.data}><td key={cell.key} data-value={cell.data.value} class={cell.cssClass}>                        
+                            <template if:true={cell}><td key={cell.key} class={cell.cssClass}>                        
 
                                 <!-- TYPE INDEX: numeric, auto valued, represent the position of each row in the table -->
                                 <template lwc:if={cell.typeofindex}>{row.index}</template>
                                 
                                 <!-- TYPE SCORE: numeric, auto valued, represent the badness score of each row in the table -->
                                 <template lwc:elseif={cell.typeofscore}>
-                                    <c-orgcheck-score-link onview={handleViewScore} what-id={cell.data.id} what-name={cell.data.name} score={row.score} fields={row.badFields} reason-ids={row.badReasonIds}></c-orgcheck-score-link>
+                                    <template lwc:if={cell.data}>
+                                        <c-orgcheck-score-link onview={handleViewScore} what-id={cell.data.id} what-name={cell.data.name} score={row.score} fields={row.badFields} reason-ids={row.badReasonIds}></c-orgcheck-score-link>
+                                    </template>
                                 </template>
 
                                 <!-- TYPE DEPENDENCY: link, opens the depdency modal with dependencies information about the current row -->
                                 <template lwc:elseif={cell.typeofdependencies}>
-                                    <c-orgcheck-dependency-link onview={handleViewDependency} what-id={cell.data.id} what-name={cell.data.name} dependencies={cell.data.value}></c-orgcheck-dependency-link>
-                                </template>
-
-                                <!-- NON-LIST TYPE with decoration -->
-                                <template lwc:elseif={cell.decoration}>
-                                    {cell.decoration}
-                                </template>
-
-                                <!-- TYPE ID: link, opens the asset of the row in a new tab -->
-                                <template lwc:elseif={cell.typeofid}>
-                                    <template lwc:if={cell.data.decoration}>
-                                        {cell.data.decoration}
-                                    </template>
-                                    <template lwc:else>
-                                        <template lwc:if={cell.data.value}> <!-- we check if there is a link -->
-                                            <lightning-formatted-url label={cell.data.label} value={cell.data.value} target="_blank"></lightning-formatted-url>&nbsp;<lightning-icon icon-name="utility:new_window" size="x-small" alternative-text="New window" title="New window"></lightning-icon>
-                                        </template>
-                                        <template lwc:else> <!-- at least if the link is blank we show the label in a raw format -->
-                                            {cell.data.label}
-                                        </template>
+                                    <template lwc:if={cell.data}>
+                                        <c-orgcheck-dependency-link onview={handleViewDependency} what-id={cell.data.id} what-name={cell.data.name} dependencies={cell.data.value}></c-orgcheck-dependency-link>
                                     </template>
                                 </template>
 
                                 <!-- TYPE IDS: array of links (see ID for each element) -->
                                 <template lwc:elseif={cell.typeofids}>
-                                    <template if:true={cell.data.values}><template lwc:if={cell.data.values.length}>
-                                        <small><i>{cell.data.values.length} item(s)</i></small><br />
-                                        <template for:each={cell.data.values} for:item="item">
+                                    <template lwc:if={cell.items}><template lwc:if={cell.items.length}>
+                                        <small><i>{cell.items.length} item(s)</i></small><br />
+                                        <template for:each={cell.items} for:item="item">
                                             <template lwc:if={item.decoration}>
                                                 - {item.decoration}<br key={item.key} />
                                             </template>
@@ -100,39 +84,11 @@
                                     </template></template>
                                 </template>
 
-                                <!-- TYPE PERCENTAGE: float with two digits after the comma and an additional percent sign, decorated with decimal default format from the current user -->
-                                <template lwc:elseif={cell.typeofpercentage}>
-                                    <lightning-formatted-number value={cell.data.value} maximum-fraction-digits="2" format-style="percent"></lightning-formatted-number>
-                                </template>
-
-                                <!-- TYPE NUMERIC: numeric, decorated with decimal default format from the current user, decorated string value (optional) if value is great or less than a max or a min -->
-                                <template lwc:elseif={cell.typeofnumeric}>
-                                    <lightning-formatted-number value={cell.data.value} maximum-fraction-digits="0" format-style="decimal"></lightning-formatted-number>
-                                </template>
-
-                                <!-- TYPE BOOLEAN: boolean, decorated an icon for true and an icon for false -->
-                                <template lwc:elseif={cell.typeofboolean}>
-                                    <div class="slds-text-align_center">
-                                        <template lwc:if={cell.data.value}><lightning-icon icon-name="utility:toggle_on" alternative-text="True" title="True" size="x-small"></lightning-icon></template>
-                                        <template lwc:else><lightning-icon icon-name="utility:toggle_off" alternative-text="False" title="False" size="x-small"></lightning-icon></template>
-                                    </div>
-                                </template>
-
-                                <!-- TYPE DATETIME: datetime, decorated with datetime default format from the current user -->
-                                <template lwc:elseif={cell.typeofdatetime}>
-                                    <template lwc:if={cell.data.value}><lightning-formatted-date-time value={cell.data.value}></lightning-formatted-date-time></template>
-                                </template>
-
-                                <!-- TYPE TEXT: string, potentially decorated with a another text if the length of the text is exceeding a certain amount of characters (optional) -->
-                                <template lwc:elseif={cell.typeoftext}>
-                                    {cell.data.value}
-                                </template>
-
                                 <!-- TYPE TEXTS: array of string (see TEXT for each element) -->
                                 <template lwc:elseif={cell.typeoftexts}>
-                                    <template if:true={cell.data.values}><template lwc:if={cell.data.values.length}>
-                                        <small><i>{cell.data.values.length} item(s)</i></small><br />
-                                        <template for:each={cell.data.values} for:item="item">
+                                    <template lwc:if={cell.items}><template lwc:if={cell.items.length}>
+                                        <small><i>{cell.items.length} item(s)</i></small><br />
+                                        <template for:each={cell.items} for:item="item">
                                             <template lwc:if={item.decoration}>
                                                 - {item.decoration}<br key={item.key} />
                                             </template>
@@ -145,9 +101,9 @@
 
                                 <!-- TYPE OBJECTS: array of string representation of object -->
                                 <template lwc:elseif={cell.typeofobjects}>
-                                    <template if:true={cell.data.values}><template lwc:if={cell.data.values.length}>
-                                        <small><i>{cell.data.values.length} item(s)</i></small><br />
-                                        <template for:each={cell.data.values} for:item="item">
+                                    <template lwc:if={cell.items}><template lwc:if={cell.items.length}>
+                                        <small><i>{cell.items.length} item(s)</i></small><br />
+                                        <template for:each={cell.items} for:item="item">
                                             <template lwc:if={item.decoration}>
                                                 - {item.decoration}<br key={item.key} />
                                             </template>
@@ -158,11 +114,56 @@
                                     </template></template>
                                 </template>
 
+                                <!-- NON-LIST TYPE with decoration -->
+                                <template lwc:elseif={cell.decoration}>
+                                    {cell.decoration}
+                                </template>
+
+                                <!-- TYPE ID: link, opens the asset of the row in a new tab -->
+                                <template lwc:elseif={cell.typeofid}>
+                                    <template lwc:if={cell.data}>
+                                        <template lwc:if={cell.data.value}> <!-- we check if there is a link -->
+                                            <lightning-formatted-url label={cell.data.label} value={cell.data.value} target="_blank"></lightning-formatted-url>&nbsp;<lightning-icon icon-name="utility:new_window" size="x-small" alternative-text="New window" title="New window"></lightning-icon>
+                                        </template>
+                                        <template lwc:else> <!-- at least if the link is blank we show the label in a raw format -->
+                                            {cell.data.label}
+                                        </template>
+                                    </template>
+                                </template>
+
+                                <!-- TYPE PERCENTAGE: float with two digits after the comma and an additional percent sign, decorated with decimal default format from the current user -->
+                                <template lwc:elseif={cell.typeofpercentage}>
+                                    <lightning-formatted-number value={cell.data} maximum-fraction-digits="2" format-style="percent"></lightning-formatted-number>
+                                </template>
+
+                                <!-- TYPE NUMERIC: numeric, decorated with decimal default format from the current user, decorated string value (optional) if value is great or less than a max or a min -->
+                                <template lwc:elseif={cell.typeofnumeric}>
+                                    <lightning-formatted-number value={cell.data} maximum-fraction-digits="0" format-style="decimal"></lightning-formatted-number>
+                                </template>
+
+                                <!-- TYPE BOOLEAN: boolean, decorated an icon for true and an icon for false -->
+                                <template lwc:elseif={cell.typeofboolean}>
+                                    <div class="slds-text-align_center">
+                                        <template lwc:if={cell.data}><lightning-icon icon-name="utility:toggle_on" alternative-text="True" title="True" size="x-small"></lightning-icon></template>
+                                        <template lwc:else><lightning-icon icon-name="utility:toggle_off" alternative-text="False" title="False" size="x-small"></lightning-icon></template>
+                                    </div>
+                                </template>
+
+                                <!-- TYPE DATETIME: datetime, decorated with datetime default format from the current user -->
+                                <template lwc:elseif={cell.typeofdatetime}>
+                                    <template lwc:if={cell.data}><lightning-formatted-date-time value={cell.data}></lightning-formatted-date-time></template>
+                                </template>
+
+                                <!-- TYPE TEXT: string, potentially decorated with a another text if the length of the text is exceeding a certain amount of characters (optional) -->
+                                <template lwc:elseif={cell.typeoftext}>
+                                    {cell.data}
+                                </template>
+
                                 <!-- DEFAULT TYPE WE HAVE NO CLUE ABOUT -->
                                 <template lwc:else>
                                     Type we don't have yet for {cell.tostring}
                                 </template>
-                            </td></template></template>
+                            </td></template>
                         </template>
                     </tr></template>
                 </template></template>

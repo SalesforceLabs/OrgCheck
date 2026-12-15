@@ -1,17 +1,24 @@
-export type TableCellData = {
+export type TableCellObjectData = {
   id?: string;
   name?: string;
   value?: unknown;
   label?: string;
   decoration?: unknown;
-  values?: unknown[];
 };
+
+export type TableCellData =
+  | TableCellObjectData
+  | unknown[]
+  | string
+  | number
+  | boolean
+  | null;
 
 export type TableCell = {
   key?: string;
   cssClass?: string;
   isbad?: boolean;
-  decoration?: unknown;
+  decoration?: unknown | unknown[];
   tostring?: string;
   typeofindex?: boolean;
   typeofscore?: boolean;
