@@ -27,21 +27,16 @@ export default class OrgcheckDependencyLink extends LightningElement {
      * @type {number}
      * @public
      */
-    numberOfDependencies;
+    get numberOfDependencies() {
+        return (this.dependencies?.using?.length || 0) + (this.dependencies?.referenced?.length || 0);
+    }
 
     /** 
      * @description HadError flag of the given Dependencies
      * @type {boolean}
      */
-    hadError;
-
-    /**
-     * @description Connected callback function
-     * @public
-     */
-    connectedCallback() {
-        this.numberOfDependencies = ((this.dependencies?.using?.length || 0) + (this.dependencies?.referenced?.length || 0));
-        this.hadError = this.dependencies?.hadError || false;
+    get hadError() {
+        return this.dependencies?.hadError || false;
     }
 
     /**
