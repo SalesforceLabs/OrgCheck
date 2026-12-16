@@ -45,6 +45,7 @@ export default function AppLayout() {
     recipeTitles,
   } = useOrgCheck();
   const [search, setSearch] = useState('');
+  const [isMenuVisible, setIsMenuVisible] = useState(true);
   const normalizedPath = location.pathname === '' ? '/' : location.pathname;
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(
@@ -257,7 +258,14 @@ export default function AppLayout() {
           ) : null}
           {usage.accepted ? (
             <div className="slds-grid slds-gutters_direct orgcheck-body">
-              <aside className="slds-col orgcheck-nav-pane">
+              <aside
+                id="orgcheck-nav-pane"
+                className={cn(
+                  'slds-col orgcheck-nav-pane',
+                  !isMenuVisible && 'orgcheck-nav-pane_hidden'
+                )}
+                aria-hidden={!isMenuVisible}
+              >
                 <div className="slds-form-element slds-m-bottom_small orgcheck-nav-pane__search">
                   <label
                     className="slds-form-element__label slds-assistive-text"
@@ -335,6 +343,29 @@ export default function AppLayout() {
                   ))}
                 </nav>
               </aside>
+              <button
+                type="button"
+                className="orgcheck-nav-toggle"
+                title={
+                  isMenuVisible ? 'Hide navigation menu' : 'Show navigation menu'
+                }
+                aria-label={
+                  isMenuVisible ? 'Hide navigation menu' : 'Show navigation menu'
+                }
+                aria-expanded={isMenuVisible}
+                aria-controls="orgcheck-nav-pane"
+                onClick={() => setIsMenuVisible(visible => !visible)}
+              >
+                <span
+                  className={cn(
+                    'orgcheck-nav-toggle__arrow',
+                    isMenuVisible
+                      ? 'orgcheck-nav-toggle__arrow_left'
+                      : 'orgcheck-nav-toggle__arrow_right'
+                  )}
+                  aria-hidden="true"
+                />
+              </button>
               <main className="slds-col orgcheck-content-pane">
                 <div className="slds-page-header">
                   <div className="slds-page-header__row">

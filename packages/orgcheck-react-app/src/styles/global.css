@@ -139,6 +139,51 @@ body {
   overflow: hidden;
 }
 
+.orgcheck-body > .orgcheck-nav-pane.orgcheck-nav-pane_hidden {
+  display: none;
+}
+
+.orgcheck-nav-toggle {
+  flex: 0 0 0.75rem;
+  width: 0.75rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-inline: 1px solid var(--slds-g-color-border-1, #c9c9c9);
+  background: var(--slds-g-color-surface-container-1, #fff);
+  color: var(--slds-g-color-on-surface-3, #5c5c5c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.orgcheck-nav-toggle:hover {
+  background: var(--slds-g-color-surface-container-2, #f3f3f3);
+  color: var(--slds-g-color-on-surface-1, #181818);
+}
+
+.orgcheck-nav-toggle:focus-visible {
+  outline: 2px solid var(--slds-g-color-accent-1, #0176d3);
+  outline-offset: -2px;
+}
+
+.orgcheck-nav-toggle__arrow {
+  display: block;
+  width: 0;
+  height: 0;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+}
+
+.orgcheck-nav-toggle__arrow_left {
+  border-right: 5px solid currentColor;
+}
+
+.orgcheck-nav-toggle__arrow_right {
+  border-left: 5px solid currentColor;
+}
+
 .orgcheck-nav-pane__search {
   flex: 0 0 auto;
 }

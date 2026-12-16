@@ -264,6 +264,42 @@ export default class OrgcheckApp extends LightningElement {
     showRefreshButton;
 
     /**
+     * @description Whether the left navigation menu is visible (true by default)
+     * @type {boolean}
+     * @public
+     */
+    isNavigationMenuVisible = true;
+
+    /**
+     * @description CSS class for the left navigation menu container
+     * @returns {string}
+     * @public
+     */
+    get navigationMenuClass() {
+        return this.isNavigationMenuVisible ? 'orgcheck-nav' : 'orgcheck-nav slds-hide';
+    }
+
+    /**
+     * @description CSS class for the navigation menu toggle arrow
+     * @returns {string}
+     * @public
+     */
+    get toggleNavigationMenuArrowClass() {
+        return this.isNavigationMenuVisible
+            ? 'orgcheck-nav-toggle__arrow orgcheck-nav-toggle__arrow_left'
+            : 'orgcheck-nav-toggle__arrow orgcheck-nav-toggle__arrow_right';
+    }
+
+    /**
+     * @description Accessible label and tooltip for the navigation menu toggle button
+     * @returns {string}
+     * @public
+     */
+    get toggleNavigationMenuLabel() {
+        return this.isNavigationMenuVisible ? 'Hide navigation menu' : 'Show navigation menu';
+    }
+
+    /**
      * @description Internal properties without LWC reactivity
      * @property {object} api - The Org Check API instance
      * @property {boolean} hasInitialized - This flag prevents double initialization of the API + UI flow
@@ -927,6 +963,14 @@ export default class OrgcheckApp extends LightningElement {
         } catch (error) {
             this._private_properties.modal?.showErrors('handleReInitApi', error);
         }
+    }
+
+    /**
+     * @description Toggle visibility of the left navigation menu
+     * @public
+     */
+    handleToggleNavigationMenu() {
+        this.isNavigationMenuVisible = !this.isNavigationMenuVisible;
     }
 
     /**

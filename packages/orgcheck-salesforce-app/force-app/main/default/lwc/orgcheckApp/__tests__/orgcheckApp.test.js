@@ -120,4 +120,37 @@ describe('c-orgcheck-app', () => {
     });
   });
 
+  describe('Navigation menu toggle', () => {
+    it('shows the navigation menu by default and toggles visibility with the same button', async () => {
+      const element = createElement('c-orgcheck-app', {
+        is: OrgcheckApp
+      });
+      document.body.appendChild(element);
+      await Promise.resolve();
+
+      const nav = element.shadowRoot.querySelector('.orgcheck-nav');
+      const toggleButton = element.shadowRoot.querySelector('[data-key="orgcheck-nav-toggle"]');
+
+      expect(nav).not.toBeNull();
+      expect(toggleButton).not.toBeNull();
+      expect(nav.classList.contains('slds-hide')).toBe(false);
+      expect(toggleButton.title).toBe('Hide navigation menu');
+      expect(toggleButton.querySelector('.orgcheck-nav-toggle__arrow_left')).not.toBeNull();
+
+      toggleButton.click();
+      await Promise.resolve();
+
+      expect(nav.classList.contains('slds-hide')).toBe(true);
+      expect(toggleButton.title).toBe('Show navigation menu');
+      expect(toggleButton.querySelector('.orgcheck-nav-toggle__arrow_right')).not.toBeNull();
+
+      toggleButton.click();
+      await Promise.resolve();
+
+      expect(nav.classList.contains('slds-hide')).toBe(false);
+      expect(toggleButton.title).toBe('Hide navigation menu');
+      expect(toggleButton.querySelector('.orgcheck-nav-toggle__arrow_left')).not.toBeNull();
+    });
+  });
+
 });

@@ -120,12 +120,22 @@
         <div data-key="orgcheck-main" class="slds-hide">
             <div class="orgcheck-split">
                 <!-- The left part with the navigation menu in form of a tree -->
-                <div class="orgcheck-nav">
+                <div class={navigationMenuClass}>
                     <lightning-input type="search" variant="label-hidden" name="search" onchange={handleNavigationMenuSearch} class="orgcheck-nav__search"></lightning-input>
                     <div class="orgcheck-nav__scroll">
                         <lightning-tree items={navigationMenuItems} selected-item={navigationMenuSelected} onselect={handleNavigationMenuSelect}></lightning-tree>
                     </div>
                 </div>
+                <button
+                    type="button"
+                    data-key="orgcheck-nav-toggle"
+                    class="orgcheck-nav-toggle"
+                    title={toggleNavigationMenuLabel}
+                    aria-label={toggleNavigationMenuLabel}
+                    aria-expanded={isNavigationMenuVisible}
+                    onclick={handleToggleNavigationMenu}>
+                    <span class={toggleNavigationMenuArrowClass} aria-hidden="true"></span>
+                </button>
                 <!-- The right part with the title, the filters and the content -->
                 <div class="orgcheck-content">
                     <!-- Top header with title and filters -->
