@@ -225,6 +225,10 @@ body {
   padding: 0;
 }
 
+.orgcheck-nav-pane .slds-nav-vertical__title {
+  padding-inline-start: 0.75rem;
+}
+
 .orgcheck-nav-section-toggle {
   display: flex;
   align-items: center;
@@ -235,7 +239,11 @@ body {
 }
 
 .orgcheck-nav-pane .slds-nav-vertical__section > ul {
-  padding-inline-start: 0.75rem;
+  padding-inline-start: 0;
+}
+
+.orgcheck-nav-pane .slds-nav-vertical__action {
+  padding-inline-start: 2.5rem;
 }
 
 .slds-global-header__logo {

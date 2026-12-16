@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { ChevronDown, ChevronRight, RefreshCw, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -45,9 +45,27 @@ export default function AppLayout() {
     recipeTitles,
   } = useOrgCheck();
   const [search, setSearch] = useState('');
+  const normalizedPath = location.pathname === '' ? '/' : location.pathname;
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
-    Object.fromEntries(NAVIGATION.map(section => [section.key, true]))
+    Object.fromEntries(
+      NAVIGATION.map(section => [
+        section.key,
+        section.pages.some(page => page.path === normalizedPath),
+      ])
+    )
   );
+  useEffect(() => {
+    const activeSection = NAVIGATION.find(section =>
+      section.pages.some(page => page.path === normalizedPath)
+    );
+    if (activeSection) {
+      setExpanded(currentExpanded =>
+        currentExpanded[activeSection.key]
+          ? currentExpanded
+          : { ...currentExpanded, [activeSection.key]: true }
+      );
+    }
+  }, [normalizedPath]);
   const current = findPageByPath(location.pathname);
   const titles = recipeTitles;
   const pageTitle = current
