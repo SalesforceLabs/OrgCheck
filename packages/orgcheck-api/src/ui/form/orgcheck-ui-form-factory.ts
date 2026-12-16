@@ -43,7 +43,7 @@ export class FormFactory {
         };
         form?.definition?.fields?.forEach((field, index) => {
             const decoratedValue = form?.data?.[index];
-            const value = (decoratedValue?.decoration ?? decoratedValue?.value?.toString() ?? '') as string;
+            const value = `${decoratedValue?.decoration ?? decoratedValue?.data ?? ''}`;
             switch(field.type) {
                 //---
                 // In case we have a score field, then we want two things (instead of only one)

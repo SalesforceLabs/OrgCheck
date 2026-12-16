@@ -20,6 +20,7 @@ export type { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/org
 export type { RecipeAliases } from 'src/api/core/recipe/orgcheck-api-recipes-aliases';
 export type { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 export type { Table } from 'src/ui/table/orgcheck-ui-table';
+export type { Form } from 'src/ui/form/orgcheck-ui-form';
 export type { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 export type { SfdcObjectAsTable } from 'src/api/recipe/orgcheck-api-recipe-object';
 export type { GlobalViewAsTable } from 'src/api/recipecollection/orgcheck-api-recipe-globalview';

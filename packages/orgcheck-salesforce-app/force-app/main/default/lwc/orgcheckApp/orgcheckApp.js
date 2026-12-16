@@ -1285,4 +1285,51 @@ export default class OrgcheckApp extends LightningElement {
         const htmlContent = buildRoleBoxOnClickHtml(depth, data);
         if (htmlContent) this._private_properties.modal?.open(`Details for role ${data.record.name}`, htmlContent);
     }
+
+    // ----------------------------------------------------------------------------------------------------------------
+    // ----------------------------------------------------------------------------------------------------------------
+    // Object Documentation general information getters
+    // ----------------------------------------------------------------------------------------------------------------
+    // ----------------------------------------------------------------------------------------------------------------
+
+    /**
+     * @description Title of the currently selected object (Singular Label and API Name)
+     * @returns {string} Title of the object
+     * @public
+     */
+    get objectTitle() {
+        const form = this.tableData?.object?.generalInformation;
+        if (!form?.definition?.fields || !form?.data) return '';
+        const getVal = (prop) => {
+            const idx = form.definition.fields.findIndex((f) => f?.data?.value === prop);
+            if (idx < 0) return '';
+            return form.data[idx]?.decoration ?? form.data[idx]?.data ?? '';
+        };
+        const label = getVal('label');
+        const apiname = getVal('apiname');
+        return label || apiname ? `${label} (${apiname})` : '';
+    }
+
+    /**
+     * @description List of general information fields for the currently selected object
+     * @returns {Array<object>} List of fields ready for display
+     * @public
+     */
+    get objectGeneralInformationFields() {
+        const form = this.tableData?.object?.generalInformation;
+        if (!form?.definition?.fields || !form?.data) return [];
+        return form.definition.fields.map((field, index) => {
+            const decorated = form.data[index] ?? {};
+            const hasDecoration = decorated.decoration !== undefined && decorated.decoration !== null;
+            return {
+                key: `${field.label}-${index}`,
+                label: field.label,
+                value: hasDecoration ? decorated.decoration : decorated.data,
+                isBoolean: !hasDecoration && decorated.typeofboolean === true,
+                isNumeric: !hasDecoration && decorated.typeofnumeric === true,
+                isDatetime: !hasDecoration && decorated.typeofdatetime === true,
+                isText: hasDecoration || (!decorated.typeofboolean && !decorated.typeofnumeric && !decorated.typeofdatetime)
+            };
+        });
+    }
 }

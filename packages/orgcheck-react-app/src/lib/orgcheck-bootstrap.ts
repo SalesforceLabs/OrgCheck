@@ -10,13 +10,15 @@ import {
   TableUtils,
   type ApiIntf,
   type ExportedTable,
+  type Form,
   type LoggerSetup,
+  type SfdcObjectAsTable,
   type SortOrder,
   type Table,
 } from '@orgcheck/api';
 
 export { Recipes, Rules, TableUtils };
-export type { ApiIntf, ExportedTable, SortOrder, Table };
+export type { ApiIntf, ExportedTable, Form, SfdcObjectAsTable, SortOrder, Table };
 
 type SpinnerLike = {
   open: () => void;

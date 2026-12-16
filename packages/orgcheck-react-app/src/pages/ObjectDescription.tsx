@@ -6,18 +6,27 @@ import { Label } from '@/components/ui/label';
 import { useOrgCheck } from '@/context/OrgCheckContext';
 import { usePageLoader } from '@/hooks/usePageLoader';
 import { allPages, type NavPage } from '@/lib/navigation';
-import type { ExportedTable, Table } from '@/lib/orgcheck-bootstrap';
-import { asBoolean, asNumber, asRecord, asString } from '@/lib/table-types';
+import type { ExportedTable, Form, SfdcObjectAsTable, Table } from '@/lib/orgcheck-bootstrap';
+import { asBoolean, asNumber, asString } from '@/lib/table-types';
 
 const PAGE: NavPage = allPages().find(page => page.key === '06') as NavPage;
 
 type NestedTable = { hasData?: boolean; nbAllRows?: number } & Table;
 
+function getFormFieldValue(form: Form | undefined, propertyName: string): unknown {
+  if (!form?.definition?.fields || !form.data) return undefined;
+  const index = form.definition.fields.findIndex(
+    field => (field.data as { value?: string } | undefined)?.value === propertyName
+  );
+  if (index < 0) return undefined;
+  return form.data[index]?.decoration ?? form.data[index]?.data;
+}
+
 export default function ObjectDescription() {
   usePageLoader(PAGE);
   const { isObjectSpecified, tableData, exportData, exportBasenames, showScore } =
     useOrgCheck();
-  const object = asRecord(tableData.object);
+  const object = tableData.object as SfdcObjectAsTable | undefined;
 
   if (!isObjectSpecified) {
     return (
@@ -35,6 +44,10 @@ export default function ObjectDescription() {
   }
 
   if (!object) return <p className="slds-text-body_regular">Loading object documentation...</p>;
+
+  const generalInformation = object.generalInformation;
+  const label = asString(getFormFieldValue(generalInformation, 'label'));
+  const apiname = asString(getFormFieldValue(generalInformation, 'apiname'));
 
   const sections: { id: string; title: string; table?: NestedTable }[] = [
     { id: 'apexTriggers', title: 'Apex Triggers', table: object.apexTriggers as NestedTable },
@@ -55,7 +68,7 @@ export default function ObjectDescription() {
     <div className="space-y-6">
       <div className="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
         <h2 className="slds-text-heading_large">
-          {asString(object.label)} ({asString(object.apiname)})
+          {label} ({apiname})
         </h2>
         <ExportButton
           source={exportData.object as ExportedTable | ExportedTable[]}
@@ -73,24 +86,51 @@ export default function ObjectDescription() {
           </span>
         ))}
       </nav>
-      <h3 className="slds-text-heading_medium">General information</h3>
+      <h3 className="slds-text-heading_medium">
+        {generalInformation?.name || 'General information'}
+      </h3>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <ReadOnlyField label="API Name" value={asString(object.apiname)} />
-        <ReadOnlyField label="Object Type" value={asString(object.type)} />
-        <ReadOnlyField label="Package" value={asString(object.package)} />
-        <ReadOnlyField label="Singular Label" value={asString(object.label)} />
-        <ReadOnlyField label="Plural Label" value={asString(object.labelPlural)} />
-        <ReadOnlyField label="Description" value={asString(object.description)} />
-        <ReadOnlyField label="Key Prefix" value={asString(object.keyPrefix)} />
-        <FormBooleanToggle label="Is Custom?" checked={asBoolean(object.isCustom)} readOnly />
-        <FormBooleanToggle label="Feed Enable?" checked={asBoolean(object.isFeedEnabled)} readOnly />
-        <FormBooleanToggle label="Most Recent Enabled?" checked={asBoolean(object.isMostRecentEnabled)} readOnly />
-        <FormBooleanToggle label="Global Search Enabled?" checked={asBoolean(object.isSearchable)} readOnly />
-        <ReadOnlyField label="Internal Sharing" value={asString(object.internalSharingModel)} />
-        <ReadOnlyField label="External Sharing" value={asString(object.externalSharingModel)} />
-        <ReadOnlyField label="Record Count" value={String(asNumber(object.recordCount) ?? '')} />
-        <ReadOnlyField label="Last Record Modified" value={formatDate(object.lastModifiedRecordDate)} />
-        <ReadOnlyField label="Object Last Modified" value={formatDate(object.lastModifiedDate)} />
+        {generalInformation?.definition?.fields?.map((field, index) => {
+          const decorated = generalInformation.data?.[index];
+          if (!decorated) return null;
+          const hasDecoration = decorated.decoration !== undefined && decorated.decoration !== null;
+          if (!hasDecoration && decorated.typeofboolean) {
+            return (
+              <FormBooleanToggle
+                key={`${field.label}-${index}`}
+                label={field.label}
+                checked={asBoolean(decorated.data)}
+                readOnly
+              />
+            );
+          }
+          if (!hasDecoration && decorated.typeofdatetime) {
+            return (
+              <ReadOnlyField
+                key={`${field.label}-${index}`}
+                label={field.label}
+                value={formatDate(decorated.data)}
+              />
+            );
+          }
+          if (!hasDecoration && decorated.typeofnumeric) {
+            const num = asNumber(decorated.data);
+            return (
+              <ReadOnlyField
+                key={`${field.label}-${index}`}
+                label={field.label}
+                value={num === undefined ? '' : new Intl.NumberFormat().format(num)}
+              />
+            );
+          }
+          return (
+            <ReadOnlyField
+              key={`${field.label}-${index}`}
+              label={field.label}
+              value={asString(hasDecoration ? decorated.decoration : decorated.data)}
+            />
+          );
+        })}
       </div>
       <div className="grid gap-3 sm:grid-cols-3">
       </div>

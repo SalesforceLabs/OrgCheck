@@ -296,7 +296,7 @@
                                     <template lwc:if={tableData.object}>
                                         <lightning-layout>
                                             <lightning-layout-item>
-                                                <h1 class="slds-text-heading_large">{tableData.object.label} ({tableData.object.apiname})</h1>
+                                                <h1 class="slds-text-heading_large">{objectTitle}</h1>
                                             </lightning-layout-item>
                                             <lightning-layout-item alignment-bump="left">
                                                 <c-orgcheck-export-button source={exportData.object} basename={exportBasenames.object}></c-orgcheck-export-button>
@@ -318,36 +318,26 @@
                                             <span lwc:if={tableData.object.relationships.hasData}><a href="#relationships-0">Relationships ({tableData.object.relationships.nbAllRows})</a> | </span>
                                         </div>
                                         <br />
-                                        <h1 class="slds-text-heading_medium">General information</h1>
-                                        <div class="slds-grid slds-gutters">
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="API Name" value={tableData.object.apiname} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Object Type" value={tableData.object.type} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Package" value={tableData.object.package} read-only></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Singular Label" value={tableData.object.label} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Plural Label" value={tableData.object.labelPlural} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Description" value={tableData.object.description} read-only></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Key Prefix" value={tableData.object.keyPrefix} read-only></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="toggle" label="Is Custom?" value={tableData.object.isCustom} disabled></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="toggle" label="Feed Enable?" value={tableData.object.isFeedEnabled} disabled></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="toggle" label="Most Recent Enabled?" value={tableData.object.isMostRecentEnabled} disabled></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="toggle" label="Global Search Enabled?" value={tableData.object.isSearchable} disabled></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Internal Sharing" value={tableData.object.internalSharingModel} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="External Sharing" value={tableData.object.externalSharingModel} read-only></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="number" label="Record Count" value={tableData.object.recordCount} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="date" label="Last Record Modified" value={tableData.object.lastModifiedRecordDate} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="date" label="Object Last Modified" value={tableData.object.lastModifiedDate} read-only></lightning-input></div>
-                                            </div>
+                                        <h1 class="slds-text-heading_medium">{tableData.object.generalInformation.name}</h1>
+                                        <div class="slds-grid slds-wrap slds-gutters">
+                                            <template for:each={objectGeneralInformationFields} for:item="field">
+                                                <div key={field.key} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-5">
+                                                    <div class="slds-has-divider_bottom">
+                                                        <template lwc:if={field.isBoolean}>
+                                                            <lightning-input type="toggle" label={field.label} checked={field.value} disabled></lightning-input>
+                                                        </template>
+                                                        <template lwc:elseif={field.isNumeric}>
+                                                            <lightning-input type="number" label={field.label} value={field.value} read-only></lightning-input>
+                                                        </template>
+                                                        <template lwc:elseif={field.isDatetime}>
+                                                            <lightning-input type="date" label={field.label} value={field.value} read-only></lightning-input>
+                                                        </template>
+                                                        <template lwc:else>
+                                                            <lightning-input type="text" label={field.label} value={field.value} read-only></lightning-input>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </template>
                                         </div>
                                         <br /><br />
 
