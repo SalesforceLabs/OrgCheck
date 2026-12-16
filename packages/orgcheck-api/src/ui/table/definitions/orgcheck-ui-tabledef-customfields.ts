@@ -27,7 +27,7 @@ class AbstractCustomFieldsTableDefinition implements TableDefinition {
             { label: 'Indexed?',               type: DecorationType.CHK, data: { value: 'isIndexed' }},
             { label: 'Restricted?',            type: DecorationType.CHK, data: { value: 'isRestrictedPicklist' }},
             { label: 'Tooltip',                type: DecorationType.TXT, data: { value: 'tooltip' }, modifier: { maximumLength: 45, valueIfEmpty: 'No tooltip.' }},
-            { label: 'Formula',                type: DecorationType.TXT, data: { value: 'formula' }, modifier: { maximumLength: 100 , preformatted: true }},
+            { label: 'Formula',                type: DecorationType.TXT, data: { value: 'formula' }, modifier: { maximumLength: 100 }},
             { label: 'Hardcoded URLs',         type: DecorationType.TXTS, data: { values: 'hardCodedURLs', value: '.' }},
             { label: 'Hardcoded IDs',          type: DecorationType.TXTS, data: { values: 'hardCodedIDs', value: '.' }},
             { label: 'Default Value',          type: DecorationType.TXT, data: { value: 'defaultValue' }},

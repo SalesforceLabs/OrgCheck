@@ -30,7 +30,7 @@ export class CustomLabelsTableDefinition implements TableDefinition {
         { label: 'Dependencies',           type: DecorationType.DEP, data: { value: 'dependencies', id: 'id', name: 'name' }},
         { label: 'Created date',           type: DecorationType.DTM, data: { value: 'createdDate' }},
         { label: 'Modified date',          type: DecorationType.DTM, data: { value: 'lastModifiedDate' }},
-        { label: 'Value',                  type: DecorationType.TXT, data: { value: 'value'}, modifier: { maximumLength: 45, preformatted: true }}
+        { label: 'Value',                  type: DecorationType.TXT, data: { value: 'value'}, modifier: { maximumLength: 45 }}
     ];
 
     /**

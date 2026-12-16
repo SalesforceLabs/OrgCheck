@@ -436,7 +436,7 @@ describe('tests.api.unit.Datasets', () => {
       sfdcManager.setRecordCount('Account', 0);
       const result = await dataset.run(sfdcManager, dataFactory, logger, parameters);
       expect(result.recordCount).toBe(0);
-      expect(sfdcManager.soqlQueriesRan).toHaveLength(3);
+      expect(sfdcManager.soqlQueriesRan).toHaveLength(4);
       expect(result.lastModifiedRecordDate).toBeUndefined();
     });
 
@@ -471,7 +471,7 @@ describe('tests.api.unit.Datasets', () => {
       sfdcManager.setRecordCount('Account', 42);
       const result = await dataset.run(sfdcManager, dataFactory, logger, parameters);
       expect(result.recordCount).toBe(42);
-      expect(sfdcManager.soqlQueriesRan).toHaveLength(4);
+      expect(sfdcManager.soqlQueriesRan).toHaveLength(5);
       expect(sfdcManager.soqlQueriesRan.some((query) => query.includes(
         'SELECT LastModifiedDate FROM Account ORDER BY LastModifiedDate DESC LIMIT 1'))).toBeTruthy();
       expect(result.lastModifiedRecordDate).toBe(lastModificationDate);
@@ -925,6 +925,131 @@ describe('tests.api.unit.Datasets', () => {
       expect(result.layouts[0].dependencies.hadError).toBe(false);
       expect(result.webLinks.length).toBe(1);
       expect(result.webLinks[0].dependencies.hadError).toBe(false);
+    });
+
+    it('computes standard field dependencies from Page Layouts, FlexiPages, and Custom Formula Fields', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribe({
+        name: 'Account',
+        label: 'Account',
+        labelPlural: 'Accounts',
+        custom: false,
+        customSetting: false,
+        keyPrefix: '001',
+        fields: [
+          { name: 'Name', label: 'Account Name', type: 'string', nillable: false, unique: false },
+          { name: 'Industry', label: 'Industry', type: 'picklist', nillable: true, unique: false },
+          { name: 'Description', label: 'Description', type: 'textarea', nillable: true, unique: false },
+          { name: 'UnusedField', label: 'Unused Field', type: 'string', nillable: true, unique: false }
+        ],
+        recordTypeInfos: [],
+        childRelationships: []
+      });
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition ', [{
+        Id: '01', DurableId: 'Account', DeveloperName: 'Account', NamespacePrefix: null, ExternalSharingModel: 'Private', InternalSharingModel: 'Read', LastModifiedDate: 1,
+        ApexTriggers: { records: [] }, FieldSets: { records: [] }, Limits: { records: [] }, ValidationRules: { records: [] }, WebLinks: { records: [] },
+        Layouts: { records: [ { Id: '00h000000000001', Name: 'Account Layout', LayoutType: 'Standard' } ] }
+      }]);
+      sfdcManager.addSoqlQueryResponse('FROM FieldDefinition ', [
+        { DurableId: 'Account.Name', QualifiedApiName: 'Name', Description: 'Account Name', IsIndexed: true },
+        { DurableId: 'Account.Industry', QualifiedApiName: 'Industry', Description: 'Industry', IsIndexed: false },
+        { DurableId: 'Account.Description', QualifiedApiName: 'Description', Description: 'Description', IsIndexed: false },
+        { DurableId: 'Account.UnusedField', QualifiedApiName: 'UnusedField', Description: 'Unused', IsIndexed: false },
+        { DurableId: 'Account.00N000000000001', QualifiedApiName: 'Summary__c', Description: 'Formula field', IsIndexed: false }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM FlexiPage ', [
+        { Id: '0M0000000000001', MasterLabel: 'Account Record Page' }
+      ]);
+      sfdcManager.readMetadataAtScale = async (type: string) => {
+        if (type === 'Layout') {
+          return [{
+            Id: '00h000000000001',
+            Name: 'Account Layout',
+            Metadata: {
+              layoutSections: [{
+                layoutColumns: [{
+                  layoutItems: [
+                    { field: 'Name' },
+                    { field: 'Name' } // duplicate in layout sections should be deduplicated
+                  ]
+                }]
+              }],
+              miniLayout: {
+                fields: ['Name', 'Industry']
+              }
+            }
+          }];
+        }
+        if (type === 'FlexiPage') {
+          return [{
+            Id: '0M0000000000001',
+            MasterLabel: 'Account Record Page',
+            Metadata: {
+              flexiPageRegions: [{
+                itemInstances: [
+                  {
+                    fieldInstance: {
+                      fieldItem: 'Record.Name',
+                      visibilityRule: {
+                        criteria: [{ leftValue: '{!$Record.Industry}' }]
+                      }
+                    }
+                  },
+                  {
+                    componentInstance: {
+                      visibilityRule: {
+                        criteria: [{ leftValue: 'Record.Description' }]
+                      }
+                    }
+                  }
+                ]
+              }]
+            }
+          }];
+        }
+        if (type === 'CustomField') {
+          return [{
+            Id: '00N000000000001',
+            DeveloperName: 'Summary',
+            Metadata: {
+              // Matches Name and industry (case-insensitive); ignores UnusedField in comment/string, $User.Description, Owner.Description, and TEXT()
+              formula: "/* UnusedField */ 'UnusedField' & Name & TEXT(industry) & $User.Description & Owner.Description"
+            }
+          }];
+        }
+        return [];
+      };
+
+      const parameters = new Map<string, unknown>([ [ 'sobject', 'Account' ] ]);
+      const result: any = await dataset.run(sfdcManager, new DataFactory(), new SimpleLoggerMock_DoingNothing(), parameters);
+
+      const byName = new Map<string, any>(result.standardFields.map((f: any) => [f.name, f]));
+
+      // Name: referenced by Layout (deduplicated), FlexiPage, and CustomField
+      const nameField = byName.get('Name');
+      expect(nameField.score).toBe(0);
+      expect(nameField.dependencies.hadError).toBe(false);
+      expect(nameField.dependencies.referenced).toHaveLength(3);
+      expect(nameField.dependencies.referencedByTypes.Layout).toBe(1);
+      expect(nameField.dependencies.referencedByTypes.FlexiPage).toBe(1);
+      expect(nameField.dependencies.referencedByTypes.CustomField).toBe(1);
+
+      // Industry: referenced by Layout (miniLayout), FlexiPage (visibilityRule), and CustomField (case-insensitive)
+      const industryField = byName.get('Industry');
+      expect(industryField.dependencies.referenced).toHaveLength(3);
+      expect(industryField.dependencies.referencedByTypes.Layout).toBe(1);
+      expect(industryField.dependencies.referencedByTypes.FlexiPage).toBe(1);
+      expect(industryField.dependencies.referencedByTypes.CustomField).toBe(1);
+
+      // Description: referenced only by FlexiPage componentInstance visibilityRule (NOT by $User.Description or Owner.Description)
+      const descField = byName.get('Description');
+      expect(descField.dependencies.referenced).toHaveLength(1);
+      expect(descField.dependencies.referencedByTypes.FlexiPage).toBe(1);
+      expect(descField.dependencies.referencedByTypes.CustomField).toBeUndefined();
+
+      // UnusedField: not referenced anywhere (comment & string literal ignored)
+      const unusedField = byName.get('UnusedField');
+      expect(unusedField.dependencies.referenced).toHaveLength(0);
     });
   });
 
