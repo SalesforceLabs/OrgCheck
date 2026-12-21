@@ -8,6 +8,7 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcField } from 'src/api/data/orgcheck-api-data-field';
+import { SfdcMetadataCustomField } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatafromtooling';
 
 const EXCLUDED_OBJECT_PREFIXES = [ 
     '00a', // Comment for custom objects
@@ -90,12 +91,12 @@ export class DatasetCustomFields implements Dataset {
             const entityInfo = entityInfoByCustomFieldId.get(id);
 
             // Create the instance
-            const metadata = record.Metadata as Record<string, unknown>;
+            const metadata = record.Metadata as SfdcMetadataCustomField;
             const customField: SfdcField = fieldDataFactory.create({
                 properties: {
                     id: id,
                     name: record.DeveloperName,
-                    label: metadata.label,
+                    label: metadata?.label,
                     package: (record.NamespacePrefix || ''),
                     isEditable: entityInfo!.isEditable,
                     description: record.Description,
@@ -104,7 +105,7 @@ export class DatasetCustomFields implements Dataset {
                     lastModifiedDate: record.LastModifiedDate,
                     objectId: entityInfo!.qualifiedApiName,
                     tooltip: record.InlineHelpText,
-                    type: metadata.type,
+                    type: metadata?.type,
                     length: metadata?.length,
                     isUnique: metadata.unique === true,
                     isEncrypted: metadata.encryptionScheme !== null && metadata.encryptionScheme !== 'None',
@@ -124,7 +125,7 @@ export class DatasetCustomFields implements Dataset {
                     customField.isRestrictedPicklist = true;
                 } else {
                     // see https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_field_types.htm?q=valueSetDefinition
-                    customField.isRestrictedPicklist = ((metadata.valueSet as Record<string, unknown>).restricted === true);
+                    customField.isRestrictedPicklist = metadata.valueSet.restricted === true;
                 }
             } else {
                 customField.isRestrictedPicklist = false

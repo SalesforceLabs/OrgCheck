@@ -50,17 +50,17 @@ export default function ObjectDescription() {
   const apiname = asString(getFormFieldValue(generalInformation, 'apiname'));
 
   const sections: { id: string; title: string; table?: NestedTable }[] = [
-    { id: 'apexTriggers', title: 'Apex Triggers', table: object.apexTriggers as NestedTable },
-    { id: 'workflowRules', title: 'Workflow Rules', table: object.workflowRules as NestedTable },
+    { id: 'apexTriggers', title: '🧨 Apex Triggers', table: object.apexTriggers as NestedTable },
+    { id: 'workflowRules', title: '🚗 Workflows Rules', table: object.workflowRules as NestedTable },
     { id: 'fieldSets', title: 'Field Sets', table: object.fieldSets as NestedTable },
-    { id: 'layouts', title: 'Page Layouts', table: object.layouts as NestedTable },
-    { id: 'flexiPages', title: 'Lightning Pages', table: object.flexiPages as NestedTable },
+    { id: 'layouts', title: '🏓 Page Layouts', table: object.layouts as NestedTable },
+    { id: 'flexiPages', title: '🎂 Lightning Pages', table: object.flexiPages as NestedTable },
     { id: 'limits', title: 'Limits', table: object.limits as NestedTable },
-    { id: 'validationRules', title: 'Validation Rules', table: object.validationRules as NestedTable },
-    { id: 'webLinks', title: 'Web Links', table: object.webLinks as NestedTable },
-    { id: 'customFields', title: 'Custom Fields', table: object.customFields as NestedTable },
+    { id: 'validationRules', title: '🎾 Validation Rules', table: object.validationRules as NestedTable },
+    { id: 'webLinks', title: '🏑 Web Links', table: object.webLinks as NestedTable },
+    { id: 'customFields', title: '🏈 Custom Fields', table: object.customFields as NestedTable },
     { id: 'standardFields', title: 'Standard Fields', table: object.standardFields as NestedTable },
-    { id: 'recordTypes', title: 'Record Types', table: object.recordTypes as NestedTable },
+    { id: 'recordTypes', title: '🏏 Record Types', table: object.recordTypes as NestedTable },
     { id: 'relationships', title: 'Relationships', table: object.relationships as NestedTable },
   ];
 

@@ -28,6 +28,7 @@ import { FormFactory } from 'src/ui/form/orgcheck-ui-form-factory';
 import { ObjectFormDefinition } from 'src/ui/form/definitions/orgcheck-ui-formdef-object';
 import { Form } from 'src/ui/form/orgcheck-ui-form';
 import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
+import { SfdcPageLayout } from 'src/api/data/orgcheck-api-data-pagelayout';
 
 export interface SfdcObjectAsTable {
     generalInformation: Form,
@@ -70,6 +71,7 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
             ),
             DatasetAliases.OBJECTTYPES,
             DatasetAliases.APEXTRIGGERS,
+            DatasetAliases.PAGELAYOUTS,
             DatasetAliases.WORKFLOWS,
             DatasetAliases.LIGHTNINGPAGES,
             new DatasetRunInformation(
@@ -103,6 +105,7 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
         const types = ingredients.get(DatasetAliases.OBJECTTYPES) as Map<string, SfdcObjectType>;
         const object = ingredients.get(DatasetAliases.OBJECT) as SfdcObject;
         const apexTriggers = ingredients.get(DatasetAliases.APEXTRIGGERS) as Map<string, SfdcApexTrigger>;
+        const layouts = ingredients.get(DatasetAliases.PAGELAYOUTS) as Map<string, SfdcPageLayout>;
         const workflowRules = ingredients.get(DatasetAliases.WORKFLOWS) as Map<string, SfdcWorkflow>;
         const pages = ingredients.get(DatasetAliases.LIGHTNINGPAGES) as Map<string, SfdcLightningPage>;
         const customFields = ingredients.get(DatasetAliases.CUSTOMFIELDS) as Map<string, SfdcField>;
@@ -111,6 +114,7 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
         if (!types) throw new Error(`RecipeObject: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
         if (!object) throw new Error(`RecipeObject: Data from 🔖 dataset 'OBJECT' was undefined.`);
         if (!apexTriggers) throw new Error(`RecipeObject: Data from 🔖 dataset 'APEXTRIGGERS' was undefined.`);
+        if (!layouts) throw new Error(`RecipeObject: Data from 🔖 dataset 'PAGELAYOUTS' was undefined.`);
         if (!workflowRules) throw new Error(`RecipeObject: Data from 🔖 dataset 'WORKFLOWS' was undefined.`);
         if (!pages) throw new Error(`RecipeObject: Data from 🔖 dataset 'LIGHTNINGPAGES' was undefined.`);
         if (!customFields) throw new Error(`RecipeObject: Data from 🔖 dataset 'CUSTOMFIELDS' was undefined.`);
@@ -120,7 +124,6 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
         if (typeRef) {
             object.typeRef = typeRef;
         }
-        object.flexiPages = [];
         const result = await Promise.all([
             MediumProcessor.map( // returns apexTriggerRefs
                 object.apexTriggerIds,
@@ -140,11 +143,11 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
                 (id: string) => workflowRules.get(id),
                 (id: string) => workflowRules.has(id)
             ),
-            MediumProcessor.forEach(pages, async (page: SfdcLightningPage) => {
-                if (page.objectId === object.id) {
-                    object.flexiPages.push(page);
-                }
-            }),
+            MediumProcessor.map( // returns flexiPageRefs
+                object.flexiPageIds,
+                (id: string) => pages.get(id),
+                (id: string) => pages.has(id)
+            ),
             MediumProcessor.map( // returns customFieldRefs
                 object.customFieldIds,
                 (id: string) => { 
@@ -157,11 +160,18 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
                     return customField;
                 },
                 (id: string) => customFields.has(id)
+            ),
+            MediumProcessor.map( // returns layoutRefs
+                object.layoutIds,
+                (id: string) => layouts.get(id),
+                (id: string) => layouts.has(id)
             )
         ]);
         object.apexTriggerRefs = result[0];
         object.workflowRuleRefs = result[1]?.filter(n => n !== undefined);
+        object.flexiPageRefs = result[2]?.filter(n => n !== undefined);
         object.customFieldRefs = result[3];
+        object.layoutRefs = result[4]?.filter(n => n !== undefined);
 
         // Return data
         return object;
@@ -181,8 +191,8 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
             customFields: TableFactory.create('Custom Fields', new CustomFieldsInObjectTableDefinition(), mixture.customFieldRefs),
             apexTriggers: TableFactory.create('Apex Triggers', new ApexTriggersInObjectTableDefinition(), mixture.apexTriggerRefs),
             fieldSets: TableFactory.create('Field Sets', new FieldSetsTableDefinition(), mixture.fieldSets),
-            layouts: TableFactory.create('Page Layouts', new PageLayoutsTableDefinition(), mixture.layouts),
-            flexiPages: TableFactory.create('Lightning Pages', new FlexiPagesInObjectTableDefinition(), mixture.flexiPages),
+            layouts: TableFactory.create('Page Layouts', new PageLayoutsTableDefinition(), mixture.layoutRefs),
+            flexiPages: TableFactory.create('Lightning Pages', new FlexiPagesInObjectTableDefinition(), mixture.flexiPageRefs),
             limits: TableFactory.create('Limits', new LimitsTableDefinition(), mixture.limits),
             validationRules: TableFactory.create('Validation Rules', new ValidationRulesInObjectTableDefinition(), mixture.validationRules),
             webLinks: TableFactory.create('Web Links', new WebLinksInObjectTableDefinition(), mixture.webLinks),

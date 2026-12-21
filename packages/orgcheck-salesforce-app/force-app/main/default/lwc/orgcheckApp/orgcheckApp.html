@@ -314,17 +314,17 @@
                                         </lightning-layout>
                                         <div class="slds-text-body_small">
                                             <span> | </span>
-                                            <span lwc:if={tableData.object.apexTriggers.hasData}><a href="#apexTriggers-0">Apex Triggers ({tableData.object.apexTriggers.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.workflowRules.hasData}><a href="#workflowRules-0">Workflow Rules ({tableData.object.workflowRules.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.apexTriggers.hasData}><a href="#apexTriggers-0">🧨 Apex Triggers ({tableData.object.apexTriggers.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.workflowRules.hasData}><a href="#workflowRules-0">🚗 Workflows Rules ({tableData.object.workflowRules.nbAllRows})</a> | </span>
                                             <span lwc:if={tableData.object.fieldSets.hasData}><a href="#fieldSets-0">Field Sets ({tableData.object.fieldSets.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.layouts.hasData}><a href="#layouts-0">Page Layout ({tableData.object.layouts.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.flexiPages.hasData}><a href="#flexiPages-0">Lightning Pages ({tableData.object.flexiPages.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.layouts.hasData}><a href="#layouts-0">🏓 Page Layouts ({tableData.object.layouts.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.flexiPages.hasData}><a href="#flexiPages-0">🎂 Lightning Pages ({tableData.object.flexiPages.nbAllRows})</a> | </span>
                                             <span lwc:if={tableData.object.limits.hasData}><a href="#limits-0">Limits ({tableData.object.limits.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.validationRules.hasData}><a href="#validationRules-0">Validation Rules ({tableData.object.validationRules.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.webLinks.hasData}><a href="#webLinks-0">Web Links ({tableData.object.webLinks.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.customFields.hasData}><a href="#customFields-0">Custom Fields ({tableData.object.customFields.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.validationRules.hasData}><a href="#validationRules-0">🎾 Validation Rules ({tableData.object.validationRules.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.webLinks.hasData}><a href="#webLinks-0">🏑 Web Links ({tableData.object.webLinks.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.customFields.hasData}><a href="#customFields-0">🏈 Custom Fields ({tableData.object.customFields.nbAllRows})</a> | </span>
                                             <span lwc:if={tableData.object.standardFields.hasData}><a href="#standardFields-0">Standard Fields ({tableData.object.standardFields.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.recordTypes.hasData}><a href="#recordTypes-0">Record Types ({tableData.object.recordTypes.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.recordTypes.hasData}><a href="#recordTypes-0">🏏 Record Types ({tableData.object.recordTypes.nbAllRows})</a> | </span>
                                             <span lwc:if={tableData.object.relationships.hasData}><a href="#relationships-0">Relationships ({tableData.object.relationships.nbAllRows})</a> | </span>
                                         </div>
                                         <br />
@@ -352,7 +352,7 @@
                                         <br /><br />
 
                                         <template lwc:if={tableData.object.apexTriggers.hasData}>
-                                            <h1 class="slds-text-heading_medium"><a id="apexTriggers"></a>Apex Triggers</h1>
+                                            <h1 class="slds-text-heading_medium"><a id="apexTriggers"></a>🧨 Apex Triggers</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -365,7 +365,7 @@
                                             <br /><br />
                                         </template>
                                         <template lwc:if={tableData.object.workflowRules.hasData}>
-                                            <h1 class="slds-text-heading_medium"><a id="workflowRules"></a>Workflow Rules</h1>
+                                            <h1 class="slds-text-heading_medium"><a id="workflowRules"></a>🚗 Workflows Rules</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -392,7 +392,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.layouts.hasData}>
                                             <a id="layouts"></a>
-                                            <h1 class="slds-text-heading_medium">Page Layouts</h1>
+                                            <h1 class="slds-text-heading_medium">🏓 Page Layouts</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -406,7 +406,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.flexiPages.hasData}>
                                             <a id="flexiPages"></a>
-                                            <h1 class="slds-text-heading_medium">Lightning Pages</h1>
+                                            <h1 class="slds-text-heading_medium">🎂 Lightning Pages</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -434,7 +434,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.validationRules.hasData}>
                                             <a id="validationRules"></a>
-                                            <h1 class="slds-text-heading_medium">Validation Rules</h1>
+                                            <h1 class="slds-text-heading_medium">🎾 Validation Rules</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -448,7 +448,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.webLinks.hasData}>
                                             <a id="webLinks"></a>
-                                            <h1 class="slds-text-heading_medium">Web Links</h1>
+                                            <h1 class="slds-text-heading_medium">🏑 Web Links</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -462,7 +462,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.customFields.hasData}>
                                             <a id="customFields"></a>
-                                            <h1 class="slds-text-heading_medium">Custom Fields</h1>
+                                            <h1 class="slds-text-heading_medium">🏈 Custom Fields</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -490,7 +490,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.recordTypes.hasData}>
                                             <a id="recordTypes"></a>
-                                            <h1 class="slds-text-heading_medium">Record Types</h1>
+                                            <h1 class="slds-text-heading_medium">🏏 Record Types</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 

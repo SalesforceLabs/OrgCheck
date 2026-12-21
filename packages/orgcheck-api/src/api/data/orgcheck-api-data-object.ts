@@ -166,12 +166,19 @@ export interface SfdcObject extends DataWithScore {
     fieldSets: SfdcFieldSet[];
     
     /**
-     * @description List of layouts for this object
+     * @description List of page layout ids for this object
+     * @type {string[]}
+     * @public
+     */
+    layoutIds: string[];
+
+    /**
+     * @description Corresponding Page Layouts references for this object
      * @type {SfdcPageLayout[]}
      * @public
      */
-    layouts: SfdcPageLayout[];
-
+    layoutRefs: SfdcPageLayout[];
+    
     /**
      * @description Number of page layouts for this object
      * @type {number}
@@ -180,11 +187,18 @@ export interface SfdcObject extends DataWithScore {
     nbPageLayouts: number;
 
     /**
-     * @description List of Ligthning Pages for this object
-     * @type {SfdcLightningPage[]}
+     * @description List of Flexi Pages ids for this object
+     * @type {string[]}
      * @public
      */
-    flexiPages: SfdcLightningPage[];
+    flexiPageIds: string[];
+    
+    /**
+     * @description Corresponding Flexi Pages references for this object
+     * @type {SfdcWorkflow[]}
+     * @public
+     */
+    flexiPageRefs: SfdcLightningPage[];
     
     /**
      * @description Limits for this object

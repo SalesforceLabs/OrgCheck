@@ -921,8 +921,7 @@ describe('tests.api.unit.Datasets', () => {
       expect(result.standardFields.length).toBe(1);
       expect(result.standardFields[0].dependencies.hadError).toBe(false);
       expect(result.standardFields[0].dependencies.using).toEqual([]);
-      expect(result.layouts.length).toBe(1);
-      expect(result.layouts[0].dependencies.hadError).toBe(false);
+      expect(result.layoutIds.length).toBe(1);
       expect(result.webLinks.length).toBe(1);
       expect(result.webLinks[0].dependencies.hadError).toBe(false);
     });
@@ -966,17 +965,8 @@ describe('tests.api.unit.Datasets', () => {
             Id: '00h000000000001',
             Name: 'Account Layout',
             Metadata: {
-              layoutSections: [{
-                layoutColumns: [{
-                  layoutItems: [
-                    { field: 'Name' },
-                    { field: 'Name' } // duplicate in layout sections should be deduplicated
-                  ]
-                }]
-              }],
-              miniLayout: {
-                fields: ['Name', 'Industry']
-              }
+              layoutSections: [{ layoutColumns: [{ layoutItems: [ { field: 'Name' }, { field: 'Name' } ] }] }], // duplicate in layout sections should be deduplicated
+              miniLayout: { fields: ['Name', 'Industry'] }
             }
           }];
         }
@@ -985,25 +975,8 @@ describe('tests.api.unit.Datasets', () => {
             Id: '0M0000000000001',
             MasterLabel: 'Account Record Page',
             Metadata: {
-              flexiPageRegions: [{
-                itemInstances: [
-                  {
-                    fieldInstance: {
-                      fieldItem: 'Record.Name',
-                      visibilityRule: {
-                        criteria: [{ leftValue: '{!$Record.Industry}' }]
-                      }
-                    }
-                  },
-                  {
-                    componentInstance: {
-                      visibilityRule: {
-                        criteria: [{ leftValue: 'Record.Description' }]
-                      }
-                    }
-                  }
-                ]
-              }]
+              flexiPageRegions: [{ itemInstances: [ { fieldInstance: { fieldItem: 'Record.Name', visibilityRule: { criteria: [{ leftValue: '{!$Record.Industry}' }] }}},
+                  { componentInstance: { visibilityRule: { criteria: [{ leftValue: 'Record.Description' }] }}}]}]
             }
           }];
         }
@@ -1011,8 +984,7 @@ describe('tests.api.unit.Datasets', () => {
           return [{
             Id: '00N000000000001',
             DeveloperName: 'Summary',
-            Metadata: {
-              // Matches Name and industry (case-insensitive); ignores UnusedField in comment/string, $User.Description, Owner.Description, and TEXT()
+            Metadata: { // Matches Name and industry (case-insensitive); ignores UnusedField in comment/string literal and TEXT()
               formula: "/* UnusedField */ 'UnusedField' & Name & TEXT(industry) & $User.Description & Owner.Description"
             }
           }];
@@ -1050,6 +1022,17 @@ describe('tests.api.unit.Datasets', () => {
       // UnusedField: not referenced anywhere (comment & string literal ignored)
       const unusedField = byName.get('UnusedField');
       expect(unusedField.dependencies.referenced).toHaveLength(0);
+
+      // $User.Description: referenced by CustomField
+      const userDescField = byName.get('$User.Description');
+      expect(userDescField.dependencies.referenced).toHaveLength(1);
+      expect(userDescField.dependencies.referencedByTypes.CustomField).toBe(1);
+
+      // Owner.Description: referenced by CustomField
+      const ownerDescField = byName.get('Owner.Description');
+      expect(ownerDescField.dependencies.referenced).toHaveLength(1);
+      expect(ownerDescField.dependencies.referencedByTypes.CustomField).toBe(1);
+
     });
   });
 

@@ -6,6 +6,7 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcWorkflow } from 'src/api/data/orgcheck-api-data-workflow';
+import { SfdcMetadataWorkflow } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatafromtooling';
 
 export class DatasetWorkflows implements Dataset {
 
@@ -46,13 +47,13 @@ export class DatasetWorkflows implements Dataset {
             const id = sfdcManager.caseSafeId(record.Id as string);
 
             // Create the instance
-            const workflowMetadata = record.Metadata as Record<string, unknown>;
+            const metadata = record.Metadata as SfdcMetadataWorkflow;
             const workflow: SfdcWorkflow = workflowDataFactory.create({
                 properties: {
                     id: id,
                     name: record.FullName,
-                    description: workflowMetadata.description,
-                    isActive: workflowMetadata.active,
+                    description: metadata.description,
+                    isActive: metadata.active,
                     createdDate: record.CreatedDate,
                     lastModifiedDate: record.LastModifiedDate,
                     hasAction: true,
@@ -62,37 +63,35 @@ export class DatasetWorkflows implements Dataset {
                 }
             });
 
-            // Add information about direction actions
-            const directActions = workflowMetadata.actions as Record<string, unknown>[];
-            workflow.actions = await MediumProcessor.map(
-                directActions,
-                (action: Record<string, unknown>) => { return { name: action.name, type: action.type } }
-            );
-
-            // Add information about time triggered actions
-            const timeTriggers = workflowMetadata.workflowTimeTriggers as Record<string, unknown>[];
-            await MediumProcessor.forEach(
-                timeTriggers, 
-                async (tt: Record<string, unknown>) => {
-                    const field = tt.offsetFromField || 'TriggerDate';
-                    const ttActions = tt.actions as Record<string, unknown>[] | undefined;
-                    if (ttActions?.length === 0) {
-                        workflow.emptyTimeTriggers.push({
-                            field: field,
-                            delay: `${tt.timeLength} ${tt.workflowTimeTriggerUnit}`
-                        });
-                    } else {
-                        ttActions?.forEach((action: Record<string, unknown>) => {
-                            workflow.futureActions.push({ 
-                                name: action.name, 
-                                type: action.type, 
+            const [ directActions ] = await Promise.all([
+                MediumProcessor.map(
+                    metadata.actions,
+                    (action) => { return { name: action.name, type: action.type } }
+                ),
+                MediumProcessor.forEach(
+                    metadata.workflowTimeTriggers, 
+                    (tt) => {
+                        const field = tt.offsetFromField || 'TriggerDate';
+                        const ttActions = tt.actions;
+                        if (ttActions?.length === 0) {
+                            workflow.emptyTimeTriggers.push({
                                 field: field,
-                                delay: `${tt.timeLength} ${tt.workflowTimeTriggerUnit}` 
+                                delay: `${tt.timeLength} ${tt.workflowTimeTriggerUnit}`
                             });
-                        });
+                        } else {
+                            ttActions?.forEach((action) => {
+                                workflow.futureActions.push({ 
+                                    name: action.name, 
+                                    type: action.type, 
+                                    field: field,
+                                    delay: `${tt.timeLength} ${tt.workflowTimeTriggerUnit}` 
+                                });
+                            });
+                        }
                     }
-                }
-            );
+                )
+            ]);
+            workflow.actions = directActions;
 
             // Add number of actions (direct or future)
             workflow.hasAction = (workflow.actions?.length + workflow.futureActions?.length > 0);
