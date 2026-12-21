@@ -27,7 +27,7 @@ export class ProcessBuildersTableDefinition implements TableDefinition {
         { label: '# DML Delete Nodes',                                type: DecorationType.NUM, data: { value: 'currentVersionRef.dmlDeleteNodeCount' }},
         { label: '# DML Update Nodes',                                type: DecorationType.NUM, data: { value: 'currentVersionRef.dmlUpdateNodeCount' }},
         { label: '# Screen Nodes',                                    type: DecorationType.NUM, data: { value: 'currentVersionRef.screenNodeCount' }},
-        { label: 'Its LFS Violations',                                type: DecorationType.TXTS, data: { values: 'currentVersionRef.lfsViolations', value: '.' }},
+        { label: 'Its LFS Violations',                                type: DecorationType.TXTS, data: { values: 'currentVersionRef.lfsViolations', value: 'name' }},
         { label: 'Its created date',                                  type: DecorationType.DTM, data: { value: 'currentVersionRef.createdDate' }},
         { label: 'Its modified date',                                 type: DecorationType.DTM, data: { value: 'currentVersionRef.lastModifiedDate' }},
         { label: 'Its description',                                   type: DecorationType.TXT, data: { value: 'currentVersionRef.description' }, modifier: { maximumLength: 45, valueIfEmpty: 'No description.' }},

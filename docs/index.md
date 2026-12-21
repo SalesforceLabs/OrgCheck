@@ -20,48 +20,52 @@ Either way, Org Check is meant to be **easy to install and easy to use**:
 - If you want to use the sf plugin: you just need to install the plugin from your sf CLI locally
 - No custom object will be added, no external connection, all stays in your computer (browser or terminal) and your org.
 - Org Check is free of use: open sourced, available on the AppExchange (thanks to the great program called **Salesforce Labs** at Salesforce) and on the NPMjs website.
-- Please use [this deck](http://sfdc.co/OrgCheck-Presentation) with your colleagues, company or customers to present the application before installing it and using it for your org.
-- Keep in mind that Org Check is not a Salesforce product. It has not been officially tested or documented by Salesforce. Also Salesforce support is not available for Org Check. Support is based on open source participation and requests are managed (as we can) via GitHub at (https://github.com/SalesforceLabs/OrgCheck/issues).
+
+Please use [this deck](http://sfdc.co/OrgCheck-Presentation) with your colleagues, company or customers to present the application before installing it and using it for your org.
+
+Keep in mind that Org Check is not a Salesforce product. It has not been officially tested or documented by Salesforce. Also Salesforce support is not available for Org Check. Support is based on open source participation and requests are managed (as we can) via GitHub at (https://github.com/SalesforceLabs/OrgCheck/issues).
+
+<div class="tiles">
+  <div class="tile">
+    <h2>❤️‍🔥 Preview the sf app</h2>
+    <p>Go to: <a href="./preview">🎬​ Preview</a></p>
+    <p><img src="./images/screenshots/OrgCheck-Screenshot-Home.png"></p>
+  </div>
+  <div class="tile">
+    <h2>⁉️ My security team has questions...</h2>
+    <p>Please review our list of questions and answers related to security in our <a href="./security">🔐 Security Questions</a>!</p>
+  </div>
+  <div class="tile"> 
+    <h2>🎯​ Install Org Check</h2>
+    <p><b>Salesforce App</b>: Go to AppExchange, search "Org Check" then Install or Try it!</p>
+    <p><b>sf CLI plug-in</b>: From a terminal, type <code>sf plugins install @orgcheck/sfdx-plugin</code></p>
+    <p>For any installation questions, please visit our <a href="./faq">🙋‍♀️ FAQ</a>!</p>
+  </div>
+  <div class="tile">
+    <h2>🆘 Help & Support</h2>
+    <ul>
+      <li><a href="https://sfdc.co/OrgCheck-Community" target="_blank">🌲 Trailblazer</a></li>
+      <li><a href="https://www.linkedin.com/company/orgchecksfdc" target="_blank">🎉 LinkedIn</a></li>
+      <li><a href="https://www.sfdc.co/OrgCheck-Repository" target="_blank">♨️ Source</a></li>
+      <li><a href="https://www.sfdc.co/OrgCheck-Backlog" target="_blank">💼 Issues & 💡 Ideas</a></li>
+    </ul>
+  </div>
+  <div class="tile">
+    <h2>🔥 API calls done by Org Check</h2>
+    <p>Want to review all the API requests that Org Check performs, please visit our <a href="./queries">📝 Queries</a> listing.</p>
+  </div>
+  <div class="tile">
+    <h2>😱 Hardcoded URLs</h2>
+    <p>If you wonder how do we detect Hardcoded URLs, please visit our <a href="./hardcodedurls">😱 Hardcoded URLs</a> page</p>
+  </div>
+  <div class="tile">
+    <h2>🫵 We want you!</h2>
+    <p>Go to <a href="./development">👩🏽‍💻 Dev Guide</a> for the information you need.</p>
+  </div>
+</div>
+<br /><br />
 
 
-## Show me the app!
-
-![Home Page tab screenshot](./images/screenshots/OrgCheck-Screenshot-Home.png)
-
-
-## Frequently Asked Question by Security
-
-- Usually your security team will ask a lot of questions about installing a package from AppExchange.
-- But we got you covered with this [Security FAQ](security)!
-
-
-## How do I install the Org Check salesforce application?
-
-<a href="https://sfdc.co/OrgCheck-InstallToday-AppExchange" target="_blank"><img width="300" src="./assets/pngs/Install-AppExchange.png" alt="Deploy Org Check from AppExchange"></a><br />
-
-- You install this application directly in the org you want to analyse from the AppExchange.
-- Then, you navigate through the tabs in the app to discover some bad practices in the org.
-- Any issues installing the application? Please, visit our [FAQ](faq)!
-
-
-## How do I install the Org Check sf plugin?
-
-Since release v8, Org Check also ships a Salesforce CLI plugin package named `@orgcheck/sfdx-plugin`.
-
-- This plugin runs checks directly from the command line using the same API engine.
-- Current commands include:
-  - `sf check apex-classes`
-  - `sf check hardcoded-urls`
-  - `sf check global-view`
-- Output can be exported as `.csv`, `.json`, or `.xlsx`.
-- In production orgs, usage terms may require explicit acceptance using the command flag `--accept-the-terms`.
-
-
-## How to get help and support?
-- Join us on the Trailblazer Community at: [sfdc.co/OrgCheck-Community](https://sfdc.co/OrgCheck-Community)
-- Join us on LinkedIn at: [@OrgCheckSFDC](https://www.linkedin.com/company/orgchecksfdc)
-- Source code is available for anyone at: [sfdc.co/OrgCheck-Repository](https://www.sfdc.co/OrgCheck-Repository)
-- Issues or ideas are welcome and can be logged by anyone at: [sfdc.co/OrgCheck-Backlog](https://www.sfdc.co/OrgCheck-Backlog)
 
 
 ## Useful references
@@ -77,15 +81,4 @@ Since release v8, Org Check also ships a Salesforce CLI plugin package named `@o
 - [Albanian Dreamin21: "Org Check presentation" by Sara Sali and Vincent Finet](https://dreamin21.sfalbania.al/schedule/schedule-fullwidth-filterable/)
 - [Article on Unofficial SF: "Analyze your org with Org Check"](https://unofficialsf.com/from-vincent-finet-analyze-your-org-with-orgcheck/)
 - [Article on Salesforce's Ben: "Free ways to monitor your Salesforce org"](https://www.salesforceben.com/free-ways-to-monitor-your-salesforce-org/)
-
-
-## I am a developer, how do I contribute?
-
-To set up a development environment and deploy Org Check as your own unlocked package, follow the steps outlined in the [Development Setup Guide](development).
-
-Once done when you want to send a Pull Request just do so from Github and we will review it.
-Please note that you will need to sign the Salesforce CLA to do this.
-
-
-
 
