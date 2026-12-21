@@ -17,10 +17,8 @@ jobs:
           node-version: 22
 
       - name: Install Salesforce CLI
-        uses: salesforcecli/action-setup@v2
-        with:
-          install: sf
-
+        run: npm install -g @salesforce/cli
+        
       - name: Install Code Analyzer
         run: sf plugins install @salesforce/plugin-code-analyzer
 
