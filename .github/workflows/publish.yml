@@ -55,6 +55,11 @@ jobs:
         working-directory: packages/orgcheck-api
         run: yarn build:js
 
+      - name: Build @orgcheck/api (dependency of sfdx-plugin)
+        if: inputs.package == 'sfdx-plugin'
+        working-directory: packages/orgcheck-api
+        run: yarn build:js
+
       - name: Build @orgcheck/sfdx-plugin
         if: inputs.package == 'sfdx-plugin'
         working-directory: packages/orgcheck-sfdx-plugin
