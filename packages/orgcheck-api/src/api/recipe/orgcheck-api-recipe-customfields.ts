@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
@@ -62,9 +63,9 @@ export class RecipeCustomFields implements ServedRecipe<SfdcField[], Table> {
         const object = OrgCheckGlobalParameter.getSObjectName(parameters);
 
         // Checking data
-        if (!types) throw new Error(`RecipeCustomFields: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!objects) throw new Error(`RecipeCustomFields: Data from dataset alias 'OBJECTS' was undefined.`);
-        if (!customFields) throw new Error(`RecipeCustomFields: Data from dataset alias 'CUSTOMFIELDS' was undefined.`);
+        if (!types) throw new Error(`RecipeCustomFields: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!objects) throw new Error(`RecipeCustomFields: Data from 🔖 dataset 'OBJECTS' was undefined.`);
+        if (!customFields) throw new Error(`RecipeCustomFields: Data from 🔖 dataset 'CUSTOMFIELDS' was undefined.`);
 
         // Augment and filter data
         const array: SfdcField[] = [];

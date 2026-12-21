@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -11,19 +11,19 @@ class AbstractRecordTypesTableDefinition implements TableDefinition {
      */
     constructor(isObjectInformationNeeded: boolean) {
         this.columns = [
-            { label: '#',              type: ColumnType.IDX },
-            { label: 'Score',          type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
-            { label: 'Name',           type: ColumnType.URL, data: { value: 'url', label: 'name' }},
-            { label: 'Developer Name', type: ColumnType.TXT, data: { value: 'developerName' }},
-            { label: 'Package',        type: ColumnType.TXT, data: { value: 'package' }},
-            { label: 'Is Active',      type: ColumnType.CHK, data: { value: 'isActive' }},
-            { label: 'Is Available',   type: ColumnType.CHK, data: { value: 'isAvailable' }},
-            { label: 'Is Default',     type: ColumnType.CHK, data: { value: 'isDefault' }},
+            { label: '#',              type: DecorationType.IDX },
+            { label: 'Score',          type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'name' }},
+            { label: 'Name',           type: DecorationType.URL, data: { value: 'url', label: 'name' }},
+            { label: 'Developer Name', type: DecorationType.TXT, data: { value: 'developerName' }},
+            { label: 'Package',        type: DecorationType.TXT, data: { value: 'package' }},
+            { label: 'Is Active',      type: DecorationType.CHK, data: { value: 'isActive' }},
+            { label: 'Is Available',   type: DecorationType.CHK, data: { value: 'isAvailable' }},
+            { label: 'Is Default',     type: DecorationType.CHK, data: { value: 'isDefault' }},
         ];
         if (isObjectInformationNeeded === true) {
             this.columns.splice(4, 0, // Bewteen package and is active column
-                { label: 'In this object', type: ColumnType.URL, data: { value: 'objectRef.url', label: 'objectRef.name' }}, 
-                { label: 'Object Type',    type: ColumnType.TXT, data: { value: 'objectRef.typeRef.label' }}
+                { label: 'In this object', type: DecorationType.URL, data: { value: 'objectRef.url', label: 'objectRef.name' }}, 
+                { label: 'Object Type',    type: DecorationType.TXT, data: { value: 'objectRef.typeRef.label' }}
             );
         }
     };

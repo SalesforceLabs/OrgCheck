@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
@@ -48,7 +49,7 @@ export class RecipeFlows implements ServedRecipe<SfdcFlow[], Table> {
         const flows = ingredients.get(DatasetAliases.FLOWS) as Map<string, SfdcFlow>;
 
         // Checking data and filter
-        if (!flows) throw new Error(`RecipeFlows: Data from dataset alias 'FLOWS' was undefined.`);
+        if (!flows) throw new Error(`RecipeFlows: Data from 🔖 dataset 'FLOWS' was undefined.`);
 
         // Filter data
         const array: SfdcFlow[] = [];

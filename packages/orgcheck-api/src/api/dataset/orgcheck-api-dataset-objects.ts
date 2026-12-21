@@ -6,8 +6,78 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcObject } from 'src/api/data/orgcheck-api-data-object';
 import { OrgCheckGlobalParameter } from 'src/api/core/orgcheck-api-globalparameter';
+import { SOQL_IDS_PLACEHOLDER } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager-impl';
 
+// Maximum number of shareable entities sent in one EntityLimit query
 const SHAREABLE_ENTITY_BATCH_SIZE = 50;
+
+enum CounterType {
+    CUSTOM_FIELDS = 'cf',
+    PAGE_LAYOUTS = 'pl',
+    RECORD_TYPES = 'rt',
+    WORKFLOW_RULES = 'wf',
+    ALL_VALIDATION_RULES = 'vr',
+    ONLY_ACTIVE_VALIDATION_RULES = 'vra',
+    ONLY_INACTIVE_VALIDATION_RULES = 'vri',
+    ALL_APEX_TRIGGERS = 'at',
+    ONLY_ACTIVE_APEX_TRIGGERS = 'ata',
+    ONLY_INACTIVE_APEX_TRIGGERS = 'ati',
+    ALL_SHARING_RULES = 'sr',
+    ONLY_CRITERIA_BASED_SHARING_RULES = 'src',
+    RECORD_COUNT = 'recordCount',
+}
+
+/**
+ * @description Collection of counters to facilitate the code
+ */
+class CounterCollection {
+    
+    /*
+    * @description Internal map of counters
+    * @type {Map<string, number>}
+    * @private
+    */
+    private _map: Map<string, number> = new Map();
+
+    /*
+    * @description Internal getter for key
+    * @param {string} name
+    * @param {string} type
+    * @returns {string} The internal key for the map
+    * @private
+    */
+    private _getKey(name: string, type: string): string {
+        return `${name}-${type}`;
+    }
+
+    /*
+    * @description Add a value to the counter and return the new value, if the counter does not exist, it is created with the value
+    * @param {string} name
+    * @param {string} type
+    * @param {number} value
+    * @returns {number} The new value of the counter
+    * @public
+    */
+    public addTo(name: string, type: string, value: number): number {
+        const key: string = this._getKey(name, type);
+        const oldvalue: number = (this._map.get(key) ?? 0);
+        const newvalue: number = oldvalue + value;
+        this._map.set(key, newvalue);
+        return newvalue;
+    }
+
+    /*
+    * @description Get the value of the counter
+    * @param {string} name
+    * @param {string} type
+    * @returns {number} The value of the counter
+    * @public
+    */
+    public getValueOf(name: string, type: string): number {
+        return this._map.get(this._getKey(name, type)) ?? 0;
+    }
+
+}
 
 export class DatasetObjects implements Dataset {
 
@@ -37,7 +107,7 @@ export class DatasetObjects implements Dataset {
             sfdcManager.soqlQuery([{
                 // Global EntityDefinition soql query
                 string: 'SELECT DurableId, NamespacePrefix, DeveloperName, QualifiedApiName, ' +
-                            'ExternalSharingModel, InternalSharingModel ' +
+                            'ExternalSharingModel, InternalSharingModel, LastModifiedDate ' +
                         'FROM EntityDefinition ' +
                         `WHERE KeyPrefix <> null ` +
                         `AND DeveloperName <> null ` +
@@ -60,7 +130,7 @@ export class DatasetObjects implements Dataset {
 
         const entitiesByName = {};
         const shareableEntities: string[] = [];
-        const extraCounters = new Map();
+        const counters = new CounterCollection();
         const qualifiedApiNames = (await MediumProcessor.map(
             entities as { DurableId: string; QualifiedApiName: string; }[],
             (record: { DurableId: string, QualifiedApiName: string }) => { 
@@ -75,18 +145,6 @@ export class DatasetObjects implements Dataset {
         )).filter(r => r !== undefined);
 
         if (isFull === true) {
-
-            const limitQueries: {string: string, tooling: boolean}[] = [];
-            for (let i = 0; i < shareableEntities?.length; i += SHAREABLE_ENTITY_BATCH_SIZE) {
-                const batch = shareableEntities.slice(i, i + SHAREABLE_ENTITY_BATCH_SIZE);
-                limitQueries.push({
-                    string: `SELECT EntityDefinitionId, Type, Max, Remaining `+
-                            `FROM EntityLimit `+
-                            `WHERE EntityDefinitionId IN ('${batch.join("','")}') `+
-                            `AND Type IN ('SharingRules', 'CbsSharingRules') `,
-                    tooling: true
-                });
-            }
 
             const extraResults = await sfdcManager.soqlQuery([
                 {
@@ -118,21 +176,28 @@ export class DatasetObjects implements Dataset {
                     tooling: true,
                     queryMoreField: 'CreatedDate' // entityDef does not support calling QueryMore, use the custom instead
                 }, {
-                    // Get the number of validation rules per object
-                    string: 'SELECT EntityDefinitionId, COUNT(Id) NbValidationRules ' + // EntityDefinitionId = EntityDefinition.DurableId
+                    // Get the number of validation rules per object and activation state
+                    string: 'SELECT EntityDefinitionId, Active, COUNT(Id) NbValidationRules ' + // EntityDefinitionId = EntityDefinition.DurableId
                             'FROM ValidationRule ' +
-                            'GROUP BY EntityDefinitionId',
+                            'GROUP BY EntityDefinitionId, Active',
                     tooling: true,
                     queryMoreField: 'CreatedDate' // entityDef does not support calling QueryMore, use the custom instead
                 }, {
-                    // Get the number of all the apex triggers per object
-                    string: 'SELECT EntityDefinitionId, COUNT(Id) NbTriggers ' + // EntityDefinitionId = EntityDefinition.DurableId
+                    // Get the number of apex triggers per object and status (Active / not Active)
+                    string: 'SELECT EntityDefinitionId, Status, COUNT(Id) NbTriggers ' + // EntityDefinitionId = EntityDefinition.DurableId
                             'FROM ApexTrigger ' +
-                            'GROUP BY EntityDefinitionId',
+                            'GROUP BY EntityDefinitionId, Status',
                     tooling: true,
                     queryMoreField: 'CreatedDate' // entityDef does not support calling QueryMore, use the custom instead
-                }, 
-                ...limitQueries
+                }, {
+                    string: `SELECT EntityDefinitionId, Type, Max, Remaining `+
+                            `FROM EntityLimit `+
+                            `WHERE EntityDefinitionId IN (${SOQL_IDS_PLACEHOLDER}) `+
+                            `AND Type IN ('SharingRules', 'CbsSharingRules') `,
+                    ids: shareableEntities,
+                    maxIds: SHAREABLE_ENTITY_BATCH_SIZE,
+                    tooling: true
+                }
             ], logger);
 
             const nbCustomFieldsPerEntity = extraResults[0];
@@ -141,24 +206,44 @@ export class DatasetObjects implements Dataset {
             const nbWorkflowRulesPerEntity = extraResults[3];
             const nbValidationRulesPerEntity = extraResults[4];
             const nbTriggersPerEntity = extraResults[5];
-            const limitsPerEntity = extraResults.slice(6).flat().filter((r) => r.Max !== r.Remaining); // only keep the interesting records
+            const limitsPerEntity = extraResults[6].filter((r: Record<string, unknown>) => r.Max !== r.Remaining); // only keep the interesting records
 
-            const SetCounter = (durableId, counterName, value) => {
-                const key = `${durableId}-${counterName}`;
-                if (extraCounters.has(key) === false) {
-                    extraCounters.set(key, value);
-                } else {
-                    extraCounters.set(key, extraCounters.get(key) + value);
-                }
-            }
             await Promise.all([
-                MediumProcessor.forEach(nbCustomFieldsPerEntity, (r: Record<string, unknown>) => SetCounter(r.EntityDefinitionId, 'cf', r.NbCustomFields)),
-                MediumProcessor.forEach(nbPageLayoutsPerEntity, (r: Record<string, unknown>) => SetCounter(r.EntityDefinitionId, 'pl', r.NbPageLayouts)),
-                MediumProcessor.forEach(nbRecordTypesPerEntity, (r: Record<string, unknown>) => SetCounter(r.EntityDefinitionId, 'rt', r.NbRecordTypes)),
-                MediumProcessor.forEach(nbWorkflowRulesPerEntity, (r: Record<string, unknown>) => SetCounter(r.TableEnumOrId, 'wf', r.NbWorkflowRules)),
-                MediumProcessor.forEach(nbValidationRulesPerEntity, (r: Record<string, unknown>) => SetCounter(r.EntityDefinitionId, 'vr', r.NbValidationRules)),
-                MediumProcessor.forEach(nbTriggersPerEntity, (r: Record<string, unknown>) => SetCounter(r.EntityDefinitionId, 'at', r.NbTriggers)),
-                MediumProcessor.forEach(limitsPerEntity, (r: Record<string, unknown>) => void extraCounters.set(`${r.EntityDefinitionId}-${r.Type}`, (r.Max as number) - (r.Remaining as number)))
+                MediumProcessor.forEach(nbCustomFieldsPerEntity, (r: Record<string, unknown>) => {
+                    counters.addTo(r.EntityDefinitionId as string, CounterType.CUSTOM_FIELDS, r.NbCustomFields as number)
+                }),
+                MediumProcessor.forEach(nbPageLayoutsPerEntity, (r: Record<string, unknown>) => {
+                    counters.addTo(r.EntityDefinitionId as string, CounterType.PAGE_LAYOUTS, r.NbPageLayouts as number)
+                }),
+                MediumProcessor.forEach(nbRecordTypesPerEntity, (r: Record<string, unknown>) => {
+                    counters.addTo(r.EntityDefinitionId as string, CounterType.RECORD_TYPES, r.NbRecordTypes as number)
+                }),
+                MediumProcessor.forEach(nbWorkflowRulesPerEntity, (r: Record<string, unknown>) => {
+                    counters.addTo(r.TableEnumOrId as string, CounterType.WORKFLOW_RULES, r.NbWorkflowRules as number)
+                }),
+                MediumProcessor.forEach(nbValidationRulesPerEntity, (r: Record<string, unknown>) => {
+                    counters.addTo(r.EntityDefinitionId as string, CounterType.ALL_VALIDATION_RULES, r.NbValidationRules as number);
+                    if (r.Active === true) {
+                        counters.addTo(r.EntityDefinitionId as string, CounterType.ONLY_ACTIVE_VALIDATION_RULES, r.NbValidationRules as number);
+                    } else {
+                        counters.addTo(r.EntityDefinitionId as string, CounterType.ONLY_INACTIVE_VALIDATION_RULES, r.NbValidationRules as number);
+                    }
+                }),
+                MediumProcessor.forEach(nbTriggersPerEntity, (r: Record<string, unknown>) => {
+                    counters.addTo(r.EntityDefinitionId as string, CounterType.ALL_APEX_TRIGGERS, r.NbTriggers as number);
+                    if (r.Status === 'Active') {
+                        counters.addTo(r.EntityDefinitionId as string, CounterType.ONLY_ACTIVE_APEX_TRIGGERS, r.NbTriggers as number);
+                    } else {
+                        counters.addTo(r.EntityDefinitionId as string, CounterType.ONLY_INACTIVE_APEX_TRIGGERS, r.NbTriggers as number);
+                    }
+                }),
+                MediumProcessor.forEach(limitsPerEntity, (r: Record<string, unknown>) => {
+                    if (r.Type === 'SharingRules' || r.Type === 'CbsSharingRules') {
+                        const used: number = (r.Max as number) - (r.Remaining as number);
+                        const type = (r.Type === 'SharingRules') ? CounterType.ALL_SHARING_RULES : CounterType.ONLY_CRITERIA_BASED_SHARING_RULES;
+                        counters.addTo(r.EntityDefinitionId as string, type, used);
+                    }
+                })
             ])
         }
 
@@ -171,9 +256,6 @@ export class DatasetObjects implements Dataset {
                 const type = sfdcManager.getObjectType(object.name as string, Boolean(object.customSetting))
                 const entity = entitiesByName[object.name as string];
                 const durableId = entity.DurableId;
-                const nbAllSharingRules = extraCounters.get(`${durableId}-SharingRules`) ?? 0;
-                const nbCriteriaSharingRules = extraCounters.get(`${durableId}-CbsSharingRules`) ?? 0;
-                const nbOwnerSharingRules = nbAllSharingRules - nbCriteriaSharingRules;
 
                 // Create the instance
                 const obj: SfdcObject = objectDataFactory.createWithScore({
@@ -186,14 +268,19 @@ export class DatasetObjects implements Dataset {
                         typeId: type,
                         externalSharingModel: entity.ExternalSharingModel,
                         internalSharingModel: entity.InternalSharingModel,
-                        nbCustomFields: extraCounters.get(`${durableId}-cf`) ?? 0,
-                        nbPageLayouts: extraCounters.get(`${durableId}-pl`) ?? 0,
-                        nbRecordTypes: extraCounters.get(`${durableId}-rt`) ?? 0,
-                        nbWorkflowRules: extraCounters.get(`${object.name}-wf`) ?? 0,
-                        nbValidationRules: extraCounters.get(`${durableId}-vr`) ?? 0,
-                        nbApexTriggers: extraCounters.get(`${durableId}-at`) ?? 0,
-                        nbOwnershipBasedSharingRules: nbOwnerSharingRules,
-                        nbCriteriaBasedSharingRules: nbCriteriaSharingRules,
+                        nbCustomFields: counters.getValueOf(durableId, CounterType.CUSTOM_FIELDS),
+                        nbPageLayouts: counters.getValueOf(durableId, CounterType.PAGE_LAYOUTS),
+                        nbRecordTypes: counters.getValueOf(durableId, CounterType.RECORD_TYPES),
+                        nbWorkflowRules: counters.getValueOf(object.name as string, CounterType.WORKFLOW_RULES),
+                        nbValidationRules: counters.getValueOf(durableId, CounterType.ALL_VALIDATION_RULES),
+                        nbActiveValidationRules: counters.getValueOf(durableId, CounterType.ONLY_ACTIVE_VALIDATION_RULES),
+                        nbInactiveValidationRules: counters.getValueOf(durableId, CounterType.ONLY_INACTIVE_VALIDATION_RULES),
+                        nbApexTriggers: counters.getValueOf(durableId, CounterType.ALL_APEX_TRIGGERS),
+                        nbActiveApexTriggers: counters.getValueOf(durableId, CounterType.ONLY_ACTIVE_APEX_TRIGGERS),
+                        nbInactiveApexTriggers: counters.getValueOf(durableId, CounterType.ONLY_INACTIVE_APEX_TRIGGERS),
+                        nbOwnershipBasedSharingRules: counters.getValueOf(durableId, CounterType.ALL_SHARING_RULES) - counters.getValueOf(durableId, CounterType.ONLY_CRITERIA_BASED_SHARING_RULES),
+                        nbCriteriaBasedSharingRules: counters.getValueOf(durableId, CounterType.ONLY_CRITERIA_BASED_SHARING_RULES),
+                        lastModifiedDate: entity.LastModifiedDate,
                         url: sfdcManager.setupUrl(durableId, type)
                     }
                 });

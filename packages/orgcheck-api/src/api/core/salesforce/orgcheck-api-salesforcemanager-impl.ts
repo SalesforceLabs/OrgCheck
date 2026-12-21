@@ -6,7 +6,13 @@ import { SalesforceError, SalesforceManagerIntf, SalesforceMetadataRequest, Sale
 import { SecretSauce } from 'src/api/core/orgcheck-api-secretsauce';
 import { SalesforceManagerSetup } from 'src/api/core/setup/orgcheck-api-setup-salesforcemanager';
 import { LargeProcessor } from 'src/api/core/orgcheck-api-processor';
-import { DataDependencies, DataDependency } from 'src/api/core/data/orgcheck-api-data-dependencies';
+import { DataDependencies, DataDependencyItem, DataDependencyItemStatus } from 'src/api/core/data/orgcheck-api-data-dependencies';
+
+/**
+ * @description Placeholder used in a SOQL string to tell where the list of ids must be injected
+ * @public
+ */
+export const SOQL_IDS_PLACEHOLDER: string = '{ids}';
 
 /**
  * @description JsForce Query Result
@@ -77,6 +83,22 @@ const MAX_ATSCALE_TOOLING_BATCH_SIZE: number = 1000;
  */
 const MAX_NOQUERYMORE_BATCH_SIZE: number = 2000;
 
+
+/**
+ * @description Maximum number of characters of a SOQL query string once URL-encoded. JsForce sends the queries with a GET 
+ *                  request (".../query?q=" + encodeURIComponent(soql)). Salesforce recommends limiting the whole URI to 
+ *                  2000 characters (the hard limit is 16,384 bytes for the URI and headers together, but the SOQL can be
+ *                  rejected before that). So the budget is 2000 minus:
+ *                    - about 40 characters for the endpoint (/services/data/vXX.0/tooling/query/?q=)
+ *                    - about 200 characters for the code added by the custom queryMore (MAX(field), WHERE field > value, 
+ *                      ORDER BY, LIMIT) once encoded
+ *                  Note: encodeURIComponent keeps the single quote as is but turns a comma into %2C (3 characters), so a 
+ *                  quoted 15-character Id followed by a comma takes 20 characters, i.e. about 85 Ids per query.
+ * @see https://developer.salesforce.com/docs/atlas.en-us.salesforce_app_limits_cheatsheet.meta/salesforce_app_limits_cheatsheet/salesforce_app_limits_platform_api.htm
+ * @private
+ */
+const MAX_ENCODED_CHARACTERS_IN_QUERY_STRING: number = 1700;
+
 /**
  * @description Maximum batch size when calling the Query api (saleforce can choose to use less). This is only up to the 
  *                  server to decide how many records it returns
@@ -97,6 +119,49 @@ const MAX_MEMBERS_IN_METADATAAPI_REQUEST_SIZE: number = 10;
  * @see https://developer.salesforce.com/docs/atlas.en-us.232.0.api_rest.meta/api_rest/resources_composite_composite.htm
  */
 const MAX_COMPOSITE_REQUEST_SIZE: number = 5;
+
+/**
+ * @description One sub request of a composite request
+ * @private
+ */
+type CompositeSubRequest = { method: string; url: string; referenceId: string; body?: Record<string, unknown> };
+
+/**
+ * @description Body of a composite request
+ * @private
+ */
+type CompositeBody = { allOrNone: boolean; compositeRequest: CompositeSubRequest[] };
+
+/**
+ * @description List of the ManageableState values of an item that can still be modified 
+ *              in the org (ie. it is not part of a locked installed package)
+ * @private
+ */
+const EDITABLE_MANAGEABLE_STATES: string[] = [ 'unmanaged', 'installedEditable' ];
+
+/**
+ * @description Check if a given errorCode can be by-passed
+ * @param {string[] | string | undefined} byPasses - The byPasses array (list of errorCode possible values) or string (only one possible value) or a wildcard (all errorCodes are by-passed)
+ * @param {string} errorCode - The errorCode to check
+ * @returns {boolean} True if the errorCode can be by-passed, false otherwise
+ * @private
+ */
+const IS_THIS_ERROR_CODE_MUST_BE_BYPASSED = (byPasses: string[] | string | undefined, errorCode: string) => {
+    if (byPasses) {
+        if (Array.isArray(byPasses)) {
+            // Is this errorCode included in the byPasses array?
+            return byPasses.includes(errorCode);
+        } else if (byPasses === '*') {
+            // Is the byPasses a wildcard? If so, return true whatever the errorCode is
+            return true;
+        } else {
+            // Otherwise the byPasses a specific errorCode and needs to be check with the errorCode
+            return byPasses === errorCode;
+        }
+    }
+    // If no byPasses are provided, return false whatever the errorCode is
+    return false;
+};
 
 /** 
  * @description Salesforce APIs Manager Implementation with JsForce Connection
@@ -161,31 +226,16 @@ export class SalesforceManager implements SalesforceManagerIntf {
             }
 
             // 1. Connection options
-            const connectionOptions: { version: string, maxRequest: number, accessToken?: string, oauth2?: { clientId: string, clientSecret: string, redirectUri: string, loginUrl: string } } = {
+            const connectionOptions: { version: string, maxRequest: number, accessToken: string, instanceUrl?: string } = {
                 version: `${this.apiVersion}.0`,
-                maxRequest: 15 // making sure we set it to a reasonable value = 15
+                maxRequest: 15, // making sure we set it to a reasonable value = 15
+                accessToken: setup?.authenticationOptions?.accessToken,
             }
-            if (setup.authenticationOptions.accessToken) {
-                connectionOptions.accessToken = setup.authenticationOptions.accessToken;
-            } else {
-                if (setup.authenticationOptions.loginUrl === undefined) {
-                    throw new Error(`Can't instanciate a SalesforceManager if a authenticationOptions.loginUrl is undefined in the setup.`)
-                }
-                if (setup.authenticationOptions.clientId === undefined) {
-                    throw new Error(`Can't instanciate a SalesforceManager if a authenticationOptions.clientId is undefined in the setup.`)
-                }
-                if (setup.authenticationOptions.clientSecret === undefined) {
-                    throw new Error(`Can't instanciate a SalesforceManager if a authenticationOptions.clientSecret is undefined in the setup.`)
-                }
-                if (setup.authenticationOptions.redirectUri === undefined) {
-                    throw new Error(`Can't instanciate a SalesforceManager if a authenticationOptions.redirectUri is undefined in the setup.`)
-                }
-                connectionOptions.oauth2 = {
-                    loginUrl: setup.authenticationOptions.loginUrl,
-                    clientId: setup.authenticationOptions.clientId,
-                    clientSecret: setup.authenticationOptions.clientSecret,
-                    redirectUri: setup.authenticationOptions.redirectUri
-                }
+            if (setup?.authenticationOptions?.instanceUrl) {
+                connectionOptions.instanceUrl = setup?.authenticationOptions?.instanceUrl;
+            }
+            if (setup?.authenticationOptions?.version) {
+                connectionOptions.version = setup?.authenticationOptions?.version;
             }
 
             // 2. Create a JsForce Connection to the current salesforce org
@@ -223,13 +273,22 @@ export class SalesforceManager implements SalesforceManagerIntf {
 
     /**
      * @see SalesforceManagerIntf.caseSafeId
-     * @param {string} id - Salesforce ID (15 or 18)
-     * @returns {string} Salesforce ID 15
+     * @param {string} id - Salesforce Id
+     * @returns {string} Salesforce Id case-safed
      * @public
      */
     public caseSafeId(id: string): string {
-        if (id && id?.length === 18) return id.substr(0, 15);
-        return id;
+        return CASE_SAFE_ID(id);
+    }
+
+    /**
+     * @description Tells if an item can be modified in the org based on its ManageableState field
+     * @param {string} state - The ManageableState value of the item as returned by the API
+     * @returns {boolean} True if the item is editable in the org
+     * @public
+     */
+    public isEditableManageableState(state: string): boolean {
+        return EDITABLE_MANAGEABLE_STATES.includes(state);
     }
 
     /**
@@ -348,14 +407,14 @@ export class SalesforceManager implements SalesforceManagerIntf {
     /**
      * @param {boolean | undefined} useTooling - Use the tooling or not
      * @param {string} query - SOQL query string
-     * @param {string[] | undefined} byPasses - List of error codes to by-pass
+     * @param {string[] | string | undefined} byPasses - List of error codes to by-pass (list of errorCode possible values or string (only one possible value) or a wildcard (all errorCodes are by-passed))
      * @param {Function} callback - Callback function
      * @returns {Promise<any[]>} List of records
      * @throws {SalesforceError} If an error occurs during the query
      * @async
      * @private
      */
-    private async _standardSOQLQuery(useTooling: boolean | undefined, query: string, byPasses: string[] | undefined, callback: (nbRecords: number) => void): Promise<Record<string, unknown>[]> {
+    private async _standardSOQLQuery(useTooling: boolean | undefined, query: string, byPasses: string[] | string | undefined, callback: (nbRecords: number) => void): Promise<Record<string, unknown>[]> {
         // Each query can use the tooling or not, se based on that flag we'll use the right JsForce connection
         const conn = useTooling === true ? this._connection.tooling : this._connection;
         // the records to return
@@ -393,7 +452,7 @@ export class SalesforceManager implements SalesforceManagerIntf {
             // return the records
             return allRecords;
         } catch (error) {
-            if (byPasses && byPasses.includes && byPasses.includes(error.errorCode)) {
+            if (IS_THIS_ERROR_CODE_MUST_BE_BYPASSED(byPasses, error.errorCode) === true) {
                 // by pass this error! and return an empty array
                 return [];
             } else {
@@ -401,7 +460,7 @@ export class SalesforceManager implements SalesforceManagerIntf {
                 error.contextInformation = {
                     'SoqlQuery': query ?? '(empty)',
                     'Tooling': useTooling,
-                    'ByPasses': byPasses?.join(', ') ?? '(empty)',
+                    'ByPasses': Array.isArray(byPasses) ? byPasses.join(', ') : byPasses === '*' ? '*' : byPasses ?? '(empty)',
                     'Cause': error?.message ?? '(empty)',
                     'Where': 'SalesforceManagerImpl.soqlQuery/_standardSOQLQuery'
                 };
@@ -522,71 +581,138 @@ export class SalesforceManager implements SalesforceManagerIntf {
 
     /**
      * @see SalesforceManagerIntf.soqlQuery
-     * @param {SalesforceQueryRequest[]} queries - List of queries
+     * @param {SalesforceQueryRequest[]} requests - List of queries
      * @param {SimpleLoggerIntf} logger - Logger
      * @returns {Promise<Array<any[]>} List of list records -- order is the same as queries.
      * @throws {SalesforceError} If an error occurs during the query
      * @public
      */
-    public async soqlQuery(queries: SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]> {
+    public async soqlQuery(requests: SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]> {
+
+        // Queries with ids are split into multiple queries (one per batch of ids that fits in the query budget), 
+        //   each one keeping the index of its original request so that we can merge the results 
+        //   back together in the right order.
+        const data: { index: number; request: SalesforceQueryRequest; results?: Record<string, unknown>[] }[] = [];
+        requests.forEach((request, index) => {
+            if (!request.ids) {
+                data.push({ index, request });
+                return;
+            }
+            if (request.ids.length === 0) {
+                data.push({ index, request, results: [] });
+                return;
+            }
+            const queryParts = request.string.split(SOQL_IDS_PLACEHOLDER);
+            const numberOfIdsPlaceholders = queryParts.length - 1;
+            if (numberOfIdsPlaceholders < 1) {
+                throw new SalesforceError(
+                    `The query <${request.string}> does not have the placeholder <${SOQL_IDS_PLACEHOLDER}> but the ids are specified in the request.`,
+                    'SoqlQueryMissingIdsPlaceholder',
+                    {
+                        'SoqlQuery': request.string ?? '(empty)',
+                        'Tooling': request.tooling,
+                        'Ids': request.ids.join(', '),
+                        'Cause': `Missing placeholder <${SOQL_IDS_PLACEHOLDER}> in the query`,
+                        'Where': 'SalesforceManagerImpl.soqlQuery'
+                    }
+                );
+            }
+            const maxIdsInBatch = request.maxIds && request.maxIds > 0 ? request.maxIds : Number.POSITIVE_INFINITY;
+            const fixedLength = queryParts.reduce((total, part) => total + encodeURIComponent(part).length, 0);
+            let batch: string[] = [];
+            let batchLength = fixedLength;
+            request.ids.forEach((id) => {
+                // Quoted id followed by a comma, repeated in every placeholder
+                const idLength = numberOfIdsPlaceholders * encodeURIComponent(`'${id}',`).length;
+                if (fixedLength + idLength > MAX_ENCODED_CHARACTERS_IN_QUERY_STRING) {
+                    throw new SalesforceError(
+                        `The query <${request.string}> has too many characters and cannot be executed with the id <${id}>.`,
+                        'SoqlQueryTooManyCharacters',
+                        {
+                            'SoqlQuery': request.string ?? '(empty)',
+                            'Tooling': request.tooling,
+                            'Id': id,
+                            'Cause': `Too many characters in the query string`,
+                            'Where': 'SalesforceManagerImpl.soqlQuery'
+                        }
+                    );
+                }
+                if (batch.length > 0 && (batch.length >= maxIdsInBatch || batchLength + idLength > MAX_ENCODED_CHARACTERS_IN_QUERY_STRING)) {
+                    data.push({ index, request: { ...request, string: SUBSTITUTE_IDS_PLACEHOLDER(request.string, batch) } });
+                    batch = [];
+                    batchLength = fixedLength;
+                }
+                batch.push(id);
+                batchLength += idLength;
+            });
+            data.push({ index, request: { ...request, string: SUBSTITUTE_IDS_PLACEHOLDER(request.string, batch) } });
+        });
+
         // Now we can start, log some message
-        logger?.log(`Preparing ${queries?.length} SOQL ${queries?.length>1?'queries':'query'}...`);
-        let nbRecords = 0, nbQueryMore = 0;
-        const pendingEntities: Set<string> = new Set(), 
-              doneEntities: Set<string> = new Set(), 
-              errorEntities: Set<string> = new Set();
+        logger?.log(`Preparing ${data?.length} SOQL ${data?.length>1?'queries':'query'}...`);
+        let nbRecords = 0, nbQueryMore = 0, pendingQueries = 0, doneQueries = 0, errorQueries = 0;
         const errors: Error[] = [];
         const updateLogInformation = () => {
-            logger?.log(`Processing ${queries?.length} SOQLs, 🧮 Records=${nbRecords}, 📣 QueryMoreCalls=${nbQueryMore}, 🏃‍♀️‍➡️ Pending=${pendingEntities?.size}, ✅ Done=${doneEntities?.size}, ❌ Error=${errorEntities?.size}...`);
+            logger?.log(
+                `🎁 Queries=${data?.length}, `+
+                `🧮 Records=${nbRecords}, `+
+                `📣 QueryMore=${nbQueryMore}, `+
+                `⏳ Pending=${pendingQueries}, `+
+                `✅ Success=${doneQueries}, `+
+                `❌ Errors=${errorQueries}...`
+            );
         }
         const updateLogInformationOnQuery = (nbRec: number) => {
             nbQueryMore++; 
             nbRecords += nbRec;
             updateLogInformation();
         }
-            // We'll run the queries in parallel, each query will be mapped as a promise and ran with Promise.allSettled() (and not all() to make sure we properly finish all promises)
-        const allSettledPromisesResult = await Promise.allSettled(queries.map(async (query) => {
-            // Dynamically get the entityName of the Query
-            const str = query.string.lastIndexOf('FROM ')+5;
-            const end = query.string.indexOf(' ', str);
-            const entityName = query.string.substring(str, end === -1 ? query.string?.length : end);
-            pendingEntities.add(entityName);
-            // Are we doing a custom Query More?
+
+        // We'll run the queries in parallel, each query will be mapped as a promise and ran with Promise.allSettled() (and not all() to make sure we properly finish all promises)
+        const allSettledPromisesResult = await Promise.allSettled(data.map(async (d) => {
+            if (d.results) {
+                // This query was already executed and has no ids, so we can just return the results
+                return { records: d.results, index: d.index };
+            }
             let records: Record<string, unknown>[] = [];
+            // Are we doing a custom Query More?
             try {
-                if (query.queryMoreField) {
+                pendingQueries++;
+                if (d.request.queryMoreField) {
                     // yes!! do the custom one based on Ids (for non aggregate queries) -- In case the query does not support queryMore we have an alternative, based on ids
-                    records = await this._customSOQLQuery(query.tooling, query.string, query.queryMoreField, updateLogInformationOnQuery);
+                    records = await this._customSOQLQuery(d.request.tooling, d.request.string, d.request.queryMoreField, updateLogInformationOnQuery);
                 } else {
                     // no!!! use the standard one
-                    records = await this._standardSOQLQuery(query.tooling, query.string, query.byPasses, updateLogInformationOnQuery);
+                    records = await this._standardSOQLQuery(d.request.tooling, d.request.string, d.request.byPasses, updateLogInformationOnQuery);
                 }
-                doneEntities.add(entityName)
+                doneQueries++;
             } catch (error) {
-                errorEntities.add(entityName);
+                errorQueries++;
                 errors.push(error);
             } finally {
-                pendingEntities.delete(entityName);
+                pendingQueries--;
                 updateLogInformation();
             }
-            return records;
+            return { records: records, index: d.index };
         }));
-        logger?.log(`Done running ${queries?.length} SOQL ${queries?.length>1?'queries':'query'}.`);
+        logger?.log(`Done running ${data?.length} SOQL ${data?.length > 1 ? 'queries' : 'query'}.`);
         // if errors has at least one item, it means one of the Promises failed
         if (errors?.length > 0) {
             logger?.log(`❌ We had ${errors.length} errors during soqlQuery: ${errors.map((e,i) => (`${i}: ${e?.message}`)).join(', ')}`);
             throw errors[0];
         }
-        // at this point all promises have been settled (or 'successful' if you)
-        const results = allSettledPromisesResult.filter((result) => result.status === 'fulfilled')
-                                                .map((result) => result.value); // filter just to make sure we have only the fulfilled ones!
-        // return the results
+        // return the results (only the fulfilled ones!) merged back in the order of the requests
+        const results: Record<string, unknown>[][] = Array.from({ length: requests.length }, () => []);
+        allSettledPromisesResult.filter((result) => result.status === 'fulfilled')
+            .map((result) => result.value).forEach(({ index, records }) => {
+               results[index] = results[index].length === 0 ? records : results[index].concat(records);
+            });
         return results;
     }
 
     /**
      * @description Method to call a list of SOSL queries (tooling or not)
-     * @param {SalesforceQueryRequest | any[]} queries - List of queries
+     * @param {SalesforceQueryRequest[]} queries - List of queries
      * @param {SimpleLoggerIntf} logger - Logger
      * @returns {Promise<Array<any[]>} List of list records -- order is the same as queries.
      * @throws {SalesforceError} If an error occurs during the query
@@ -601,14 +727,14 @@ export class SalesforceManager implements SalesforceManagerIntf {
             try {
                 records = await this._connection.search(query.string);
             } catch (error) {
-                if (query.byPasses && query.byPasses.includes && query.byPasses.includes(error.errorCode)) {
+                if (IS_THIS_ERROR_CODE_MUST_BE_BYPASSED(query.byPasses, error.errorCode) === true) {
                     // by pass this error! and return an empty array
                     return [];
                 } else {
                     // Add some context information to the error
                     error.contextInformation = {
                         'SoslQuery': query.string ?? '(empty)',
-                        'ByPasses': query.byPasses?.join(', ') ?? '(empty)',
+                        'ByPasses': Array.isArray(query.byPasses) ? query.byPasses.join(', ') : query.byPasses === '*' ? '*' : query.byPasses ?? '(empty)',
                         'Cause': error?.message ?? '(empty)',
                         'Where': 'SalesforceManagerImpl.soslQuery'
                     };
@@ -626,51 +752,26 @@ export class SalesforceManager implements SalesforceManagerIntf {
     }
 
     /**
-     * @see SalesforceManagerIntf.dependenciesQuery
-     * @param {string[]} ids - List of salesforce IDs
+     * @description Run composite requests (tooling API) by waves of `batchSize` requests: we start the first ones, 
+     *              wait for all of them to finish, and continue with the next wave. Requests in error are logged 
+     *              and skipped (their result is not part of the returned list).
+     * @param {CompositeBody[]} bodies - Bodies of the composite requests to run
+     * @param {number} batchSize - Number of composite requests per wave
+     * @param {string} label - Label used in the logs
      * @param {SimpleLoggerIntf} logger - Logger
-     * @returns {Promise<{ records: any>, errors: Array<string> }[]} Dependencies data
-     * @throws {SalesforceError} If an error occurs during the query
-     * @public
+     * @returns {Promise<R[]>} Results of the successful composite requests
+     * @private
      * @async
      */
-    async dependenciesQuery(ids: string[], logger: SimpleLoggerIntf): Promise<DataDependencies> {
-        // Let's start to check if we are 'allowed' to use the Salesforce API...
-        this._watchDog?.beforeRequest(); // if limit has been reached, an error will be thrown here
-        // Now we can start, log some message
-        logger?.log(`Starting to call Tooling API for dependency API call of ${ids?.length ?? 0} item(s)...`);
-        // if no ids then just return empty structure and basta!
-        if ((ids?.length ?? 0) === 0) return { records: [], errors: [] };
-        // Let's start with ids
-        const bodies: { allOrNone: boolean, compositeRequest: { method: string, url: string, referenceId: string }[] }[] = [];
-        let currentBody: { allOrNone: boolean, compositeRequest: { method: string, url: string, referenceId: string }[]} | undefined;
-        for (let i = 0; i < ids?.length; i += MAX_IDS_IN_DAPI_REQUEST_SIZE) {
-            if (!currentBody || currentBody.compositeRequest?.length === MAX_COMPOSITE_REQUEST_SIZE) {
-                currentBody = { allOrNone: false, compositeRequest: [] };
-                bodies.push(currentBody);
-            }
-            const subsetIds = `'${ids.slice(i, i + MAX_IDS_IN_DAPI_REQUEST_SIZE).join("','")}'`;
-            currentBody.compositeRequest.push({
-                method: 'GET',
-                url: `/services/data/v${this.apiVersion}.0/tooling/query?q=`+ // here we need to have the full URI
-                        'SELECT MetadataComponentId, MetadataComponentName, MetadataComponentType, '+
-                            'RefMetadataComponentId, RefMetadataComponentName, RefMetadataComponentType '+
-                        'FROM MetadataComponentDependency '+
-                        `WHERE RefMetadataComponentId IN (${subsetIds}) `+
-                        `OR MetadataComponentId IN (${subsetIds}) `,
-                referenceId: `chunk${i}`
-            });
-        }
-        type DapiCompositeResult = { compositeResponse: { httpStatusCode: number, body: { records: Record<string, unknown>[] } | { errorCode: string }[] }[] };
-        let nbPending = bodies?.length, nbDone = 0, nbErrors = 0, batchCount = 0;
-        const allResults: DapiCompositeResult[] = [];
-        for (let i = 0; i < bodies?.length; i += MAX_DAPI_TOOLING_BATCH_SIZE) {
-            const bodiesInBatch = bodies.slice(i, i + MAX_DAPI_TOOLING_BATCH_SIZE);
+    private async _runCompositeBodies<R>(bodies: CompositeBody[], batchSize: number, label: string, logger: SimpleLoggerIntf): Promise<R[]> {
+        let nbPending = bodies.length, nbDone = 0, nbErrors = 0, batchCount = 0;
+        const allResults: R[] = [];
+        for (const bodiesInBatch of SPLIT_IN_CHUNKS(bodies, batchSize)) {
             batchCount++;
-            const results = await LargeProcessor.runAll<DapiCompositeResult | undefined>(bodiesInBatch.map((body) => async () => {
+            const results = await LargeProcessor.runAll<R | undefined>(bodiesInBatch.map((body) => async () => {
                 try {
                     // Call the tooling composite request
-                    const results = await this._connection.tooling.request({
+                    const result = await this._connection.tooling.request({
                         url: `/services/data/v${this.apiVersion}.0/tooling/composite`, 
                         method: 'POST',
                         body: JSON.stringify(body), 
@@ -680,10 +781,10 @@ export class SalesforceManager implements SalesforceManagerIntf {
                     this._watchDog?.afterRequest(); // if limit has been reached, we reject the promise with a specific error and stop the process
                     // Update the stats
                     nbDone++;
-                    // Returning this results
-                    return results as DapiCompositeResult;
+                    // Returning this result
+                    return result as R;
                 } catch (error) {
-                    logger?.log(`DependenciesQuery batch error: ${JSON.stringify(error ?? {})}`);
+                    logger?.log(`${label} batch error: ${JSON.stringify(error ?? {})}`);
                     // Update the stats
                     nbErrors++;
                     // Returning undefined (it will be filtered out afterwards)
@@ -691,40 +792,106 @@ export class SalesforceManager implements SalesforceManagerIntf {
                 } finally {
                     // Update the stats
                     nbPending--;
-                    logger?.log(`DependenciesQuery progress: 🔜 Total=${bodies?.length}, ✅ BatchesDone=${batchCount}, 🏃‍♀️‍➡️ Pending=${nbPending}, ✅ Done=${nbDone}, ❌ Errors=${nbErrors}`);
+                    logger?.log(
+                        `${label}, `+
+                        `🧮 Total=${bodies.length}, `+
+                        `📣 Batch=${batchCount}, `+
+                        `⏳ Pending=${nbPending}, `+
+                        `✅ Success=${nbDone}, `+
+                        `❌ Errors=${nbErrors}`
+                    );
                 }
             }));
-            allResults.push(...(results.filter((result) => result !== undefined) as DapiCompositeResult[]));
+            allResults.push(...(results.filter((result) => result !== undefined) as R[])); // only add the non empty results
         }
+        return allResults;
+    }
+
+    /**
+     * @see SalesforceManagerIntf.dependenciesQuery
+     * @param {string[]} ids - List of salesforce IDs
+     * @param {SimpleLoggerIntf} logger - Logger
+     * @param {Function | undefined} [extender] - Function to extend the dependencies
+     * @returns {Promise<{ records: any>, errors: Array<string> }[]} Dependencies data
+     * @throws {SalesforceError} If an error occurs during the query
+     * @public
+     * @async
+     */
+    async dependenciesQuery(ids: string[], logger: SimpleLoggerIntf, extender?: (
+        addUsing: (id: string, usedId: string, usedName: string, usedType: string) => void, 
+        addReferenced: (id: string, referencingId: string, referencingName: string, referencingType: string) => void
+    ) => void | undefined): Promise<DataDependencies> {
+        // Let's start to check if we are 'allowed' to use the Salesforce API...
+        this._watchDog?.beforeRequest(); // if limit has been reached, an error will be thrown here
+        // Now we can start, log some message
+        logger?.log(`Starting to call Tooling API for dependency API call of ${ids?.length ?? 0} item(s)...`);
+        // if no ids then just return empty structure and basta!
+        if ((ids?.length ?? 0) === 0) return { items: new Map(), relationships: [], errors: [] };
+        // Let's start with ids
+        // One sub request per chunk of ids (max MAX_IDS_IN_DAPI_REQUEST_SIZE), then sub requests are grouped by composite request
+        const subRequests: CompositeSubRequest[] = SPLIT_IN_CHUNKS(ids, MAX_IDS_IN_DAPI_REQUEST_SIZE).map((idsChunk, chunkIndex) => {
+            const subsetIds = `'${idsChunk.join("','")}'`;
+            return {
+                method: 'GET',
+                url: `/services/data/v${this.apiVersion}.0/tooling/query?q=`+ // here we need to have the full URI
+                        'SELECT MetadataComponentId, MetadataComponentName, MetadataComponentType, '+
+                            'RefMetadataComponentId, RefMetadataComponentName, RefMetadataComponentType '+
+                        'FROM MetadataComponentDependency '+
+                        `WHERE RefMetadataComponentId IN (${subsetIds}) `+
+                        `OR MetadataComponentId IN (${subsetIds}) `,
+                referenceId: `chunk${chunkIndex * MAX_IDS_IN_DAPI_REQUEST_SIZE}`
+            };
+        });
+        const bodies: CompositeBody[] = SPLIT_IN_CHUNKS(subRequests, MAX_COMPOSITE_REQUEST_SIZE).map((compositeRequest) => ({ allOrNone: false, compositeRequest }));
+        type DapiCompositeResult = { compositeResponse: { httpStatusCode: number, body: { records: Record<string, unknown>[] } | { errorCode: string }[] }[] };
+        const allResults = await this._runCompositeBodies<DapiCompositeResult>(bodies, MAX_DAPI_TOOLING_BATCH_SIZE, 'DependenciesQuery', logger);
         logger?.log(`Got all the results`);
-        const dependenciesRecords: DataDependency[] = []; // dependencies records
+        const dependencyItems: Map<string, DataDependencyItem> = new Map();
+        const dependencyRelationShips: { id: string, refId: string }[] = [];
+        const deduplicationSet: Set<string> = new Set();
+        const flowVersionIds: Set<string> = new Set();
+        const __deduplicate__ = (key: string): boolean => {
+            if (deduplicationSet.has(key)) return false;
+            deduplicationSet.add(key);
+            return true;
+        };
+        const addRelationShip = (id: string, refId: string): void => {
+            if (__deduplicate__(`${id}-${refId}`) === true) {
+                dependencyRelationShips.push({ id: id, refId: refId });
+            }
+        };
+        const addItem = (id: string, name: string, type: string): void => {
+            if (__deduplicate__(id) === true) {
+                if (type === SalesforceMetadataTypes.FLOW_VERSION) {
+                    flowVersionIds.add(id);
+                }
+                dependencyItems.set(id, { 
+                    id: id, 
+                    name: name, 
+                    type: type, 
+                    status: DataDependencyItemStatus.NOT_SPECIFIED,
+                    url: this.setupUrl(id, type) 
+                });
+            }
+        };
         const idsInError: string[] = []; // ids contained in a batch that has an error
-        const duplicateCheck = new Set(); // Using a set to filter duplicates
         allResults.forEach((result) => {
             result.compositeResponse.forEach((response) => {
                 if (response.httpStatusCode === 200) {
                     const successBody = response.body as { records: Record<string, unknown>[] };
                     logger?.log(`✅ DependenciesQuery status=200 records=${successBody?.records?.length ?? 0}`);
-                    dependenciesRecords.push(... successBody.records // multiple response in one batch
-                        .map((r: Record<string, unknown>) => { // Duplicates will be "null" and will get removed in further filter() call 
-                            const id = this.caseSafeId(r.MetadataComponentId as string);
-                            const refId = this.caseSafeId(r.RefMetadataComponentId as string);
-                            const key = `${id}-${refId}`;
-                            if (duplicateCheck.has(key)) return null;
-                            duplicateCheck.add(key);
-                            return {
-                                id: id,
-                                name: r.MetadataComponentName as string, 
-                                type: r.MetadataComponentType as string,
-                                url: this.setupUrl(id, r.MetadataComponentType as string),
-                                refId: refId, 
-                                refName: r.RefMetadataComponentName as string,
-                                refType: r.RefMetadataComponentType as string,
-                                refUrl: this.setupUrl(refId, r.RefMetadataComponentType as string)
-                            }
-                        })
-                        .filter((r) => r !== null) as DataDependency[] // Remove duplicates
-                    ); 
+                    // multiple response in one batch
+                    successBody.records.forEach((r: Record<string, unknown>) => { 
+                        // Manipulate only ID15s
+                        const id = CASE_SAFE_ID(r.MetadataComponentId as string);
+                        const refId = CASE_SAFE_ID(r.RefMetadataComponentId as string);
+                        // Add the dependency relationship to the list
+                        addRelationShip(id, refId);
+                        // Add the dependency item to the list
+                        addItem(id, r.MetadataComponentName as string, r.MetadataComponentType as string);
+                        // Add the referenced dependency item to the list
+                        addItem(refId, r.RefMetadataComponentName as string, r.RefMetadataComponentType as string);
+                    });
                 } else {
                     const errorCode = (response.body as { errorCode: string }[])[0].errorCode;
                     if (errorCode === 'UNKNOWN_EXCEPTION') {
@@ -748,7 +915,50 @@ export class SalesforceManager implements SalesforceManagerIntf {
                 }
             });
         });
-        return { records: dependenciesRecords, errors: idsInError };
+        if (extender) {
+            extender(
+                // addUsing function to add a "using item" to the dependencies records
+                (id, usedId, usedName, usedType) => {
+                    addRelationShip(CASE_SAFE_ID(id), CASE_SAFE_ID(usedId));
+                    addItem(CASE_SAFE_ID(usedId), usedName, usedType);
+                },
+                // addReferenced function to add a "referencing item" to the dependencies records
+                (id, referencingId, referencingName, referencingType) => {
+                    addRelationShip(CASE_SAFE_ID(referencingId), CASE_SAFE_ID(id));
+                    addItem(CASE_SAFE_ID(referencingId), referencingName, referencingType);
+                }
+            );
+        }
+        // Additional processing for flow versions
+        if (flowVersionIds.size > 0) {
+            const flowVersionRecords = (await this.soqlQuery([{
+                string: `SELECT Id, VersionNumber, Status FROM Flow WHERE Id IN (${SOQL_IDS_PLACEHOLDER})`,
+                tooling: true,
+                ids: Array.from(flowVersionIds)
+            }], logger))[0];
+            flowVersionRecords.forEach((record) => {
+                const id = CASE_SAFE_ID(record.Id as string);
+                const flowVersionItem = dependencyItems.get(id);
+                if (flowVersionItem) {
+                    flowVersionItem.name = `${flowVersionItem.name} (${record.VersionNumber} - ${record.Status})`;
+                    // See https://developer.salesforce.com/docs/platform/api-tooling/references/tooling-objects/tooling-flow.html)
+                    switch (record.Status) {
+                        case 'Active': 
+                            flowVersionItem.status = DataDependencyItemStatus.ACTIVE; 
+                            break;
+                        case 'Draft': 
+                        case 'InvalidDraft':
+                        case 'UnderReview': 
+                            flowVersionItem.status = DataDependencyItemStatus.DRAFT; 
+                            break;
+                        case 'Obsolete': 
+                            flowVersionItem.status = DataDependencyItemStatus.INACTIVE; 
+                            break;
+                    }
+                }
+            })
+        }
+        return { items: dependencyItems, relationships: dependencyRelationShips, errors: idsInError };
     }
 
     /**
@@ -808,10 +1018,8 @@ export class SalesforceManager implements SalesforceManagerIntf {
             // The API call to Metadata.Read will be done in slice, if for one type we have more than a certain amount 
             // of members we will do more queries
             logger?.log(`Looping Type=${metadata.type} Members=${metadata.members?.length ?? 0}`);
-            while (metadata.members?.length > 0) {
-                // Slice the members in batch of MAX_MEMBERS_IN_METADATAAPI_REQUEST_SIZE
-                const currentMembers = metadata.members.splice(0, MAX_MEMBERS_IN_METADATAAPI_REQUEST_SIZE); // get the first members
-                // These first members have been removed from metadata.members (so next time we don't see them anymore
+            // Slice the members in batch of MAX_MEMBERS_IN_METADATAAPI_REQUEST_SIZE
+            SPLIT_IN_CHUNKS(metadata.members, MAX_MEMBERS_IN_METADATAAPI_REQUEST_SIZE).forEach((currentMembers) => {
                 tasks.push(async () => {
                     logger?.log(`Metadata.read Type=${metadata.type} Members=${currentMembers.length}`);
                     try {
@@ -825,7 +1033,7 @@ export class SalesforceManager implements SalesforceManagerIntf {
                         // Add some context information to the error
                         error.contextInformation = {
                             'Type': metadata.type ?? '(empty)',
-                            'PendingMembers': JSON.stringify(metadata?.members ?? []) || '[]',
+                            'AllMembers': JSON.stringify(metadata?.members ?? []) || '[]',
                             'MembersInProcess': JSON.stringify(currentMembers ?? []) || '[]',
                             'Cause': error?.message ?? '(empty)',
                             'Where': 'SalesforceManagerImpl.readMetadata'
@@ -834,7 +1042,7 @@ export class SalesforceManager implements SalesforceManagerIntf {
                         throw error;
                     }
                 });
-            }
+            });
         }); // Promises are ready to be run
         logger?.log(`Calling metadata.read promises Count=${tasks?.length}`);
         await LargeProcessor.runAll<void>(tasks); // response will be updated in the promises
@@ -860,54 +1068,15 @@ export class SalesforceManager implements SalesforceManagerIntf {
         logger?.log(`Reading metadata at scale for type=${type} and ${ids?.length ?? 0} id(s).`);
         // if no ids then just return empty array and basta!
         if ((ids?.length ?? 0) === 0) return [];
-        const bodies: { allOrNone: boolean; compositeRequest: { method: string; url: string; referenceId: string }[] }[] = [];
-        let currentBody: { allOrNone: boolean; compositeRequest: { method: string; url: string; referenceId: string }[] } | undefined;
-        ids.forEach((id, i) => {
-            if (!currentBody || currentBody.compositeRequest?.length === MAX_COMPOSITE_REQUEST_SIZE) {
-                currentBody = { allOrNone: false, compositeRequest: [] };
-                bodies.push(currentBody);
-            }
-            currentBody.compositeRequest.push({ 
-                method: 'GET',
-                url: `/services/data/v${this.apiVersion}.0/tooling/sobjects/${type}/${id}`, // here we need to have the full URI
-                referenceId: `chunk${i}`
-            });
-        });
+        // One sub request per id (the API reads one record at a time), then sub requests are grouped by composite request
+        const subRequests: CompositeSubRequest[] = ids.map((id, i) => ({ 
+            method: 'GET',
+            url: `/services/data/v${this.apiVersion}.0/tooling/sobjects/${type}/${id}`, // here we need to have the full URI
+            referenceId: `chunk${i}`
+        }));
+        const bodies: CompositeBody[] = SPLIT_IN_CHUNKS(subRequests, MAX_COMPOSITE_REQUEST_SIZE).map((compositeRequest) => ({ allOrNone: false, compositeRequest }));
         type AtScaleCompositeResult = { compositeResponse: { httpStatusCode: number, body: Record<string, unknown> | { errorCode: string }[] }[] };
-        let nbPending = bodies?.length, nbDone = 0, nbErrors = 0, batchCount = 0;
-        const allResults: AtScaleCompositeResult[] = [];
-        for (let i = 0; i < bodies?.length; i += MAX_ATSCALE_TOOLING_BATCH_SIZE) {
-            const bodiesInBatch = bodies.slice(i, i + MAX_ATSCALE_TOOLING_BATCH_SIZE);
-            batchCount++;
-            const results = await LargeProcessor.runAll<AtScaleCompositeResult | undefined>(bodiesInBatch.map((body) => async () => {
-                try {
-                    // Call the tooling composite request
-                    const results = await this._connection.tooling.request({
-                        url: `/services/data/v${this.apiVersion}.0/tooling/composite`, 
-                        method: 'POST',
-                        body: JSON.stringify(body), 
-                        headers: { 'Content-Type': 'application/json' }
-                    });    
-                    // Here the call has been made, so we can check if we have reached the limit of Salesforce API usage
-                    this._watchDog?.afterRequest(); // if limit has been reached, we reject the promise with a specific error and stop the process
-                    // Update the stats
-                    nbDone++;
-                    // Returning this results
-                    return results as AtScaleCompositeResult;
-                } catch (error) {
-                    logger?.log(`ReadMetadataAtScale batch error: ${JSON.stringify(error ?? {})}`);
-                    // Update the stats
-                    nbErrors++;
-                    // In case of error we return undefined specifically
-                    return undefined;
-                } finally {
-                    // Update the stats
-                    nbPending--;
-                    logger?.log(`ReadMetadataAtScale progress: 🧮 Total=${bodies?.length}, ✅ BatchesDone=${batchCount}, 🏃‍♀️‍➡️ Pending=${nbPending}, ✅ Done=${nbDone}, ❌ Errors=${nbErrors}`);
-                }
-            }));
-            allResults.push(...(results.filter((result) => result !== undefined) as AtScaleCompositeResult[])); // only add the non empty results
-        }
+        const allResults = await this._runCompositeBodies<AtScaleCompositeResult>(bodies, MAX_ATSCALE_TOOLING_BATCH_SIZE, 'ReadMetadataAtScale', logger);
         const records: Record<string, unknown>[] = [];
         allResults.forEach((result) => {
             result.compositeResponse.forEach((response) => {
@@ -915,7 +1084,7 @@ export class SalesforceManager implements SalesforceManagerIntf {
                     records.push(response.body as Record<string, unknown>); // here only one record per response 
                 } else {
                     const errorCode = (response.body as { errorCode: string }[])[0].errorCode;
-                    if (byPasses && byPasses.includes && byPasses.includes(errorCode) === false) {
+                    if (IS_THIS_ERROR_CODE_MUST_BE_BYPASSED(byPasses, errorCode) === false) {
                         // Throw the error
                         throw new SalesforceError(
                             `There was an error while calling Composite Tooling API to get metadata at scale.`,
@@ -1062,38 +1231,31 @@ export class SalesforceManager implements SalesforceManagerIntf {
         // Check another time the limit
         this._watchDog?.beforeRequest(); // if limit has been reached, an error will be thrown here
         const timestamp = Date.now();
-        const bodies: { allOrNone: boolean; compositeRequest: { method: string; url: string; referenceId: string; body?: Record<string, unknown> }[] }[] = [];
-        let currentBody: { allOrNone: boolean; compositeRequest: { method: string; url: string; referenceId: string; body?: Record<string, unknown> }[] } | undefined;
-        let countBatches = 0;
-        apexClasses.filter(apexClass => apexClass.Body).forEach((apexClass) => {
-            if (!currentBody || currentBody.compositeRequest?.length === MAX_COMPOSITE_REQUEST_SIZE) {
-                countBatches++;
-                currentBody = {
-                    allOrNone: false,
-                    compositeRequest: [
-                        {
-                            method: 'POST',
-                            url: `/services/data/v${this.apiVersion}.0/tooling/sobjects/MetadataContainer`,
-                            referenceId: 'container',
-                            body: { Name : `container-${timestamp}-${countBatches}` }
-                        },
-                        {
-                            method: 'POST',
-                            url: `/services/data/v${this.apiVersion}.0/tooling/sobjects/ContainerAsyncRequest`,
-                            referenceId: 'request',
-                            body: { MetadataContainerId: '@{container.id}', IsCheckOnly: true }
-                        }
-                    ]
-                };
-                bodies.push(currentBody);
-            }
-            currentBody.compositeRequest.push({ 
-                method: 'POST',
-                url: `/services/data/v${this.apiVersion}.0/tooling/sobjects/ApexClassMember`, 
-                referenceId: apexClass.Id as string,
-                body: { MetadataContainerId: '@{container.id}', ContentEntityId: apexClass.Id, Body: apexClass.Body }
-            });
-        });
+        // Each composite request starts with 2 sub requests (container and request), the remaining slots are for the classes
+        const nbClassesPerBody = MAX_COMPOSITE_REQUEST_SIZE - 2;
+        const bodies: CompositeBody[] = SPLIT_IN_CHUNKS(apexClasses.filter(apexClass => apexClass.Body), nbClassesPerBody).map((classesChunk, chunkIndex) => ({
+            allOrNone: false,
+            compositeRequest: [
+                {
+                    method: 'POST',
+                    url: `/services/data/v${this.apiVersion}.0/tooling/sobjects/MetadataContainer`,
+                    referenceId: 'container',
+                    body: { Name : `container-${timestamp}-${chunkIndex + 1}` }
+                },
+                {
+                    method: 'POST',
+                    url: `/services/data/v${this.apiVersion}.0/tooling/sobjects/ContainerAsyncRequest`,
+                    referenceId: 'request',
+                    body: { MetadataContainerId: '@{container.id}', IsCheckOnly: true }
+                },
+                ...classesChunk.map((apexClass): CompositeSubRequest => ({ 
+                    method: 'POST',
+                    url: `/services/data/v${this.apiVersion}.0/tooling/sobjects/ApexClassMember`, 
+                    referenceId: apexClass.Id as string,
+                    body: { MetadataContainerId: '@{container.id}', ContentEntityId: apexClass.Id, Body: apexClass.Body }
+                }))
+            ]
+        }));
         const responses = await LargeProcessor.runAll<unknown>(bodies.map((body) => async () => {
             // Here the call has been made, so we can check if we have reached the limit of Salesforce API usage
             this._watchDog?.afterRequest(); // if limit has been reached, we reject the promise with a specific error and stop the process
@@ -1140,6 +1302,26 @@ export class SalesforceManager implements SalesforceManagerIntf {
     }
 }
 
+/**
+ * @description Split a list of items into sub lists (chunks) of at most `chunkSize` items. 
+ *              Typically used when one operation applies too many ids but the target API only accepts 
+ *              a limited number of ids (or characters) per call.
+ * @param {T[]} items - Items to split (undefined or empty gives no chunk)
+ * @param {number} chunkSize - Maximum number of items per chunk (must be a positive integer)
+ * @returns {T[][]} List of chunks, order of the items is preserved
+ * @private
+ */
+const SPLIT_IN_CHUNKS = <T>(items: T[] | undefined, chunkSize: number): T[][] => {
+    if (Number.isInteger(chunkSize) === false || chunkSize < 1) {
+        throw new TypeError(`Given chunkSize must be a positive integer.`);
+    }
+    const chunks: T[][] = [];
+    for (let i = 0; i < (items?.length ?? 0); i += chunkSize) {
+        chunks.push((items as T[]).slice(i, i + chunkSize));
+    }
+    return chunks;
+};
+
 /** 
  * @description Metadata API returns an array or a single object!
  * @param {any} data - Data to transform
@@ -1160,4 +1342,21 @@ const ACTIVITY_OBJECT_THAT_SHOULD_BE_RETURNED_BY_DESCRIBE: Record<string, unknow
     customSetting: false,
     custom: false,
     keyPrefix: '00T'
+};
+
+/**
+ * @description Case a DAFE ID to its 15-character version
+ * @private
+ */
+const CASE_SAFE_ID = (id: string): string => {
+    if (id && id?.length === 18) return id.substr(0, 15);
+    return id;
+};
+
+/**
+ * @description Substitute all the ids placeholders in a SOQL query with the given list of ids
+ * @private
+ */
+const SUBSTITUTE_IDS_PLACEHOLDER = (query: string, ids: string[]): string => {
+    return query.split(SOQL_IDS_PLACEHOLDER).join(`'${ids.join("','")}'`);
 };

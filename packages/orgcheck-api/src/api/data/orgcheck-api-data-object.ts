@@ -143,6 +143,20 @@ export interface SfdcObject extends DataWithScore {
      * @public
      */
     nbApexTriggers: number;
+
+    /**
+     * @description Number of active apex triggers for this object
+     * @type {number}
+     * @public
+     */
+    nbActiveApexTriggers: number;
+
+    /**
+     * @description Number of inactive apex triggers for this object
+     * @type {number}
+     * @public
+     */
+    nbInactiveApexTriggers: number;
     
     /**
      * @description List of field Sets for this object
@@ -152,12 +166,19 @@ export interface SfdcObject extends DataWithScore {
     fieldSets: SfdcFieldSet[];
     
     /**
-     * @description List of layouts for this object
+     * @description List of page layout ids for this object
+     * @type {string[]}
+     * @public
+     */
+    layoutIds: string[];
+
+    /**
+     * @description Corresponding Page Layouts references for this object
      * @type {SfdcPageLayout[]}
      * @public
      */
-    layouts: SfdcPageLayout[];
-
+    layoutRefs: SfdcPageLayout[];
+    
     /**
      * @description Number of page layouts for this object
      * @type {number}
@@ -166,11 +187,18 @@ export interface SfdcObject extends DataWithScore {
     nbPageLayouts: number;
 
     /**
-     * @description List of Ligthning Pages for this object
-     * @type {SfdcLightningPage[]}
+     * @description List of Flexi Pages ids for this object
+     * @type {string[]}
      * @public
      */
-    flexiPages: SfdcLightningPage[];
+    flexiPageIds: string[];
+    
+    /**
+     * @description Corresponding Flexi Pages references for this object
+     * @type {SfdcWorkflow[]}
+     * @public
+     */
+    flexiPageRefs: SfdcLightningPage[];
     
     /**
      * @description Limits for this object
@@ -187,11 +215,25 @@ export interface SfdcObject extends DataWithScore {
     validationRules: SfdcValidationRule[];
 
     /**
-     * @description Number of validation rules for this object
+     * @description Number of validation rules (active or not) for this object
      * @type {number}
      * @public
      */ 
     nbValidationRules: number;
+
+    /**
+     * @description Number of active validation rules for this object
+     * @type {number}
+     * @public
+     */
+    nbActiveValidationRules: number;
+
+    /**
+     * @description Number of inactive validation rules for this object
+     * @type {number}
+     * @public
+     */
+    nbInactiveValidationRules: number;
     
     /**
      * @description List of web links for this object
@@ -276,6 +318,20 @@ export interface SfdcObject extends DataWithScore {
      * @public
      */
     recordCount: number;
+
+    /**
+     * @description Date/Time when the most recently modified record of this object was last modified. Information stored as a Unix timestamp. Only retrieved when this object has at least one record.
+     * @type {number}
+     * @public
+     */
+    lastModifiedRecordDate: number;
+
+    /**
+     * @description Date/Time when this object was last modified in the org. Information stored as a Unix timestamp.
+     * @type {number}
+     * @public
+     */
+    lastModifiedDate: number;
 
     /**
      * @description Number of ownership based sharing rules

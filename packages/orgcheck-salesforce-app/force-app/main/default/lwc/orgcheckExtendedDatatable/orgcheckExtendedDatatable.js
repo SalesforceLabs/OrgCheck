@@ -2,6 +2,9 @@ import { LightningElement, api, track } from 'lwc';
 import OrgCheckStaticResource from '@salesforce/resourceUrl/OrgCheck_SR';
 import { loadScript } from 'lightning/platformResourceLoader';
 
+const __orgcheck__Get = () => {
+    return (typeof window !== 'undefined' ? window?.orgcheck : globalThis?.orgcheck ?? null)
+}
 
 export default class OrgcheckExtentedDatatable extends LightningElement {
 
@@ -280,11 +283,21 @@ export default class OrgcheckExtentedDatatable extends LightningElement {
             badReasonIds: row.badReasonIds ? [... row.badReasonIds] : [],
             isVisible: row.isVisible ?? true,
             cells: row.cells.map((cell, cellIndex) => {
+                const isList = cell.typeofids === true || cell.typeoftexts === true || cell.typeofobjects === true;
+                const listData = isList && Array.isArray(cell.data) ? cell.data : undefined;
+                const listDecoration = isList && Array.isArray(cell.decoration) ? cell.decoration : undefined;
                 return {
                     key: `${rowIndex}.${cellIndex}`,
                     cssClass: `${this.isAllCellWrapped === true ? 'wrapped' : ''} ${cell.isbad === true ? 'bad' : ''}`,
-                    ...cell
-                }
+                    ...cell,
+                    ...(listData ? {
+                        items: listData.map((item, itemIndex) => ({
+                            key: `${rowIndex}.${cellIndex}.${itemIndex}`,
+                            data: item,
+                            decoration: listDecoration?.[itemIndex]
+                        }))
+                    } : {})
+                };
             }) ?? [],
         })) ?? []; 
 
@@ -471,8 +484,4 @@ export default class OrgcheckExtentedDatatable extends LightningElement {
             this.visibleRows = allVisibleRows;
         }
     }
-}
-
-const __orgcheck__Get = () => {
-    return (typeof window !== 'undefined' ? window?.orgcheck : globalThis?.orgcheck ?? null)
 }

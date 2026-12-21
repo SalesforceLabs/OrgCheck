@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
@@ -57,8 +58,8 @@ export class RecipeProfileRestrictions implements ServedRecipe<SfdcProfileRestri
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!profiles) throw new Error(`RecipeProfileRestrictions: Data from dataset alias 'PROFILES' was undefined.`);
-        if (!profileRestrictions) throw new Error(`RecipeProfileRestrictions: Data from dataset alias 'PROFILERESTRICTIONS' was undefined.`);
+        if (!profiles) throw new Error(`RecipeProfileRestrictions: Data from 🔖 dataset 'PROFILES' was undefined.`);
+        if (!profileRestrictions) throw new Error(`RecipeProfileRestrictions: Data from 🔖 dataset 'PROFILERESTRICTIONS' was undefined.`);
 
         // Augment and Filter data
         const array: SfdcProfileRestrictions[] = [];

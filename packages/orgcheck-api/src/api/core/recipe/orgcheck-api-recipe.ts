@@ -1,6 +1,6 @@
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
-import { ExportedTable } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 
 /**
  * @description The Recipe interface represents how Org Check will:

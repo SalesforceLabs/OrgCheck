@@ -13,10 +13,9 @@
             </div>
         </div>
     </span>
-    <div style="padding-bottom: 12px">
-        <lightning-layout>
-            <!-- Logo and versions -->
-            <lightning-layout-item padding="around-small">
+    <div class="orgcheck-app-frame">
+        <div class="orgcheck-app-header">
+            <div class="orgcheck-app-header__intro">
                 <div class="slds-media" tabindex="0">
                     <div class="slds-media__figure">
                         <object data={logoURL} type="image/svg+xml" style="width: 4rem; height: 2.9rem;"><img src={logoURL} width="4rem" height="2.9rem" alt="Org Check Logo" /></object>
@@ -24,30 +23,25 @@
                     <div class="slds-media__body">
                         <div class="slds-page-header__name">
                             <div class="slds-page-header__name-title">
-                                <h1><span class="slds-page-header__title slds-truncate">Welcome in Org Check ({orgCheckVersion})</span></h1>
-                                Monitor your org seamlessly (using Salesforce API v{salesforceApiVersion}.0)
+                                <h1><span class="slds-page-header__title">Welcome in Org Check {orgCheckVersion}</span></h1>
+                                Monitor your org seamlessly {salesforceApiVersionLabel}
                                 <span lwc:if={isLoading}>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<img src="/img/loading.gif" alt="[loading]" />&nbsp;<font color="orange"><b>Please wait while loading...</b></font></span>
-                                <br />
                             </div>
                         </div>
                     </div>
                 </div>
-            </lightning-layout-item>
-            <lightning-layout-item padding="around-small" alignment-bump="left">
-                <!-- Separator -->
-                <lightning-icon icon-name="utility:threedots_vertical" alternative-text="separator" title="separator" class="slds-var-m-left_x-small"></lightning-icon>
-                <!-- Org information -->
-                <div class="slds-var-m-left_x-small" style="text-align: center; display: inline-table; vertical-align: middle;">
+            </div>
+            <div class="orgcheck-app-header__meta">
+                <lightning-icon icon-name="utility:threedots_vertical" alternative-text="separator" title="separator" class="orgcheck-header-separator"></lightning-icon>
+                <div class="orgcheck-header-badges">
                     <lightning-badge label={orgInformation.name}></lightning-badge>
-                    <br />
                     <lightning-badge label={orgInformation.type} class={orgInformation.theme}></lightning-badge>
                     <template lwc:if={orgLimit.hasInformation}>
-                        &nbsp;
                         <lightning-badge label={orgLimit.usage} class={orgLimit.theme}></lightning-badge>
                     </template>
                 </div>
-            </lightning-layout-item>
-        </lightning-layout>
+            </div>
+        </div>
         <!-- Spinner and modal utilities -->
         <c-orgcheck-spinner></c-orgcheck-spinner>
         <c-orgcheck-modal></c-orgcheck-modal>
@@ -124,16 +118,28 @@
         </div>
         <!-- The navigation, title, filters and content (only if the use was accepted!!) -->
         <div data-key="orgcheck-main" class="slds-hide">
-            <lightning-layout>
+            <div class="orgcheck-split">
                 <!-- The left part with the navigation menu in form of a tree -->
-                <lightning-layout-item padding="around-small" size="2">
-                    <lightning-input type="search" variant="label-hidden" name="search" onchange={handleNavigationMenuSearch}></lightning-input>
-                    <lightning-tree items={navigationMenuItems} selected-item={navigationMenuSelected} onselect={handleNavigationMenuSelect}></lightning-tree>
-                </lightning-layout-item>
+                <div class={navigationMenuClass}>
+                    <lightning-input type="search" variant="label-hidden" name="search" onchange={handleNavigationMenuSearch} class="orgcheck-nav__search"></lightning-input>
+                    <div class="orgcheck-nav__scroll">
+                        <lightning-tree items={navigationMenuItems} selected-item={navigationMenuSelected} onselect={handleNavigationMenuSelect}></lightning-tree>
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    data-key="orgcheck-nav-toggle"
+                    class="orgcheck-nav-toggle"
+                    title={toggleNavigationMenuLabel}
+                    aria-label={toggleNavigationMenuLabel}
+                    aria-expanded={isNavigationMenuVisible}
+                    onclick={handleToggleNavigationMenu}>
+                    <span class={toggleNavigationMenuArrowClass} aria-hidden="true"></span>
+                </button>
                 <!-- The right part with the title, the filters and the content -->
-                <lightning-layout-item size="10">
+                <div class="orgcheck-content">
                     <!-- Top header with title and filters -->
-                    <lightning-layout vertical-align="center" class="contentTitle">
+                    <lightning-layout vertical-align="center" class="contentTitle orgcheck-content__header">
                         <!-- The title -->
                         <lightning-layout-item padding="around-small">
                             <h1 class="slds-text-heading_large">
@@ -144,25 +150,26 @@
                             &nbsp;&nbsp;&nbsp;
                             <ul class="slds-button-group-row">
                                 <li class="slds-button-group-item">
-                                    <lightning-button-icon 
-                                        lwc:if={showRefreshButton} 
-                                        icon-name="utility:sync" 
-                                        alternative-text="Refresh data" 
-                                        title="Refresh the current data being displayed" 
-                                        variant="border-filled" 
+                                    <lightning-button-icon
+                                        lwc:if={showRefreshButton}
+                                        icon-name="utility:sync"
+                                        alternative-text="Refresh data"
+                                        title="Refresh the current data being displayed"
+                                        variant="border-filled"
                                         onclick={handleRefreshCurrentData} ></lightning-button-icon>
                                 </li>
                             </ul>
                         </lightning-layout-item>
                         <!-- The global filters -->
                         <lightning-layout-item alignment-bump="left">
-                            <c-orgcheck-global-filters 
+                            <c-orgcheck-global-filters
                                 dropdown-alignment="right"
-                                onvalidatechange={handleFiltersValidated} 
+                                onvalidatechange={handleFiltersValidated}
                                 onrefresh={handleFiltersRefreshed}></c-orgcheck-global-filters>
                         </lightning-layout-item>
                     </lightning-layout>
                     <!-- The content -->
+                    <div class="orgcheck-content__scroll">
                     <lightning-card>
                         <div data-key="orgcheck-content">
                             <div data-key="01" class="slds-hide slds-var-p-horizontal_small">
@@ -188,50 +195,56 @@
                                     <li><b>JsForce</b>: distributed under the MIT license, more info at <a href="https://jsforce.github.io" target="_blank" rel="external noopener noreferrer">jsforce.github.io</a></li>
                                     <li><b>SheetJS</b>: distributed under the Apache license v2.0, more info at <a href="https://sheetjs.com/" target="_blank" rel="external noopener noreferrer">sheetjs.com</a></li>
                                     <li><b>Lightning Flow Scanner</b>: distributed under the MIT License, more info at <a href="https://flow-scanner.github.io/lightning-flow-scanner" target="_blank" rel="external noopener noreferrer">flow-scanner.github.io/lightning-flow-scanner</a></li>
-                                    <li><b>Xyris</b>: online website used to animated Org Checky (our mascot), more info at <a href="https://xyris.app/" target="_blank" rel="external noopener noreferrer">xyris.app</a></li>
+                                    <li><b>Xyris</b>: online website used to animate Org Checky (our mascot), more info at <a href="https://xyris.app/" target="_blank" rel="external noopener noreferrer">xyris.app</a></li>
                                 </ul>
                             </div>
                             <div data-key="02" class="slds-hide slds-var-p-horizontal_small">
                                 <lightning-layout>
                                     <lightning-layout-item>
-                                        List of cached metadata from the Salesforce org you want to check into your Browser persistant cache
+                                        List of cached metadata from the Salesforce org you want to check into your Browser persistent cache
                                     </lightning-layout-item>
                                     <lightning-layout-item alignment-bump="left">
                                         <lightning-button label="Clear" variant="destructive" onclick={handleRemoveAllCache}></lightning-button>
                                     </lightning-layout-item>
                                 </lightning-layout>
-                                <lightning-layout multiple-rows>
-                                    <template lwc:if={tableData.cacheitems} for:each={tableData.cacheitems} for:item="item">
-                                        <lightning-layout-item size="2" large-device-size="3" medium-device-size="4" small-device-size="12" key={item.name} padding="around-small">
-                                            <div class="viewCacheItem">
-                                                <lightning-card>
-                                                    <lightning-button-icon icon-name="utility:zoomin" alternative-text="Show details" slot="actions" onclick={handleLogCacheItem} data-item-name={item.name}></lightning-button-icon>
-                                                    <h3 slot="title">
-                                                        <lightning-layout vertical-align="center">
-                                                            <lightning-layout-item>
-                                                                <lightning-icon icon-name="utility:database" size="small"></lightning-icon>
-                                                                &nbsp;
-                                                            </lightning-layout-item>
-                                                            <lightning-layout-item>
-                                                                <div class="slds-line-clamp">{item.name}</div>
-                                                            </lightning-layout-item>
-                                                        </lightning-layout>
-                                                    </h3>
-                                                    <div slot="footer">
-                                                        <lightning-badge class="slds-badge_lightest" lwc:if={item.created} icon-name="utility:date_time" label={item.created}></lightning-badge>
-                                                        <lightning-badge class="slds-badge_lightest" lwc:if={item.isMap} icon-name="action:map" label="Map"></lightning-badge>
-                                                        <lightning-badge class="slds-badge_lightest" lwc:else label="Object" icon-name="utility:sparkles" ></lightning-badge>
-                                                    </div>
-                                                    <div class="slds-var-p-horizontal_small">
-                                                        <h1 class="slds-text-heading_large slds-align_absolute-center">
-                                                            <lightning-formatted-number value={item.length}></lightning-formatted-number>
-                                                        </h1>
-                                                    </div>
-                                                </lightning-card>
-                                            </div>
-                                        </lightning-layout-item>  
-                                    </template>
-                                </lightning-layout>
+                                <template lwc:if={hasCacheItems}>
+                                    <lightning-layout multiple-rows>
+                                        <template for:each={tableData.cacheitems} for:item="item">
+                                            <lightning-layout-item size="2" large-device-size="3" medium-device-size="4" small-device-size="12" key={item.renderKey} padding="around-small">
+                                                <div class="viewCacheItem">
+                                                    <lightning-card>
+                                                        <lightning-button-icon icon-name="utility:zoomin" alternative-text="Show details" slot="actions" onclick={handleLogCacheItem} data-item-name={item.name}></lightning-button-icon>
+                                                        <h3 slot="title">
+                                                            <lightning-layout vertical-align="center">
+                                                                <lightning-layout-item>
+                                                                    <lightning-icon icon-name="utility:database" size="small"></lightning-icon>
+                                                                    &nbsp;
+                                                                </lightning-layout-item>
+                                                                <lightning-layout-item>
+                                                                    <div class="slds-line-clamp">{item.name}</div>
+                                                                </lightning-layout-item>
+                                                            </lightning-layout>
+                                                        </h3>
+                                                        <div slot="footer">
+                                                            <lightning-badge class="slds-badge_lightest" lwc:if={item.created} icon-name="utility:date_time" label={item.created}></lightning-badge>
+                                                            <lightning-badge class="slds-badge_lightest" lwc:if={item.isMap} icon-name="action:map" label="Map"></lightning-badge>
+                                                            <lightning-badge class="slds-badge_lightest" lwc:elseif={item.isArray} icon-name="utility:list" label="Array"></lightning-badge>
+                                                            <lightning-badge class="slds-badge_lightest" lwc:else icon-name="utility:sparkles" label="Object"></lightning-badge>
+                                                        </div>
+                                                        <div class="slds-var-p-horizontal_small">
+                                                            <h1 class="slds-text-heading_large slds-align_absolute-center">
+                                                                <lightning-formatted-number value={item.length}></lightning-formatted-number>
+                                                            </h1>
+                                                        </div>
+                                                    </lightning-card>
+                                                </div>
+                                            </lightning-layout-item>  
+                                        </template>
+                                    </lightning-layout>
+                                </template>
+                                <template lwc:else>
+                                    There is no cached data to display.
+                                </template>
                             </div>
                             <div data-key="03" class="slds-hide slds-var-p-horizontal_small">
                                 <p>
@@ -293,7 +306,7 @@
                                     <template lwc:if={tableData.object}>
                                         <lightning-layout>
                                             <lightning-layout-item>
-                                                <h1 class="slds-text-heading_large">{tableData.object.label} ({tableData.object.apiname})</h1>
+                                                <h1 class="slds-text-heading_large">{objectTitle}</h1>
                                             </lightning-layout-item>
                                             <lightning-layout-item alignment-bump="left">
                                                 <c-orgcheck-export-button source={exportData.object} basename={exportBasenames.object}></c-orgcheck-export-button>
@@ -301,50 +314,45 @@
                                         </lightning-layout>
                                         <div class="slds-text-body_small">
                                             <span> | </span>
-                                            <span lwc:if={tableData.object.apexTriggers.hasData}><a href="#apexTriggers-0">Apex Triggers ({tableData.object.apexTriggers.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.workflowRules.hasData}><a href="#workflowRules-0">Workflow Rules ({tableData.object.workflowRules.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.apexTriggers.hasData}><a href="#apexTriggers-0">🧨 Apex Triggers ({tableData.object.apexTriggers.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.workflowRules.hasData}><a href="#workflowRules-0">🚗 Workflows Rules ({tableData.object.workflowRules.nbAllRows})</a> | </span>
                                             <span lwc:if={tableData.object.fieldSets.hasData}><a href="#fieldSets-0">Field Sets ({tableData.object.fieldSets.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.layouts.hasData}><a href="#layouts-0">Page Layout ({tableData.object.layouts.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.flexiPages.hasData}><a href="#flexiPages-0">Lightning Pages ({tableData.object.flexiPages.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.layouts.hasData}><a href="#layouts-0">🏓 Page Layouts ({tableData.object.layouts.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.flexiPages.hasData}><a href="#flexiPages-0">🎂 Lightning Pages ({tableData.object.flexiPages.nbAllRows})</a> | </span>
                                             <span lwc:if={tableData.object.limits.hasData}><a href="#limits-0">Limits ({tableData.object.limits.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.validationRules.hasData}><a href="#validationRules-0">Validation Rules ({tableData.object.validationRules.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.webLinks.hasData}><a href="#webLinks-0">Web Links ({tableData.object.webLinks.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.customFields.hasData}><a href="#customFields-0">Custom Fields ({tableData.object.customFields.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.validationRules.hasData}><a href="#validationRules-0">🎾 Validation Rules ({tableData.object.validationRules.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.webLinks.hasData}><a href="#webLinks-0">🏑 Web Links ({tableData.object.webLinks.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.customFields.hasData}><a href="#customFields-0">🏈 Custom Fields ({tableData.object.customFields.nbAllRows})</a> | </span>
                                             <span lwc:if={tableData.object.standardFields.hasData}><a href="#standardFields-0">Standard Fields ({tableData.object.standardFields.nbAllRows})</a> | </span>
-                                            <span lwc:if={tableData.object.recordTypes.hasData}><a href="#recordTypes-0">Record Types ({tableData.object.recordTypes.nbAllRows})</a> | </span>
+                                            <span lwc:if={tableData.object.recordTypes.hasData}><a href="#recordTypes-0">🏏 Record Types ({tableData.object.recordTypes.nbAllRows})</a> | </span>
                                             <span lwc:if={tableData.object.relationships.hasData}><a href="#relationships-0">Relationships ({tableData.object.relationships.nbAllRows})</a> | </span>
                                         </div>
                                         <br />
-                                        <h1 class="slds-text-heading_medium">General information</h1>
-                                        <div class="slds-grid slds-gutters">
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="API Name" value={tableData.object.apiname} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Object Type" value={tableData.object.type} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Package" value={tableData.object.package} read-only></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Singular Label" value={tableData.object.label} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Plural Label" value={tableData.object.labelPlural} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Description" value={tableData.object.description} read-only></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Key Prefix" value={tableData.object.keyPrefix} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="number" label="Record Count (including deleted ones)" value={tableData.object.recordCount} read-only></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="toggle" label="Is Custom?" value={tableData.object.isCustom} disabled></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="toggle" label="Feed Enable?" value={tableData.object.isFeedEnabled} disabled></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="toggle" label="Most Recent Enabled?" value={tableData.object.isMostRecentEnabled} disabled></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="toggle" label="Global Search Enabled?" value={tableData.object.isSearchable} disabled></lightning-input></div>
-                                            </div>
-                                            <div class="slds-col">
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="Internal Sharing" value={tableData.object.internalSharingModel} read-only></lightning-input></div>
-                                                <div class="slds-has-divider_bottom"><lightning-input type="text" label="External Sharing" value={tableData.object.externalSharingModel} read-only></lightning-input></div>
-                                            </div>
+                                        <h1 class="slds-text-heading_medium">{tableData.object.generalInformation.name}</h1>
+                                        <div class="slds-grid slds-wrap slds-gutters">
+                                            <template for:each={objectGeneralInformationFields} for:item="field">
+                                                <div key={field.key} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-5">
+                                                    <div class="slds-has-divider_bottom">
+                                                        <template lwc:if={field.isBoolean}>
+                                                            <lightning-input type="toggle" label={field.label} checked={field.value} disabled></lightning-input>
+                                                        </template>
+                                                        <template lwc:elseif={field.isNumeric}>
+                                                            <lightning-input type="number" label={field.label} value={field.value} read-only></lightning-input>
+                                                        </template>
+                                                        <template lwc:elseif={field.isDatetime}>
+                                                            <lightning-input type="date" label={field.label} value={field.value} read-only></lightning-input>
+                                                        </template>
+                                                        <template lwc:else>
+                                                            <lightning-input type="text" label={field.label} value={field.value} read-only></lightning-input>
+                                                        </template>
+                                                    </div>
+                                                </div>
+                                            </template>
                                         </div>
                                         <br /><br />
+
                                         <template lwc:if={tableData.object.apexTriggers.hasData}>
-                                            <h1 class="slds-text-heading_medium"><a id="apexTriggers"></a>Apex Triggers</h1>
+                                            <h1 class="slds-text-heading_medium"><a id="apexTriggers"></a>🧨 Apex Triggers</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -357,7 +365,7 @@
                                             <br /><br />
                                         </template>
                                         <template lwc:if={tableData.object.workflowRules.hasData}>
-                                            <h1 class="slds-text-heading_medium"><a id="workflowRules"></a>Workflow Rules</h1>
+                                            <h1 class="slds-text-heading_medium"><a id="workflowRules"></a>🚗 Workflows Rules</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -384,7 +392,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.layouts.hasData}>
                                             <a id="layouts"></a>
-                                            <h1 class="slds-text-heading_medium">Page Layouts</h1>
+                                            <h1 class="slds-text-heading_medium">🏓 Page Layouts</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -398,7 +406,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.flexiPages.hasData}>
                                             <a id="flexiPages"></a>
-                                            <h1 class="slds-text-heading_medium">Lightning Pages</h1>
+                                            <h1 class="slds-text-heading_medium">🎂 Lightning Pages</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -426,7 +434,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.validationRules.hasData}>
                                             <a id="validationRules"></a>
-                                            <h1 class="slds-text-heading_medium">Validation Rules</h1>
+                                            <h1 class="slds-text-heading_medium">🎾 Validation Rules</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -440,7 +448,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.webLinks.hasData}>
                                             <a id="webLinks"></a>
-                                            <h1 class="slds-text-heading_medium">Web Links</h1>
+                                            <h1 class="slds-text-heading_medium">🏑 Web Links</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -454,7 +462,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.customFields.hasData}>
                                             <a id="customFields"></a>
-                                            <h1 class="slds-text-heading_medium">Custom Fields</h1>
+                                            <h1 class="slds-text-heading_medium">🏈 Custom Fields</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -482,7 +490,7 @@
                                         </template>
                                         <template lwc:if={tableData.object.recordTypes.hasData}>
                                             <a id="recordTypes"></a>
-                                            <h1 class="slds-text-heading_medium">Record Types</h1>
+                                            <h1 class="slds-text-heading_medium">🏏 Record Types</h1>
                                             <c-orgcheck-extended-datatable
                                                 dont-use-all-space 
                                                 onviewscore={handleViewScore} 
@@ -634,6 +642,21 @@
                                     show-export-button  
                                     export-source={exportData.internalactiveusers} 
                                     export-basename={exportBasenames.internalactiveusers}></c-orgcheck-extended-datatable>
+                            </div>
+                            <div data-key="33" class="slds-hide slds-var-p-horizontal_small">
+                                <c-orgcheck-extended-datatable 
+                                    empty-message="There is no active external user to show."
+                                    show-search
+                                    show-statistics
+                                    onviewscore={handleViewScore}
+                                    is-sticky-headers
+                                    is-infinite-scrolling
+                                    infinite-scrolling-initial-nb-rows=25
+                                    infinite-scrolling-additional-nb-rows=100
+                                    table={tableData.externalactiveusers}
+                                    show-export-button  
+                                    export-source={exportData.externalactiveusers} 
+                                    export-basename={exportBasenames.externalactiveusers}></c-orgcheck-extended-datatable>
                             </div>
                             <div data-key="0E" class="slds-hide slds-var-p-horizontal_small">
                                 <c-orgcheck-extended-datatable 
@@ -1215,8 +1238,9 @@
                             </div>
                         </div>
                     </lightning-card>
-                </lightning-layout-item>
-            </lightning-layout>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </template>

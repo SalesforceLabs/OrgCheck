@@ -1,6 +1,6 @@
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 
 export class GlobalViewGlobalTableDefinition implements TableDefinition {
@@ -10,10 +10,10 @@ export class GlobalViewGlobalTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: 'Type of items', type: ColumnType.TXT, data: { value: 'name' }}, 
-        { label: '✅ count',      type: ColumnType.NUM, data: { value: 'countGood' }},
-        { label: '❌ count',      type: ColumnType.NUM, data: { value: 'countBad' }},
-        { label: 'Had error?',    type: ColumnType.CHK, data: { value: 'hadError' }}
+        { label: 'Type of items', type: DecorationType.TXT, data: { value: 'name' }}, 
+        { label: '✅ count',      type: DecorationType.NUM, data: { value: 'countGood' }},
+        { label: '❌ count',      type: DecorationType.NUM, data: { value: 'countBad' }},
+        { label: 'Had error?',    type: DecorationType.CHK, data: { value: 'hadError' }}
     ];
              
     /**
@@ -36,9 +36,9 @@ export class GlobalViewPerRuleTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: 'Type of items', type: ColumnType.TXT, data: { value: 'name' }},
-        { label: 'Why are they considered bad?', type: ColumnType.TXT, data: { value: 'ruleName' }},
-        { label: '❌ count', type: ColumnType.NUM, data: { value: 'countBad' }}
+        { label: 'Type of items', type: DecorationType.TXT, data: { value: 'name' }},
+        { label: 'Why are they considered bad?', type: DecorationType.TXT, data: { value: 'ruleName' }},
+        { label: '❌ count', type: DecorationType.NUM, data: { value: 'countBad' }}
     ];
              
     /**

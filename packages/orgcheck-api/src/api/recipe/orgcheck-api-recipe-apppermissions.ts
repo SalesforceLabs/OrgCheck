@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
@@ -65,10 +66,10 @@ export class RecipeAppPermissions implements ServedRecipe<DataMatrixIntf, Table>
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!applications) throw new Error(`RecipeAppPermissions: Data from dataset alias 'APPLICATIONS' was undefined.`);
-        if (!appPermissions) throw new Error(`RecipeAppPermissions: Data from dataset alias 'APPPERMISSIONS' was undefined.`);
-        if (!profiles) throw new Error(`RecipeAppPermissions :Data from dataset alias 'PROFILES' was undefined.`);
-        if (!permissionSets) throw new Error(`RecipeAppPermissions: Data from dataset alias 'PERMISSIONSETS' was undefined.`);
+        if (!applications) throw new Error(`RecipeAppPermissions: Data from 🔖 dataset 'APPLICATIONS' was undefined.`);
+        if (!appPermissions) throw new Error(`RecipeAppPermissions: Data from 🔖 dataset 'APPPERMISSIONS' was undefined.`);
+        if (!profiles) throw new Error(`RecipeAppPermissions: Data from 🔖 dataset 'PROFILES' was undefined.`);
+        if (!permissionSets) throw new Error(`RecipeAppPermissions: Data from 🔖 dataset 'PERMISSIONSETS' was undefined.`);
 
         // Augment and filter data
         const workingMatrix = DataMatrixFactory.create();

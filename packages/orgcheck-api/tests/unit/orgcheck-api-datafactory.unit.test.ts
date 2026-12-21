@@ -28,7 +28,7 @@ describe('orgcheck-api-datafactory', () => {
             try {
                 factory.createWithScore({
                     properties: {},
-                    dependencyData: { records: [], errors: []},
+                    dependencyData: { items: new Map(), relationships: [], errors: []},
                     dependencyIdFields: []
                 });
             } catch (error) {
@@ -45,7 +45,7 @@ describe('orgcheck-api-datafactory', () => {
         it('should pass with data with score and with dependencies', () => {
             const data = factory.createWithScore({ 
                 properties: {},
-                dependencyData: { records: [], errors: []},
+                dependencyData: { items: new Map(), relationships: [], errors: []},
                 dependencyIdFields: []
             });
             const properties = Object.keys(data);
@@ -81,7 +81,7 @@ describe('orgcheck-api-datafactory', () => {
             try {
                 factory.createWithScore({
                     properties: {},
-                    dependencyData: { records: [], errors: []},
+                    dependencyData: { items: new Map(), relationships: [], errors: []},
                     dependencyIdFields: []
                 });
             } catch (error) {
@@ -91,5 +91,49 @@ describe('orgcheck-api-datafactory', () => {
             expect(err.message).toBeDefined();
             expect(err.message.endsWith('is defined as without dependencies, but some dependencies were provided.')).toBeTruthy();
         });
-    })
+    });
+    describe('checks if datafactoryinstance scores objects with inactive Apex Triggers (issue #730)', () => {
+        const factory = new DataFactory().getInstance(DataAliases.SfdcObject);
+        it('should increase the score when nbInactiveApexTriggers is greater than zero', () => {
+            const data: any = factory.createWithScore({
+                properties: {
+                    nbInactiveApexTriggers: 1
+                }
+            });
+            expect(data.score).toBeGreaterThan(0);
+            expect(data.badFields).toContain('nbInactiveApexTriggers');
+            expect(data.badReasonIds).toContain(127);
+        });
+        it('should not flag inactive Apex Triggers when the counter is zero', () => {
+            const data: any = factory.createWithScore({
+                properties: {
+                    nbInactiveApexTriggers: 0
+                }
+            });
+            expect(data.badFields).not.toContain('nbInactiveApexTriggers');
+            expect(data.badReasonIds).not.toContain(127);
+        });
+    });
+    describe('checks if datafactoryinstance scores objects with inactive Validation Rules (issue #729)', () => {
+        const factory = new DataFactory().getInstance(DataAliases.SfdcObject);
+        it('should increase the score when nbInactiveValidationRules is greater than zero', () => {
+            const data: any = factory.createWithScore({
+                properties: {
+                    nbInactiveValidationRules: 1
+                }
+            });
+            expect(data.score).toBeGreaterThan(0);
+            expect(data.badFields).toContain('nbInactiveValidationRules');
+            expect(data.badReasonIds).toContain(128);
+        });
+        it('should not flag inactive Validation Rules when the counter is zero', () => {
+            const data: any = factory.createWithScore({
+                properties: {
+                    nbInactiveValidationRules: 0
+                }
+            });
+            expect(data.badFields).not.toContain('nbInactiveValidationRules');
+            expect(data.badReasonIds).not.toContain(128);
+        });
+    });
 })

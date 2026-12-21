@@ -26,4 +26,41 @@ describe('c-orgcheck-dependency-link', () => {
       expect(hadError).toBeFalsy();
     }
   });
+
+  it('reactively updates when dependencies change after mount', async () => {
+    const element = createElement('c-orgcheck-dependency-link', {
+      is: OrgcheckDependencyLink
+    });
+    element.whatId = 'Name';
+    element.whatName = 'Name';
+    element.dependencies = { hadError: false, using: [], referenced: [] };
+    document.body.appendChild(element);
+
+    // Initially renders "No dependency" with no button
+    expect(element.shadowRoot.querySelector('lightning-button')).toBeNull();
+    expect(element.shadowRoot.textContent).toContain('No dependency');
+
+    // Update dependencies after mount (simulating datatable row reuse on object switch / refresh)
+    element.dependencies = {
+      hadError: false,
+      using: [],
+      referenced: [
+        { id: '00h000000000001', name: 'Account Layout', type: 'Layout', url: '/00h000000000001' },
+        { id: '00N000000000001', name: 'Summary', type: 'CustomField', url: '/00N000000000001' }
+      ]
+    };
+    await Promise.resolve();
+
+    const button = element.shadowRoot.querySelector('lightning-button');
+    expect(button).not.toBeNull();
+    expect(button.label).toBe('Dependencies\u00A0(2)');
+
+    // Update dependencies to error state
+    element.dependencies = { hadError: true, using: [], referenced: [] };
+    await Promise.resolve();
+
+    const errorButton = element.shadowRoot.querySelector('lightning-button');
+    expect(errorButton).not.toBeNull();
+    expect(errorButton.label).toBe('Error');
+  });
 });

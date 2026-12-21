@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
@@ -52,7 +53,7 @@ export class RecipeEmailTemplates implements ServedRecipe<SfdcEmailTemplate[], T
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!emailTemplates) throw new Error(`RecipeDocuments: Data from dataset alias 'EMAILTEMPLATES' was undefined.`);
+        if (!emailTemplates) throw new Error(`RecipeEmailTemplates: Data from 🔖 dataset 'EMAILTEMPLATES' was undefined.`);
 
         // Filter data
         const array: SfdcEmailTemplate[] = [];

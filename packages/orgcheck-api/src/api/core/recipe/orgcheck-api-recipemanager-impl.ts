@@ -24,7 +24,7 @@ import { RecipeFlows } from 'src/api/recipe/orgcheck-api-recipe-flows';
 import { GlobalViewAsTable, RecipeGlobalView } from 'src/api/recipecollection/orgcheck-api-recipe-globalview';
 import { RecipeHardcodedURLsView } from 'src/api/recipecollection/orgcheck-api-recipe-hardcodedurlsview';
 import { RecipeHomePageComponents } from 'src/api/recipe/orgcheck-api-recipe-homepagecomponents';
-import { RecipeInternalActiveUsers } from 'src/api/recipe/orgcheck-api-recipe-internalactiveusers';
+import { RecipeInternalActiveUsers, RecipeExternalActiveRiskyUsers } from 'src/api/recipe/orgcheck-api-recipe-activeusers';
 import { RecipeKnowledgeArticles } from 'src/api/recipe/orgcheck-api-recipe-knowledgearticles';
 import { RecipeLightningAuraComponents } from 'src/api/recipe/orgcheck-api-recipe-lightningauracomponents';
 import { RecipeLightningPages } from 'src/api/recipe/orgcheck-api-recipe-lightningpages';
@@ -58,7 +58,8 @@ import { RecipeWorkflows } from 'src/api/recipe/orgcheck-api-recipe-workflows';
 import { DataCollectionStatisticsIntf } from 'src/api/core/data/orgcheck-api-data-datacollectionstats';
 import { RecipeScoreRules } from 'src/api/recipe/orgcheck-api-recipe-scorerules';
 import { Recipe, ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { SecretSauce } from '../orgcheck-api-secretsauce';
 
 /**
@@ -91,7 +92,6 @@ export class RecipeManager implements RecipeManagerIntf {
         this._recipeCollections = new Map<RecipeAliases, RecipeCollection>();
 
         // Recipes
-        this._recipes.set(RecipeAliases.INTERNAL_ACTIVE_USERS, new RecipeInternalActiveUsers());
         this._recipes.set(RecipeAliases.APEX_CLASSES, new RecipeApexClasses());
         this._recipes.set(RecipeAliases.APEX_TESTS, new RecipeApexTests());
         this._recipes.set(RecipeAliases.APEX_TRIGGERS, new RecipeApexTriggers());
@@ -106,9 +106,11 @@ export class RecipeManager implements RecipeManagerIntf {
         this._recipes.set(RecipeAliases.DASHBOARDS, new RecipeDashboards());
         this._recipes.set(RecipeAliases.DOCUMENTS, new RecipeDocuments());
         this._recipes.set(RecipeAliases.EMAIL_TEMPLATES, new RecipeEmailTemplates());
+        this._recipes.set(RecipeAliases.EXTERNAL_ACTIVE_RISKY_USERS, new RecipeExternalActiveRiskyUsers());
         this._recipes.set(RecipeAliases.FIELD_PERMISSIONS, new RecipeFieldPermissions());
         this._recipes.set(RecipeAliases.FLOWS, new RecipeFlows());
         this._recipes.set(RecipeAliases.HOME_PAGE_COMPONENTS, new RecipeHomePageComponents());
+        this._recipes.set(RecipeAliases.INTERNAL_ACTIVE_USERS, new RecipeInternalActiveUsers());
         this._recipes.set(RecipeAliases.KNOWLEDGE_ARTICLES, new RecipeKnowledgeArticles());
         this._recipes.set(RecipeAliases.LIGHTNING_AURA_COMPONENTS, new RecipeLightningAuraComponents());
         this._recipes.set(RecipeAliases.LIGHTNING_PAGES, new RecipeLightningPages());
@@ -165,7 +167,7 @@ export class RecipeManager implements RecipeManagerIntf {
         let logger: LoggerIntf | undefined;
         let slogger: SimpleLoggerIntf;
         if (simpleLogger === undefined) {
-            logger = this._loggerFactory?.create(`Prepare recipe "${alias}"`, false);
+            logger = this._loggerFactory?.create(`📔 ${alias}`, false);
             slogger = logger?.toSimpleLogger();
         } else {
             logger = undefined;
@@ -177,7 +179,7 @@ export class RecipeManager implements RecipeManagerIntf {
             } else if (this._recipeCollections.has(alias)) {
                 return await this._prepareRecipeCollection(alias, parameters, slogger);
             } else {
-                throw new TypeError(`The given alias (${alias}) does not correspond to a registered recipe.`);
+                throw new TypeError(`📔 ${alias} was not registered.`);
             }
         } catch (error) {
             logger?.hadError(/*error*/);
@@ -201,7 +203,7 @@ export class RecipeManager implements RecipeManagerIntf {
         let logger: LoggerIntf | undefined;
         let slogger: SimpleLoggerIntf;
         if (simpleLogger === undefined) {
-            logger = this._loggerFactory?.create(`Serve to table recipe "${alias}"`, false);
+            logger = this._loggerFactory?.create(`📔 ${alias}`, false);
             slogger = logger?.toSimpleLogger();
         } else {
             logger = undefined;
@@ -227,7 +229,7 @@ export class RecipeManager implements RecipeManagerIntf {
                 logger?.end();
             }
         } else {
-            const error = new TypeError(`The given alias (${alias}) does not correspond to a registered recipe.`);
+            const error = new TypeError(`📔 ${alias} was not registered.`);
             logger?.hadError(error);
             logger?.end();
             throw error;
@@ -248,7 +250,7 @@ export class RecipeManager implements RecipeManagerIntf {
         let logger: LoggerIntf | undefined;
         let slogger: SimpleLoggerIntf;
         if (simpleLogger === undefined) {
-            logger = this._loggerFactory?.create(`Serve to go recipe "${alias}"`, false);
+            logger = this._loggerFactory?.create(`📔 ${alias}`, false);
             slogger = logger?.toSimpleLogger();
         } else {
             logger = undefined;
@@ -274,7 +276,7 @@ export class RecipeManager implements RecipeManagerIntf {
                 logger?.end();
             }
         } else {
-            const error = new TypeError(`The given alias (${alias}) does not correspond to a registered recipe.`);
+            const error = new TypeError(`📔 ${alias} was not registered.`);
             logger?.hadError(error);
             logger?.end();
             throw error;
@@ -289,14 +291,14 @@ export class RecipeManager implements RecipeManagerIntf {
      * @public
      */
     public clean(alias: RecipeAliases, parameters: Map<string, unknown>) {
-        const logger = this._loggerFactory?.create(`Clean recipe "${alias}"`, false);
+        const logger = this._loggerFactory?.create(`📔 ${alias}`, false);
         try {
             if (this._recipes.has(alias)) {
                 this._cleanRecipe(alias, parameters, logger?.toSimpleLogger());
             } else if (this._recipeCollections.has(alias)) {
                 this._cleanRecipeCollection(alias, parameters, logger?.toSimpleLogger());
             } else {
-                throw new TypeError(`The given alias (${alias}) does not correspond to a registered recipe.`);
+                throw new TypeError(`📔 ${alias} was not registered.`);
             }
         } catch (error) {
             // Add some context information to the error
@@ -337,7 +339,7 @@ export class RecipeManager implements RecipeManagerIntf {
             });
             return `{${cachestamp}}`;
         } else {
-            throw new TypeError(`The given alias (${alias}) does not correspond to a registered recipe.`);
+            throw new TypeError(`📔 ${alias} was not registered.`);
         }
     }
 
@@ -358,13 +360,13 @@ export class RecipeManager implements RecipeManagerIntf {
 
         const recipe = this._recipes.get(alias);
         if (recipe === undefined) {
-            throw new TypeError(`The recipe with alias: ${alias} was not found.`)
+            throw new TypeError(`📔 ${alias} was not registered.`)
         }
 
         // -------------------
         // STEP 1. Extract
         // -------------------
-        logger?.log(`How many datasets does this recipe have?`);
+        logger?.log(`How many 🔖 datasets does this 📔 recipe have?`);
         let datasets: Array<string | DatasetRunInformation>;
         try {
             datasets = recipe.ingredients(logger, parameters);
@@ -378,7 +380,7 @@ export class RecipeManager implements RecipeManagerIntf {
             // Throw the error
             throw error;
         }
-        logger?.log(`This recipe has ${datasets?.length} ${datasets?.length>1?'datasets':'dataset'}: ${datasets.map((d) => d instanceof DatasetRunInformation ? d.alias : d ).join(', ')}...`);
+        logger?.log(`📔 recipe has ${datasets?.length} 🔖 ${datasets?.length>1?'datasets':'dataset'}: ${datasets.map((d) => d instanceof DatasetRunInformation ? d.alias : d ).join(', ')}...`);
 
         // -------------------
         // STEP 2. Run
@@ -433,13 +435,13 @@ export class RecipeManager implements RecipeManagerIntf {
 
         const recipeCollection = this._recipeCollections.get(alias);
         if (recipeCollection === undefined) {
-            throw new TypeError(`The recipe collection with alias: ${alias} was not found.`)
+            throw new TypeError(`📚 ${alias} was not registered.`)
         }
 
         // -------------------
         // STEP 1. Extract recipes in the collection
         // -------------------
-        logger?.log(`How many recipes does this collection have?`);
+        logger?.log(`How many 📔 recipes does this 📚 recipe collection have?`);
         let recipes: RecipeAliases[];
         try {
             recipes = recipeCollection.ingredients(logger, parameters);
@@ -463,11 +465,11 @@ export class RecipeManager implements RecipeManagerIntf {
         const recipesSuccesfull: Set<RecipeAliases> = new Set();
         const recipesInError: Map<RecipeAliases, Error> = new Map();
         const logProgress = () => {
-            logger?.log(`This recipe collection has ${recipes?.length} ${recipes?.length>1?'recipes':'recipe'}: 
-                🔜 In Queue: ${recipesInQueue.size > 0 ? Array.from(recipesInQueue).join(', ') : '(empty)'}
-                🏃‍♀️‍➡️ In Progress: ${recipesInProgress.size > 0 ? Array.from(recipesInProgress).join(', ') : '(empty)'}
-                ✅ Successfully Done: ${recipesSuccesfull.size > 0 ?Array.from(recipesSuccesfull).join(', ') : '(empty)'}
-                ❌ Done with Errors: ${recipesInError.size > 0 ?Array.from(recipesInError.keys()).join(', ') : '(empty)'}`);
+            logger?.log(`📚 ${alias} has ${recipes?.length} 📔 ${recipes?.length>1?'recipes':'recipe'}: `+
+                `🔜 InQueue=${Array.from(recipesInQueue).join(', ')}, `+
+                `⏳ Pending=${Array.from(recipesInProgress).join(', ')}, `+
+                `✅ Success=${Array.from(recipesSuccesfull).join(', ')}, `+
+                `❌ Errors=${Array.from(recipesInError.keys()).join(', ')}`);
         }
         try {
             logProgress();
@@ -475,7 +477,7 @@ export class RecipeManager implements RecipeManagerIntf {
                 recipesInQueue.delete(recipe);
                 recipesInProgress.add(recipe);
                 logProgress();
-                const recipeLogger = this._loggerFactory?.create(`Prepare the recipe "${recipe}" part of the collection "${alias}"`, true);
+                const recipeLogger = this._loggerFactory?.create(`📔 ${recipe}, 📚 ${alias}`, true);
                 const slogger = recipeLogger?.toSimpleLogger();
                 try {
                     // Pass slogger as datasetsParentLogger so dataset progress appears as messages
@@ -484,9 +486,9 @@ export class RecipeManager implements RecipeManagerIntf {
                     if (recipeData && Array.isArray(recipeData)) {
                         data.set(recipe, recipeData);
                     } else if (recipeData) {
-                        throw new TypeError(`The recipe "${recipe}" did not return an array of data as expected (type was ${typeof recipeData} and value was ${JSON.stringify(recipeData)}).`);
+                        throw new TypeError(`📔 ${recipe} did not return an array of data as expected (type was ${typeof recipeData} and value was ${JSON.stringify(recipeData)}).`);
                     } else {
-                        throw new TypeError(`The recipe "${recipe}" did not return an array of data as expected (null or undefined value).`);
+                        throw new TypeError(`📔 ${recipe} did not return an array of data as expected (null or undefined value).`);
                     }
                     recipesSuccesfull.add(recipe);
                 } catch (error) {
@@ -509,12 +511,12 @@ export class RecipeManager implements RecipeManagerIntf {
             // Throw the error
             throw error;
         }
-        logger?.log(`All dataset information successfully retrieved from recipes.`);
+        logger?.log(`All 🔖 datasets information successfully retrieved from 📔 recipes.`);
 
         // -------------------
         // STEP 3. Transform the recipe collection finally
         // -------------------
-        logger?.log(`Transforming all retrieved information from recipes...`);
+        logger?.log(`Transforming all retrieved information from 📔 recipes...`);
         // Note: if listRules is empty it means we want ALL the rules
         const listRules = recipeCollection.filterByScoreRules(logger, parameters);
         const listRuleIds = Array.from(listRules.map((rule) => rule.id));
@@ -639,13 +641,13 @@ export class RecipeManager implements RecipeManagerIntf {
 
         const recipe = this._recipes.get(alias);
         if (recipe === undefined) {
-            throw new TypeError(`The recipe with alias: ${alias} was not found.`);
+            throw new TypeError(`📔 ${alias} was not registered.`);
         }
 
         // -------------------
         // STEP 1. Extract
         // -------------------
-        logger?.log(`How many datasets does this recipe have?`);
+        logger?.log(`How many 🔖 datasets does this 📔 recipe have?`);
         let datasets: Array<string | DatasetRunInformation>;
         try {
             datasets = recipe.ingredients(logger, parameters);
@@ -659,12 +661,12 @@ export class RecipeManager implements RecipeManagerIntf {
             // Throw the error
             throw error;
         }
-        logger?.log(`This recipe has ${datasets?.length} ${datasets?.length>1?'datasets':'dataset'}: ${datasets.map((d) => d instanceof DatasetRunInformation ? d.alias : d ).join(', ')}...`);
+        logger?.log(`This 📔 recipe has ${datasets?.length} 🔖 ${datasets?.length>1?'datasets':'dataset'}: ${datasets.map((d) => d instanceof DatasetRunInformation ? d.alias : d ).join(', ')}...`);
 
         // -------------------
         // STEP 2. Clean
         // -------------------
-        logger?.log(`Cleaning all datasets...`);
+        logger?.log(`Cleaning all 🔖 datasets...`);
         try {
             this._datasetManager.clean(datasets);
         } catch(error) {
@@ -691,13 +693,13 @@ export class RecipeManager implements RecipeManagerIntf {
 
         const recipeCollection = this._recipeCollections.get(alias);
         if (recipeCollection === undefined) {
-            throw new TypeError(`The recipe collection with alias: ${alias} was not found.`);
+            throw new TypeError(`📚 ${alias} was not registered.`);
         }
 
         // -------------------
         // STEP 1. Extract
         // -------------------
-        logger?.log(`How many recipes does this collection have?`);
+        logger?.log(`How many 📔 recipes does this 📚 recipe collection have?`);
         let recipes: RecipeAliases[];
         try {
             recipes = recipeCollection.ingredients(logger, parameters);
@@ -711,12 +713,12 @@ export class RecipeManager implements RecipeManagerIntf {
             // Throw the error
             throw error;
         }
-        logger?.log(`This recipe collection has ${recipes?.length} ${recipes?.length>1?'recipes':'recipe'}: ${recipes.join(', ')}...`);
+        logger?.log(`This 📚 recipe collection has ${recipes?.length} 📔 ${recipes?.length>1?'recipes':'recipe'}: ${recipes.join(', ')}...`);
 
         // -------------------
         // STEP 2. Clean
         // -------------------
-        logger?.log(`Cleaning all datasets of these recipes...`);
+        logger?.log(`Cleaning all 🔖 datasets of these 📔 recipes...`);
         try {
             recipes.forEach((recipe) => { this._cleanRecipe(recipe, parameters, logger); });
         } catch(error) {
@@ -729,7 +731,7 @@ export class RecipeManager implements RecipeManagerIntf {
             // Throw the error
             throw error;
         }
-        logger?.log(`Datasets for these recipes successfully cleaned.`);
+        logger?.log(`🔖 datasets for these 📔 recipes successfully cleaned.`);
     }
 
     /**

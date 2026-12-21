@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
@@ -51,8 +52,8 @@ abstract class AbstractRecipeGroups implements ServedRecipe<SfdcGroup[], Table> 
         const users = ingredients.get(DatasetAliases.INTERNALACTIVEUSERS) as Map<string, SfdcUser>;
 
         // Checking data
-        if (!groups) throw new Error(`RecipePublicGroups: Data from dataset alias 'PUBLICGROUPSANDQUEUES' was undefined.`);
-        if (!users) throw new Error(`RecipePublicGroups: Data from dataset alias 'INTERNALACTIVEUSERS' was undefined.`);
+        if (!groups) throw new Error(`RecipePublicGroups: Data from 🔖 dataset 'PUBLICGROUPSANDQUEUES' was undefined.`);
+        if (!users) throw new Error(`RecipePublicGroups: Data from 🔖 dataset 'INTERNALACTIVEUSERS' was undefined.`);
 
         // Augment and filter data
         

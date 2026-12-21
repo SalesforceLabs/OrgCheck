@@ -1,5 +1,5 @@
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
-import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-limit-usageinformation';
+import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-salesforce-usageinformation';
 import { DataDependencies } from 'src/api/core/data/orgcheck-api-data-dependencies';
 
 /**
@@ -25,11 +25,11 @@ export interface SalesforceQueryRequest {
     
     /**
      * @description List of error codes to by-pass (empty by default)
-     * @type {string[]} [byPasses]
+     * @type {string[] | string | undefined} [byPasses]
      * @public
      * @readonly
      */
-    byPasses?: string[];
+    byPasses?: string[] | string | undefined;
     
     /** 
      * @description Unique field name to use for the custom QueryMore (Id by default)
@@ -38,6 +38,22 @@ export interface SalesforceQueryRequest {
      * @readonly
      */
     queryMoreField?: string;
+
+    /**
+     * @description List of Ids to inject in the {ids} placeholder of the SOQL string
+     * @type {string[]} [ids]
+     * @public
+     * @readonly
+     */
+    ids?: string[];
+
+    /**
+     * @description Optional maximum number of Ids per SOQL query, on top of the size budget
+     * @type {number} [maxIds]
+     * @public
+     * @readonly
+     */
+    maxIds?: number;
 }
 
 /**
@@ -90,12 +106,20 @@ export interface SalesforceManagerIntf {
     apiVersion: number;
 
     /**
-     * @description Make sure the given Salesforce Id is an ID15
-     * @param {string} id - Salesforce ID 15 or 18
-     * @returns {string} Salesforce ID 15
+     * @see SalesforceManagerIntf.caseSafeId
+     * @param {string} id - Salesforce Id
+     * @returns {string} Salesforce Id case-safed
      * @public
      */
     caseSafeId(id: string): string;
+
+    /**
+     * @description Tells if an item can be modified in the org based on its ManageableState field
+     * @param {string} state - The ManageableState value of the item as returned by the API
+     * @returns {boolean} True if the item is editable in the org
+     * @public
+     */
+    isEditableManageableState(state: string): boolean;
 
     /**
      * @description Returns the setup URL if a given item
@@ -126,35 +150,39 @@ export interface SalesforceManagerIntf {
 
     /**
      * @description Method to call a list of SOQL queries (tooling or not)
-     * @param {SalesforceQueryRequest | any[]} queries - Array of queries to be called
+     * @param {SalesforceQueryRequest[]} requests - Array of queries to be called
      * @param {SimpleLoggerIntf} logger - Logger to use
      * @returns {Promise<Array<any[]>} Results of the called queries
      * @throws {SalesforceError} If an error occurs during the query
      * @async
      * @public
      */
-    soqlQuery(queries: SalesforceQueryRequest | SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]>;
+    soqlQuery(requests: SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]>;
 
     /**
      * @description Method to call a list of SOSL queries (tooling or not)
-     * @param {SalesforceQueryRequest | any[]} queries - Array of queries to be called
+     * @param {SalesforceQueryRequest[]} requests - Array of requests to be called
      * @param {SimpleLoggerIntf} logger - Logger to use
      * @returns {Promise<Array<any[]>>} Results of the called queries
      * @throws {SalesforceError} If an error occurs during the query
      * @async
      * @public
      */
-    soslQuery(queries: SalesforceQueryRequest | SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]>;
+    soslQuery(requests: SalesforceQueryRequest[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[][]>;
 
     /**
      * @param {string[]} ids - Array of Salesforce Ids
      * @param {SimpleLoggerIntf} logger - Logger to use
+     * @param {Function | undefined} [extender] - Function to extend the dependencies
      * @returns {Promise<{ records: any[], errors: string[] }>} Dependency data
      * @throws {SalesforceError} If an error occurs during the query
      * @async
      * @public
      */
-    dependenciesQuery(ids: string[], logger: SimpleLoggerIntf): Promise<DataDependencies>;
+    dependenciesQuery(ids: string[], logger: SimpleLoggerIntf, extender?: (
+        addUsing: (id: string, usedId: string, usedName: string, usedType: string) => void, 
+        addReferenced: (id: string, referencingId: string, referencingName: string, referencingType: string) => void
+    ) => void | undefined): Promise<DataDependencies>
 
     /**
      * @description Method to retrieve a list of metadata types
@@ -172,14 +200,14 @@ export interface SalesforceManagerIntf {
      * @description Method to retrieve a list of metadata types by at Scale (using composite tooling api)
      * @param {string} type - Metadata type to retrieve
      * @param {any[]} ids - List of Ids to retrieve
-     * @param {string[]} byPasses - Errors to bypass
+     * @param {string[] | string | undefined} byPasses - Errors to bypass (list of errorCode possible values or string (only one possible value) or a wildcard (all errorCodes are by-passed))
      * @param {SimpleLoggerIntf} logger - Logger to use
      * @returns {Promise<any[]>} Information of the metadata type
      * @throws {SalesforceError} If an error occurs during the query
      * @async
      * @public
      */
-    readMetadataAtScale(type: string, ids: string[], byPasses: string[], logger: SimpleLoggerIntf): Promise<Record<string, unknown>[]>;
+    readMetadataAtScale(type: string, ids: string[], byPasses: string[] | string | undefined, logger: SimpleLoggerIntf): Promise<Record<string, unknown>[]>;
     
     /**
      * @description Method to get the list of sobjects

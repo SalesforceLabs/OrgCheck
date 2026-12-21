@@ -1,7 +1,8 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
+import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 
 export class StandardFieldsTableDefinition implements TableDefinition {
     
@@ -10,23 +11,25 @@ export class StandardFieldsTableDefinition implements TableDefinition {
      * @type {TableColumn[]}
      */
     columns: TableColumn[] = [
-        { label: '#',                   type: ColumnType.IDX },
-        { label: 'Score',               type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'name' }}, 
-        { label: 'Field',               type: ColumnType.URL, data: { value: 'url', label: 'name' }},
-        { label: 'Label',               type: ColumnType.TXT, data: { value: 'label' }},
-        { label: 'Type',                type: ColumnType.TXT, data: { value: 'type' }},
-        { label: 'Length',              type: ColumnType.TXT, data: { value: 'length' }},
-        { label: 'Unique?',             type: ColumnType.CHK, data: { value: 'isUnique' }},
-        { label: 'Encrypted?',          type: ColumnType.CHK, data: { value: 'isEncrypted' }},
-        { label: 'External?',           type: ColumnType.CHK, data: { value: 'isExternalId' }},
-        { label: 'Indexed?',            type: ColumnType.CHK, data: { value: 'isIndexed' }},
-        { label: 'Restricted?',         type: ColumnType.CHK, data: { value: 'isRestrictedPicklist' }},
-        { label: 'Tooltip',             type: ColumnType.TXT, data: { value: 'tooltip' }, modifier: { maximumLength: 45, valueIfEmpty: 'No tooltip.' }},
-        { label: 'Formula',             type: ColumnType.TXT, data: { value: 'formula' }, modifier: { maximumLength: 100 , preformatted: true }},
-        { label: 'Default Value',       type: ColumnType.TXT, data: { value: 'defaultValue' }},
-        { label: 'Created date',        type: ColumnType.DTM, data: { value: 'createdDate' }},
-        { label: 'Modified date',       type: ColumnType.DTM, data: { value: 'lastModifiedDate' }},
-        { label: 'Description',         type: ColumnType.TXT, data: { value: 'description' }, modifier: { maximumLength: 45, valueIfEmpty: 'No description.' }}
+        { label: '#',                   type: DecorationType.IDX },
+        { label: 'Score',               type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'name' }}, 
+        { label: 'Field',               type: DecorationType.URL, data: { value: 'url', label: 'name' }},
+        { label: 'Label',               type: DecorationType.TXT, data: { value: 'label' }},
+        { label: 'Type',                type: DecorationType.TXT, data: { value: 'type' }},
+        { label: 'Length',              type: DecorationType.TXT, data: { value: 'length' }},
+        { label: 'Encrypted?',          type: DecorationType.CHK, data: { value: 'isEncrypted' }},
+        { label: 'Indexed?',            type: DecorationType.CHK, data: { value: 'isIndexed' }},
+        { label: 'Restricted?',         type: DecorationType.CHK, data: { value: 'isRestrictedPicklist' }},
+        { label: 'Tooltip',             type: DecorationType.TXT, data: { value: 'tooltip' }, modifier: { maximumLength: 45, valueIfEmpty: 'No tooltip.' }},
+        { label: 'Default Value',       type: DecorationType.TXT, data: { value: 'defaultValue' }},
+        { label: 'Referenced in',       type: DecorationType.NUM, data: { value: 'dependencies.referenced.length' }, modifier: { minimum: 1, valueBeforeMin: 'Not referenced anywhere.', valueIfEmpty: 'N/A' }},
+        { label: 'Ref. in Layout?',     type: DecorationType.NUM, data: { value: `dependencies.referencedByTypes.${SalesforceMetadataTypes.PAGE_LAYOUT}` }},
+        { label: 'Ref. in FlexiPage?',  type: DecorationType.NUM, data: { value: `dependencies.referencedByTypes.${SalesforceMetadataTypes.LIGHTNING_PAGE}` }},
+        { label: 'Ref. in Field?',      type: DecorationType.NUM, data: { value: `dependencies.referencedByTypes.${SalesforceMetadataTypes.CUSTOM_FIELD}` }},
+        { label: 'Dependencies',        type: DecorationType.DEP, data: { value: 'dependencies', id: 'id', name: 'name' }},
+        { label: 'Created date',        type: DecorationType.DTM, data: { value: 'createdDate' }},
+        { label: 'Modified date',       type: DecorationType.DTM, data: { value: 'lastModifiedDate' }},
+        { label: 'Description',         type: DecorationType.TXT, data: { value: 'description' }, modifier: { maximumLength: 45, valueIfEmpty: 'No description.' }}
     ];
 
     /**

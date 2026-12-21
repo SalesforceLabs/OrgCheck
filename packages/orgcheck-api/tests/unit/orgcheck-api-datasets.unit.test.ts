@@ -1,6 +1,7 @@
 import { describe, it, expect } from '@jest/globals';
 import { SimpleLoggerMock_DoingNothing } from 'tests/utils/orgcheck-api-logger-mock.utility';
 import { DataFactoryMock_AllIsOK } from 'tests/utils/orgcheck-api-datafactory-mock.utility';
+import { DataFactory } from 'src/api/core/data/orgcheck-api-datafactory-impl';
 import { SalesforceManagerMock_SoqlQuery } from 'tests/utils/orgcheck-api-salesforce-mock.utility';
 import { DatasetApexClasses } from 'src/api/dataset/orgcheck-api-dataset-apexclasses';
 import { DatasetApexTriggers } from 'src/api/dataset/orgcheck-api-dataset-apextriggers';
@@ -8,6 +9,7 @@ import { DatasetAppPermissions } from 'src/api/dataset/orgcheck-api-dataset-appp
 import { DatasetCurrentUserPermissions } from 'src/api/dataset/orgcheck-api-dataset-currentuserpermissions';
 import { DatasetCustomFields } from 'src/api/dataset/orgcheck-api-dataset-customfields';
 import { DatasetCustomLabels } from 'src/api/dataset/orgcheck-api-dataset-customlabels';
+import { DatasetDashboards } from 'src/api/dataset/orgcheck-api-dataset-dashboards';
 import { DatasetDocuments } from 'src/api/dataset/orgcheck-api-dataset-documents';
 import { DatasetFieldPermissions } from 'src/api/dataset/orgcheck-api-dataset-fieldpermissions';
 import { DatasetFlows } from 'src/api/dataset/orgcheck-api-dataset-flows';
@@ -27,8 +29,10 @@ import { DatasetPermissionSets } from 'src/api/dataset/orgcheck-api-dataset-perm
 import { DatasetProfilePasswordPolicies } from 'src/api/dataset/orgcheck-api-dataset-profilepasswordpolicies';
 import { DatasetProfileRestrictions } from 'src/api/dataset/orgcheck-api-dataset-profilerestrictions';
 import { DatasetProfiles } from 'src/api/dataset/orgcheck-api-dataset-profiles';
+import { SfdcProfile } from 'src/api/data/orgcheck-api-data-profile';
+import { DatasetReports } from 'src/api/dataset/orgcheck-api-dataset-reports';
 import { DatasetUserRoles } from 'src/api/dataset/orgcheck-api-dataset-userroles';
-import { DatasetInternalActiveUsers } from 'src/api/dataset/orgcheck-api-dataset-internalactiveusers';
+import { DatasetInternalActiveUsers, DatasetExternalActiveRiskyUsers } from 'src/api/dataset/orgcheck-api-dataset-activeusers';
 import { DatasetValidationRules } from 'src/api/dataset/orgcheck-api-dataset-validationrules';
 import { DatasetVisualForceComponents } from 'src/api/dataset/orgcheck-api-dataset-visualforcecomponents';
 import { DatasetVisualForcePages } from 'src/api/dataset/orgcheck-api-dataset-visualforcepages';
@@ -53,15 +57,15 @@ describe('tests.api.unit.Datasets', () => {
     [
       DatasetApexClasses, DatasetApexTriggers, DatasetAppPermissions, 
       DatasetCurrentUserPermissions, DatasetCustomFields, 
-      DatasetCustomLabels, DatasetDocuments, DatasetFieldPermissions, 
+      DatasetCustomLabels, DatasetDashboards, DatasetDocuments, DatasetFieldPermissions, 
       DatasetFlows, DatasetGroups, DatasetLightningAuraComponents, 
       DatasetLightningPages, DatasetLightningWebComponents, 
       /*DatasetObject, */ DatasetObjectPermissions, DatasetObjects, 
       DatasetObjectTypes, DatasetOrganization, DatasetPackages, 
       DatasetPageLayouts, DatasetPermissionSetLicenses, 
       DatasetPermissionSets, DatasetProfilePasswordPolicies, 
-      DatasetProfileRestrictions, DatasetProfiles, DatasetUserRoles, 
-      DatasetInternalActiveUsers, DatasetValidationRules, 
+      DatasetProfileRestrictions, DatasetProfiles, DatasetReports, DatasetUserRoles, 
+      DatasetInternalActiveUsers, DatasetExternalActiveRiskyUsers, DatasetValidationRules, 
       DatasetVisualForceComponents, DatasetVisualForcePages, 
       DatasetWorkflows, DatasetRecordTypes, DatasetCollaborationGroups, 
       DatasetHomePageComponents, DatasetCustomTabs, DatasetEmailTemplates,
@@ -124,12 +128,39 @@ describe('tests.api.unit.Datasets', () => {
           Name: 'TestD',
           SymbolTable: { tableDeclaration: { modifiers: [ 'testMethod' ] }},
           Body: "@isTest(SeeAllData=true) \nprivate class TestD {\n public static void test() {\n}\n}"
+        },
+        {
+          Id: '06',
+          Name: 'AccountRest',
+          SymbolTable: {
+            tableDeclaration: { modifiers: [ 'global', 'with sharing' ], annotations: [{ name: 'RestResource' }] },
+            methods: [{ name: 'doGet', modifiers: [ 'global', 'static' ] }]
+          },
+          Body: "@RestResource(urlMapping='/Account/*') \nglobal with sharing class AccountRest {\n @HttpGet global static void doGet() {\n}\n}"
+        },
+        {
+          Id: '07',
+          Name: 'AccountSoap',
+          SymbolTable: {
+            tableDeclaration: { modifiers: [ 'global' ], annotations: [] },
+            methods: [{ name: 'sayHello', modifiers: [ 'global', 'static', 'webservice' ] }]
+          },
+          Body: "global class AccountSoap {\n webservice static String sayHello(String name) {\n return name;\n}\n}"
+        },
+        {
+          Id: '08',
+          Name: 'PlainClass',
+          SymbolTable: {
+            tableDeclaration: { modifiers: [ 'public' ], annotations: [{ name: 'Deprecated' }] },
+            methods: [{ name: 'run', modifiers: [ 'public', 'static' ] }]
+          },
+          Body: "public class PlainClass {\n public static void run() {\n}\n}"
         }
       ])
       const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
       expect(results).toBeDefined();
       expect(results instanceof Map).toBeTruthy();
-      expect(results.size).toBe(5);
+      expect(results.size).toBe(8);
       expect(results.get('01').name).toBe('TestA');
       expect(results.get('01').isTest).toBeTruthy();
       expect(results.get('01').isTestSeeAllData).toBeFalsy();
@@ -150,6 +181,12 @@ describe('tests.api.unit.Datasets', () => {
       expect(results.get('05').isTest).toBeTruthy();
       expect(results.get('05').isTestSeeAllData).toBeTruthy();
       expect(results.get('05').nbSystemAsserts).toBe(0);
+      expect(results.get('06').isRestResource).toBeTruthy();
+      expect(results.get('06').isSoapService).toBeFalsy();
+      expect(results.get('07').isRestResource).toBeFalsy();
+      expect(results.get('07').isSoapService).toBeTruthy();
+      expect(results.get('08').isRestResource).toBeFalsy();
+      expect(results.get('08').isSoapService).toBeFalsy();
     });
   });
 
@@ -284,6 +321,68 @@ describe('tests.api.unit.Datasets', () => {
     });
   });
 
+  describe('Specific test for DatasetProfiles', () => {
+    const dataset = new DatasetProfiles();
+    const profileRecord = (id: string, name: string) => ({
+      ProfileId: id,
+      Profile: { Name: name, Description: `${name} description` },
+      IsCustom: true,
+      License: { Name: 'Salesforce' },
+      NamespacePrefix: '',
+      PermissionsApiEnabled: false,
+      PermissionsViewSetup: false,
+      PermissionsModifyAllData: false,
+      PermissionsViewAllData: false,
+      PermissionsManageUsers: false,
+      PermissionsCustomizeApplication: false,
+      CreatedDate: 0,
+      LastModifiedDate: 0
+    });
+
+    it('computes read-only object flags from aggregates', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.addSoqlQueryResponse('SELECT ProfileId, Profile.Name', [
+        profileRecord('00eRO1', 'Read Only Profile'),
+        profileRecord('00eWR1', 'Writable Objects Profile'),
+        profileRecord('00eNP1', 'No Permissions Profile')
+      ]);
+      sfdcManager.addSoqlQueryResponse('COUNT(SobjectType) CountObject', [
+        { ProfileId: '00eRO1', CountObject: 5 },
+        { ProfileId: '00eWR1', CountObject: 8 }
+      ]);
+      sfdcManager.addSoqlQueryResponse('COUNT(SobjectType) CountWritableObject', [
+        { ProfileId: '00eWR1', CountWritableObject: 3 }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM FieldPermissions', [
+        { ProfileId: '00eRO1', CountField: 10 },
+        { ProfileId: '00eWR1', CountField: 2 }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM PermissionSetAssignment', []);
+
+      const results = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing()) as Map<string, SfdcProfile>;
+      expect(results).toBeDefined();
+      expect(results.size).toBe(3);
+
+      const readOnly = results.get('00eRO1');
+      expect(readOnly?.nbObjectPermissions).toBe(5);
+      expect(readOnly?.nbWritableObjectPermissions).toBe(0);
+      expect(readOnly?.isFullyReadOnlyObjects).toBe(true);
+      expect(readOnly?.nbFieldPermissions).toBe(10);
+
+      const writableObjects = results.get('00eWR1');
+      expect(writableObjects?.nbObjectPermissions).toBe(8);
+      expect(writableObjects?.nbWritableObjectPermissions).toBe(3);
+      expect(writableObjects?.isFullyReadOnlyObjects).toBe(false);
+      expect(writableObjects?.nbFieldPermissions).toBe(2);
+
+      const noPermissions = results.get('00eNP1');
+      expect(noPermissions?.nbObjectPermissions).toBe(0);
+      expect(noPermissions?.nbWritableObjectPermissions).toBe(0);
+      expect(noPermissions?.isFullyReadOnlyObjects).toBe(true);
+      expect(noPermissions?.nbFieldPermissions).toBe(0);
+    });
+  });
+
   describe('Specific test for DatasetFieldPermissions', () => {
     const dataset = new DatasetFieldPermissions();      
     it('checks if this dataset class runs correctly', async () => {
@@ -294,7 +393,7 @@ describe('tests.api.unit.Datasets', () => {
         { Field: 'Account.Name', PermissionsRead: true, PermissionsEdit: false, ParentId: '0PS456', Parent: { IsOwnedByProfile: true, ProfileId: '00eABC' }},
         { Field: 'Account.Name', PermissionsRead: false, PermissionsEdit: false, ParentId: '0PS789', Parent: { IsOwnedByProfile: true, ProfileId: 'XYZ' }}
       ]);
-      const results = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing(), new Map([ ['object', 'Account'] ]));
+      const results = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing(), new Map([ ['sobject','Account'] ]));
       expect(results).toBeDefined();
       expect(results instanceof Map).toBeTruthy();
       expect(results.size).toBe(3);
@@ -308,12 +407,92 @@ describe('tests.api.unit.Datasets', () => {
       sfdcManager.addSoqlQueryResponse('FROM EntityDefinition', [
         { DurableId: 'Account', NamespacePrefix: null, DeveloperName: 'Account', QualifiedApiName: 'Account', ExternalSharingModel: 'private', InternalSharingModel: 'private' }
       ]);
-      const result = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing(), new Map([ ['object', 'Account'] ]));
+      const result = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing(), new Map([ ['sobject','Account'] ]));
       expect(result).toBeDefined();
       expect(result instanceof Map).toBeFalsy();
       expect(result instanceof Object).toBeTruthy();
       expect(result).toHaveProperty('id');
       expect(result.id).toBe('Account');
+    });
+
+    it('checks if this dataset sets "last modified record" to "undefined" when the object has no record', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribe({ 
+        name: 'Account', label: 'Account', queryable: true, custom: false,
+        fields: [
+          { id: 'Account.CreatedDate', name: 'CreatedDate', type: 'datetime', nillable: false, isIndexed: true },
+          { id: 'Account.CreatedById', name: 'CreatedById', type: 'reference', nillable: false, isIndexed: false },
+          { id: 'Account.LastModifiedDate', name: 'LastModifiedDate', type: 'datetime', nillable: false, isIndexed: true },
+          { id: 'Account.LastModifiedById', name: 'LastModifiedById', type: 'reference', nillable: false, isIndexed: false },
+        ]
+      });
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition', [
+        { DurableId: 'Account', NamespacePrefix: null, DeveloperName: 'Account', QualifiedApiName: 'Account', 
+          ExternalSharingModel: 'private', InternalSharingModel: 'private' }
+      ]);
+      const dataFactory = new DataFactoryMock_AllIsOK();
+      const logger = new SimpleLoggerMock_DoingNothing();
+      const parameters = new Map([ ['sobject','Account'] ]);
+      sfdcManager.setRecordCount('Account', 0);
+      const result = await dataset.run(sfdcManager, dataFactory, logger, parameters);
+      expect(result.recordCount).toBe(0);
+      expect(sfdcManager.soqlQueriesRan).toHaveLength(4);
+      expect(result.lastModifiedRecordDate).toBeUndefined();
+    });
+
+    it('checks if this dataset set "last modified record" correctly when the object has count of records > 0', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribe({ 
+        name: 'Account', label: 'Account', queryable: true, custom: false,
+        fields: [
+          { id: 'CreatedDate', name: 'CreatedDate', type: 'datetime', nillable: false, isIndexed: true },
+          { id: 'CreatedById', name: 'CreatedById', type: 'reference', nillable: false, isIndexed: false },
+          { id: 'LastModifiedDate', name: 'LastModifiedDate', type: 'datetime', nillable: false, isIndexed: true },
+          { id: 'LastModifiedById', name: 'LastModifiedById', type: 'reference', nillable: false, isIndexed: false },
+        ]
+      });
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition', [
+        { DurableId: 'Account', NamespacePrefix: null, DeveloperName: 'Account', QualifiedApiName: 'Account', 
+          ExternalSharingModel: 'private', InternalSharingModel: 'private' }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM FieldDefinition', [
+        {  DurableId: 'Account.CreatedDate', QualifiedApiName: 'CreatedDate', Description: 'Created Date', IsIndexed: true },
+        {  DurableId: 'Account.LastModifiedById', QualifiedApiName: 'LastModifiedById', Description: 'Last Modified By', IsIndexed: false },
+        {  DurableId: 'Account.LastModifiedDate', QualifiedApiName: 'LastModifiedDate', Description: 'Last Modified Date', IsIndexed: true },
+        {  DurableId: 'Account.CreatedById', QualifiedApiName: 'CreatedById', Description: 'Created By', IsIndexed: false },
+      ]);
+      const lastModificationDate = Date.parse('2019-03-01T08:30:00.000Z');
+      sfdcManager.addSoqlQueryResponse(' FROM Account ORDER BY ', [
+        { LastModifiedDate: lastModificationDate }
+      ]);
+      const dataFactory = new DataFactoryMock_AllIsOK();
+      const logger = new SimpleLoggerMock_DoingNothing();
+      const parameters = new Map([ ['sobject','Account'] ]);
+      sfdcManager.setRecordCount('Account', 42);
+      const result = await dataset.run(sfdcManager, dataFactory, logger, parameters);
+      expect(result.recordCount).toBe(42);
+      expect(sfdcManager.soqlQueriesRan).toHaveLength(5);
+      expect(sfdcManager.soqlQueriesRan.some((query) => query.includes(
+        'SELECT LastModifiedDate FROM Account ORDER BY LastModifiedDate DESC LIMIT 1'))).toBeTruthy();
+      expect(result.lastModifiedRecordDate).toBe(lastModificationDate);
+    });
+
+    it('checks if this dataset gets the last modification date of a custom object', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribe({ name: 'MyObject__c', label: 'My Object', queryable: true, custom: true, fields: [
+        { id: 'LastModifiedDate', name: 'LastModifiedDate', type: 'datetime', nillable: false, isIndexed: true },
+        { id: 'CreatedDate', name: 'CreatedDate', type: 'datetime', nillable: false, isIndexed: true },
+      ] });
+      sfdcManager.setRecordCount('MyObject__c', 0);
+      const lastModifiedDate = Date.parse('2019-03-01T08:30:00.000Z');
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition', [
+        { DurableId: '01I000000000001', NamespacePrefix: null, DeveloperName: 'MyObject', QualifiedApiName: 'MyObject__c', 
+          ExternalSharingModel: 'private', InternalSharingModel: 'private', LastModifiedDate: lastModifiedDate }
+      ]);
+      const result = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing(), new Map([ ['sobject','MyObject__c'] ]));
+      expect(result.lastModifiedDate).toBe(lastModifiedDate);
+      // The creation date is asked for that specific custom object, based on the durable id of the entity
+      expect(sfdcManager.soqlQueriesRan.some((query) => query.includes(`FROM EntityDefinition WHERE QualifiedApiName = 'MyObject__c' LIMIT 1`))).toBeTruthy();
     });
   });
 
@@ -353,10 +532,10 @@ describe('tests.api.unit.Datasets', () => {
           queryable: false, replicateable: false, retrieveable: true, searchable: false, triggerable: true, 
           undeletable: false, updateable: false,
           urls: {
-            rowTemplate: "/services/data/v60.0/sobjects/Activation__ChangeEvent/{ID}",
-            eventSchema: "/services/data/v60.0/sobjects/Activation__ChangeEvent/eventSchema",
-            describe: "/services/data/v60.0/sobjects/Activation__ChangeEvent/describe",
-            sobject: "/services/data/v60.0/sobjects/Activation__ChangeEvent"
+            rowTemplate: "/services/data/v66.0/sobjects/Activation__ChangeEvent/{ID}",
+            eventSchema: "/services/data/v66.0/sobjects/Activation__ChangeEvent/eventSchema",
+            describe: "/services/data/v66.0/sobjects/Activation__ChangeEvent/describe",
+            sobject: "/services/data/v66.0/sobjects/Activation__ChangeEvent"
           }
         },
         {
@@ -368,9 +547,9 @@ describe('tests.api.unit.Datasets', () => {
           queryable: true, replicateable: true, retrieveable: true, searchable: false, triggerable: false, 
           undeletable: false, updateable: false,
           urls: {
-            rowTemplate: "/services/data/v60.0/sobjects/Activation__Feed/{ID}",
-            describe: "/services/data/v60.0/sobjects/Activation__Feed/describe",
-            sobject: "/services/data/v60.0/sobjects/Activation__Feed"
+            rowTemplate: "/services/data/v66.0/sobjects/Activation__Feed/{ID}",
+            describe: "/services/data/v66.0/sobjects/Activation__Feed/describe",
+            sobject: "/services/data/v66.0/sobjects/Activation__Feed"
           }
         }, {
           activateable: false, associateEntityType: null, associateParentEntity: null, createable: true, 
@@ -380,13 +559,13 @@ describe('tests.api.unit.Datasets', () => {
           label: "Activation", labelPlural: "Activations", name: "Activation__c", 
           retrieveable: true, searchable: true, triggerable: true, undeletable: true, updateable: true,
           urls: {
-            compactLayouts: "/services/data/v60.0/sobjects/Activation__c/describe/compactLayouts",
-            rowTemplate: "/services/data/v60.0/sobjects/Activation__c/{ID}",
-            approvalLayouts: "/services/data/v60.0/sobjects/Activation__c/describe/approvalLayouts",
-            describe: "/services/data/v60.0/sobjects/Activation__c/describe",
-            quickActions: "/services/data/v60.0/sobjects/Activation__c/quickActions",
-            layouts: "/services/data/v60.0/sobjects/Activation__c/describe/layouts",
-            sobject: "/services/data/v60.0/sobjects/Activation__c"
+            compactLayouts: "/services/data/v66.0/sobjects/Activation__c/describe/compactLayouts",
+            rowTemplate: "/services/data/v66.0/sobjects/Activation__c/{ID}",
+            approvalLayouts: "/services/data/v66.0/sobjects/Activation__c/describe/approvalLayouts",
+            describe: "/services/data/v66.0/sobjects/Activation__c/describe",
+            quickActions: "/services/data/v66.0/sobjects/Activation__c/quickActions",
+            layouts: "/services/data/v66.0/sobjects/Activation__c/describe/layouts",
+            sobject: "/services/data/v66.0/sobjects/Activation__c"
           }
         }, {
           activateable: false, associateEntityType: null, associateParentEntity: null, createable: true, 
@@ -396,13 +575,13 @@ describe('tests.api.unit.Datasets', () => {
           label: "CR Volunteers", labelPlural: "CR Volunteers", name: "CR_Volunteers__c", 
           retrieveable: true, searchable: true, triggerable: true, undeletable: true, updateable: true,
           urls: {
-            compactLayouts: "/services/data/v60.0/sobjects/CR_Volunteers__c/describe/compactLayouts",
-            rowTemplate: "/services/data/v60.0/sobjects/CR_Volunteers__c/{ID}",
-            approvalLayouts: "/services/data/v60.0/sobjects/CR_Volunteers__c/describe/approvalLayouts",
-            describe: "/services/data/v60.0/sobjects/CR_Volunteers__c/describe",
-            quickActions: "/services/data/v60.0/sobjects/CR_Volunteers__c/quickActions",
-            layouts: "/services/data/v60.0/sobjects/CR_Volunteers__c/describe/layouts",
-            sobject: "/services/data/v60.0/sobjects/CR_Volunteers__c"
+            compactLayouts: "/services/data/v66.0/sobjects/CR_Volunteers__c/describe/compactLayouts",
+            rowTemplate: "/services/data/v66.0/sobjects/CR_Volunteers__c/{ID}",
+            approvalLayouts: "/services/data/v66.0/sobjects/CR_Volunteers__c/describe/approvalLayouts",
+            describe: "/services/data/v66.0/sobjects/CR_Volunteers__c/describe",
+            quickActions: "/services/data/v66.0/sobjects/CR_Volunteers__c/quickActions",
+            layouts: "/services/data/v66.0/sobjects/CR_Volunteers__c/describe/layouts",
+            sobject: "/services/data/v66.0/sobjects/CR_Volunteers__c"
           }
         }
       ];
@@ -423,10 +602,10 @@ describe('tests.api.unit.Datasets', () => {
           labelPlural: `${o}s`, layoutable: true, mergeable: false, mruEnabled: true,
           name: `${o}__c`, queryable: true, replicateable: true, retrieveable: true,
           searchable: true, triggerable: true, undeletable: true, updateable: true, urls: {
-            rowTemplate: "/services/data/v60.0/sobjects/${o}__c/{ID}",
-            eventSchema: "/services/data/v60.0/sobjects/${o}__c/eventSchema",
-            describe: "/services/data/v60.0/sobjects/${o}__c/describe",
-            sobject: "/services/data/v60.0/sobjects/${o}__c"
+            rowTemplate: "/services/data/v66.0/sobjects/${o}__c/{ID}",
+            eventSchema: "/services/data/v66.0/sobjects/${o}__c/eventSchema",
+            describe: "/services/data/v66.0/sobjects/${o}__c/describe",
+            sobject: "/services/data/v66.0/sobjects/${o}__c"
           }
         });
       }
@@ -445,6 +624,72 @@ describe('tests.api.unit.Datasets', () => {
       expect(results.has('CR_Volunteers__c')).toBeTruthy();
       expect(results.has('0__c')).toBeTruthy();
       expect(results.has('9__c')).toBeTruthy();
+    });
+    it('checks if apex trigger counts are split by status for issue #730', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribeGolbal([
+        { name: 'Account', customSetting: false, label: 'Account' },
+        { name: 'Contact', customSetting: false, label: 'Contact' }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition', [
+        { DurableId: 'AccountId', NamespacePrefix: null, DeveloperName: 'Account', QualifiedApiName: 'Account', ExternalSharingModel: 'private', InternalSharingModel: 'private' },
+        { DurableId: 'ContactId', NamespacePrefix: null, DeveloperName: 'Contact', QualifiedApiName: 'Contact', ExternalSharingModel: 'private', InternalSharingModel: 'private' }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM ApexTrigger', [
+        { EntityDefinitionId: 'AccountId', Status: 'Active', NbTriggers: 2 },
+        { EntityDefinitionId: 'AccountId', Status: 'Inactive', NbTriggers: 1 },
+        { EntityDefinitionId: 'ContactId', Status: 'Active', NbTriggers: 3 }
+      ]);
+      const results = await dataset.run(
+        sfdcManager,
+        new DataFactoryMock_AllIsOK(),
+        new SimpleLoggerMock_DoingNothing(),
+        new Map([[ OrgCheckGlobalParameter.OBJECTS_MODE, OrgCheckGlobalParameter.OBJECTS_MODE_FULL]])
+      );
+      expect(results.size).toBe(2);
+      const account = results.get('Account');
+      expect(account).toBeDefined();
+      expect(account?.nbApexTriggers).toBe(3);
+      expect(account?.nbActiveApexTriggers).toBe(2);
+      expect(account?.nbInactiveApexTriggers).toBe(1);
+      const contact = results.get('Contact');
+      expect(contact).toBeDefined();
+      expect(contact?.nbApexTriggers).toBe(3);
+      expect(contact?.nbActiveApexTriggers).toBe(3);
+      expect(contact?.nbInactiveApexTriggers).toBe(0);
+    });
+    it('checks if validation rule counts are split by activation for issue #729', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribeGolbal([
+        { name: 'Account', customSetting: false, label: 'Account' },
+        { name: 'Contact', customSetting: false, label: 'Contact' }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition', [
+        { DurableId: 'AccountId', NamespacePrefix: null, DeveloperName: 'Account', QualifiedApiName: 'Account', ExternalSharingModel: 'private', InternalSharingModel: 'private' },
+        { DurableId: 'ContactId', NamespacePrefix: null, DeveloperName: 'Contact', QualifiedApiName: 'Contact', ExternalSharingModel: 'private', InternalSharingModel: 'private' }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM ValidationRule', [
+        { EntityDefinitionId: 'AccountId', Active: true, NbValidationRules: 2 },
+        { EntityDefinitionId: 'AccountId', Active: false, NbValidationRules: 1 },
+        { EntityDefinitionId: 'ContactId', Active: true, NbValidationRules: 3 }
+      ]);
+      const results = await dataset.run(
+        sfdcManager,
+        new DataFactoryMock_AllIsOK(),
+        new SimpleLoggerMock_DoingNothing(),
+        new Map([[ OrgCheckGlobalParameter.OBJECTS_MODE, OrgCheckGlobalParameter.OBJECTS_MODE_FULL]])
+      );
+      expect(results.size).toBe(2);
+      const account = results.get('Account');
+      expect(account).toBeDefined();
+      expect(account?.nbValidationRules).toBe(3);
+      expect(account?.nbActiveValidationRules).toBe(2);
+      expect(account?.nbInactiveValidationRules).toBe(1);
+      const contact = results.get('Contact');
+      expect(contact).toBeDefined();
+      expect(contact?.nbValidationRules).toBe(3);
+      expect(contact?.nbActiveValidationRules).toBe(3);
+      expect(contact?.nbInactiveValidationRules).toBe(0);
     });
   });
 
@@ -568,6 +813,316 @@ describe('tests.api.unit.Datasets', () => {
       expect(results.get('002').nbDirectLoginsWithMFA).toBe(0);
       expect(results.get('002').nbDirectLoginsWithoutMFA).toBe(0);
       expect(results.get('002').nbSSOLogins).toBe(2);
+    });
+  });
+
+  describe('Specific test for DatasetExternalActiveRiskyUsers', () => {
+    const dataset = new DatasetExternalActiveRiskyUsers();
+    it('merges the counts of risky permission sets and risky object permission sets per user', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      // Users having profile/permission sets with risky system permissions (Modify All Data, etc.)
+      sfdcManager.addSoqlQueryResponse('CntRiskyPermissionSets ', [
+        { AssigneeId: '001', CntRiskyPermissionSets: 2 },
+        { AssigneeId: '002', CntRiskyPermissionSets: 1 }
+      ]);
+      // Permission sets / profiles with View All or Modify All on at least one object
+      sfdcManager.addSoqlQueryResponse('SELECT ParentId', [
+        { ParentId: 'PS_A', CntRiskyObjectPermissions: 2 },
+        { ParentId: 'PS_B', CntRiskyObjectPermissions: 1 }
+      ]);
+      // Users assigned to at least one of these permission sets / profiles
+      sfdcManager.addSoqlQueryResponse('CntRiskyObjectPermissionSets ', [
+        { AssigneeId: '002', CntRiskyObjectPermissionSets: 1 },
+        { AssigneeId: '003', CntRiskyObjectPermissionSets: 2 }
+      ]);
+      // Information about these users
+      sfdcManager.addSoqlQueryResponse('FROM User ', [
+        { Id: '001', Name: 'Ext with risky permsets only', ProfileId: 'P1' },
+        { Id: '002', Name: 'Ext with both', ProfileId: 'P2' },
+        { Id: '003', Name: 'Ext with risky object permsets only', ProfileId: 'P2' }
+      ]);
+      const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      expect(results).toBeDefined();
+      expect(results instanceof Map).toBeTruthy();
+      expect(results.size).toBe(3);
+      expect(results.get('001').name).toBe('Ext with risky permsets only');
+      expect(results.get('001').profileId).toBe('P1');
+      expect(results.get('001').nbRiskyPermissionSets).toBe(2);
+      expect(results.get('001').nbRiskyObjectPermissionSets).toBe(0);
+      expect(results.get('002').profileId).toBe('P2');
+      expect(results.get('002').nbRiskyPermissionSets).toBe(1);
+      expect(results.get('002').nbRiskyObjectPermissionSets).toBe(1);
+      expect(results.get('003').nbRiskyPermissionSets).toBe(0);
+      expect(results.get('003').nbRiskyObjectPermissionSets).toBe(2);
+    });
+    it('quotes the ids used in the IN clauses of the follow-up queries', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.addSoqlQueryResponse('CntRiskyPermissionSets ', [ { AssigneeId: '001', CntRiskyPermissionSets: 1 } ]);
+      sfdcManager.addSoqlQueryResponse('SELECT ParentId', [
+        { ParentId: 'PS_A', CntRiskyObjectPermissions: 2 },
+        { ParentId: 'PS_B', CntRiskyObjectPermissions: 1 }
+      ]);
+      sfdcManager.addSoqlQueryResponse('CntRiskyObjectPermissionSets ', [ { AssigneeId: '002', CntRiskyObjectPermissionSets: 1 } ]);
+      sfdcManager.addSoqlQueryResponse('FROM User ', []);
+      await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      expect(sfdcManager.soqlQueriesRan.some((q) => q.includes(`PermissionSetId IN ('PS_A','PS_B')`))).toBeTruthy();
+      expect(sfdcManager.soqlQueriesRan.some((q) => q.includes('FROM User ') && q.includes(`Id IN ('001','002')`))).toBeTruthy();
+    });
+    it('splits a large list of permission set ids in several queries', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      const bigList = Array.from({ length: 1000 }, (_, i) => `PS${String(i).padStart(13, '0')}`);
+      sfdcManager.addSoqlQueryResponse('SELECT ParentId', bigList.map((id) => ({ ParentId: id, CntRiskyObjectPermissions: 1 })));
+      await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      const psQueries = sfdcManager.soqlQueriesRan.filter((q) => q.includes('PermissionSetId IN ('));
+      expect(psQueries.length).toBeGreaterThan(1);
+      // every id is sent exactly once
+      const sentIds = psQueries.flatMap((q) => Array.from(q.matchAll(/'(PS\d{13})'/g), (m) => m[1]));
+      expect(sentIds.sort()).toEqual([...bigList].sort());
+    });
+
+    it('returns no user and does not query the users when nobody is risky', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      expect(results instanceof Map).toBeTruthy();
+      expect(results.size).toBe(0);
+      expect(sfdcManager.soqlQueriesRan.some((q) => q.includes('FROM User '))).toBeFalsy();
+      expect(sfdcManager.soqlQueriesRan.some((q) => q.includes('IN ()'))).toBeFalsy();
+    });
+  });
+
+  describe('Specific test for DatasetObject', () => {
+    const dataset = new DatasetObject();
+    it('creates fields, layouts and web links with (empty) dependencies using the real data factory', async () => {
+      // Regression test: the dependencies given to the data factory must have items, relationships and errors,
+      // otherwise the object documentation fails with "Cannot read properties of undefined (reading 'filter')".
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribe({
+        name: 'Account',
+        label: 'Account',
+        labelPlural: 'Accounts',
+        custom: false,
+        customSetting: false,
+        keyPrefix: '001',
+        fields: [ { name: 'Id', label: 'Account ID', type: 'id', nillable: false, unique: false } ],
+        recordTypeInfos: [],
+        childRelationships: []
+      });
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition ', [{
+        Id: '01', DurableId: 'Account', DeveloperName: 'Account', NamespacePrefix: null, ExternalSharingModel: 'Private', InternalSharingModel: 'Read', LastModifiedDate: 1,
+        ApexTriggers: { records: [] }, FieldSets: { records: [] }, Limits: { records: [] }, ValidationRules: { records: [] },
+        Layouts: { records: [ { Id: '00h000000000001', Name: 'Account Layout', LayoutType: 'Standard' } ] },
+        WebLinks: { records: [ { Id: '00b000000000001', Name: 'My link', Url: 'https://example.com', LinkType: 'url', OpenType: 'newWindow', NamespacePrefix: null } ] }
+      }]);
+      sfdcManager.addSoqlQueryResponse('FROM FieldDefinition ', [ { DurableId: 'Account.Id', QualifiedApiName: 'Id', Description: 'The id', IsIndexed: true } ]);
+      const parameters = new Map<string, unknown>([ [ 'sobject', 'Account' ] ]);
+      const result: any = await dataset.run(sfdcManager, new DataFactory(), new SimpleLoggerMock_DoingNothing(), parameters);
+      expect(result).toBeDefined();
+      expect(result.apiname).toBe('Account');
+      expect(result.standardFields.length).toBe(1);
+      expect(result.standardFields[0].dependencies.hadError).toBe(false);
+      expect(result.standardFields[0].dependencies.using).toEqual([]);
+      expect(result.layoutIds.length).toBe(1);
+      expect(result.webLinks.length).toBe(1);
+      expect(result.webLinks[0].dependencies.hadError).toBe(false);
+    });
+
+    it('computes standard field dependencies from Page Layouts, FlexiPages, and Custom Formula Fields', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.setDescribe({
+        name: 'Account',
+        label: 'Account',
+        labelPlural: 'Accounts',
+        custom: false,
+        customSetting: false,
+        keyPrefix: '001',
+        fields: [
+          { name: 'Name', label: 'Account Name', type: 'string', nillable: false, unique: false },
+          { name: 'Industry', label: 'Industry', type: 'picklist', nillable: true, unique: false },
+          { name: 'Description', label: 'Description', type: 'textarea', nillable: true, unique: false },
+          { name: 'UnusedField', label: 'Unused Field', type: 'string', nillable: true, unique: false }
+        ],
+        recordTypeInfos: [],
+        childRelationships: []
+      });
+      sfdcManager.addSoqlQueryResponse('FROM EntityDefinition ', [{
+        Id: '01', DurableId: 'Account', DeveloperName: 'Account', NamespacePrefix: null, ExternalSharingModel: 'Private', InternalSharingModel: 'Read', LastModifiedDate: 1,
+        ApexTriggers: { records: [] }, FieldSets: { records: [] }, Limits: { records: [] }, ValidationRules: { records: [] }, WebLinks: { records: [] },
+        Layouts: { records: [ { Id: '00h000000000001', Name: 'Account Layout', LayoutType: 'Standard' } ] }
+      }]);
+      sfdcManager.addSoqlQueryResponse('FROM FieldDefinition ', [
+        { DurableId: 'Account.Name', QualifiedApiName: 'Name', Description: 'Account Name', IsIndexed: true },
+        { DurableId: 'Account.Industry', QualifiedApiName: 'Industry', Description: 'Industry', IsIndexed: false },
+        { DurableId: 'Account.Description', QualifiedApiName: 'Description', Description: 'Description', IsIndexed: false },
+        { DurableId: 'Account.UnusedField', QualifiedApiName: 'UnusedField', Description: 'Unused', IsIndexed: false },
+        { DurableId: 'Account.00N000000000001', QualifiedApiName: 'Summary__c', Description: 'Formula field', IsIndexed: false }
+      ]);
+      sfdcManager.addSoqlQueryResponse('FROM FlexiPage ', [
+        { Id: '0M0000000000001', MasterLabel: 'Account Record Page' }
+      ]);
+      sfdcManager.readMetadataAtScale = async (type: string) => {
+        if (type === 'Layout') {
+          return [{
+            Id: '00h000000000001',
+            Name: 'Account Layout',
+            Metadata: {
+              layoutSections: [{ layoutColumns: [{ layoutItems: [ { field: 'Name' }, { field: 'Name' } ] }] }], // duplicate in layout sections should be deduplicated
+              miniLayout: { fields: ['Name', 'Industry'] }
+            }
+          }];
+        }
+        if (type === 'FlexiPage') {
+          return [{
+            Id: '0M0000000000001',
+            MasterLabel: 'Account Record Page',
+            Metadata: {
+              flexiPageRegions: [{ itemInstances: [ { fieldInstance: { fieldItem: 'Record.Name', visibilityRule: { criteria: [{ leftValue: '{!$Record.Industry}' }] }}},
+                  { componentInstance: { visibilityRule: { criteria: [{ leftValue: 'Record.Description' }] }}}]}]
+            }
+          }];
+        }
+        if (type === 'CustomField') {
+          return [{
+            Id: '00N000000000001',
+            DeveloperName: 'Summary',
+            Metadata: { // Matches Name and industry (case-insensitive); ignores UnusedField in comment/string literal and TEXT()
+              formula: "/* UnusedField */ 'UnusedField' & Name & TEXT(industry) & $User.Description & Owner.Description"
+            }
+          }];
+        }
+        return [];
+      };
+
+      const parameters = new Map<string, unknown>([ [ 'sobject', 'Account' ] ]);
+      const result: any = await dataset.run(sfdcManager, new DataFactory(), new SimpleLoggerMock_DoingNothing(), parameters);
+
+      const byName = new Map<string, any>(result.standardFields.map((f: any) => [f.name, f]));
+
+      // Name: referenced by Layout (deduplicated), FlexiPage, and CustomField
+      const nameField = byName.get('Name');
+      expect(nameField.score).toBe(0);
+      expect(nameField.dependencies.hadError).toBe(false);
+      expect(nameField.dependencies.referenced).toHaveLength(3);
+      expect(nameField.dependencies.referencedByTypes.Layout).toBe(1);
+      expect(nameField.dependencies.referencedByTypes.FlexiPage).toBe(1);
+      expect(nameField.dependencies.referencedByTypes.CustomField).toBe(1);
+
+      // Industry: referenced by Layout (miniLayout), FlexiPage (visibilityRule), and CustomField (case-insensitive)
+      const industryField = byName.get('Industry');
+      expect(industryField.dependencies.referenced).toHaveLength(3);
+      expect(industryField.dependencies.referencedByTypes.Layout).toBe(1);
+      expect(industryField.dependencies.referencedByTypes.FlexiPage).toBe(1);
+      expect(industryField.dependencies.referencedByTypes.CustomField).toBe(1);
+
+      // Description: referenced only by FlexiPage componentInstance visibilityRule (NOT by $User.Description or Owner.Description)
+      const descField = byName.get('Description');
+      expect(descField.dependencies.referenced).toHaveLength(1);
+      expect(descField.dependencies.referencedByTypes.FlexiPage).toBe(1);
+      expect(descField.dependencies.referencedByTypes.CustomField).toBeUndefined();
+
+      // UnusedField: not referenced anywhere (comment & string literal ignored)
+      const unusedField = byName.get('UnusedField');
+      expect(unusedField.dependencies.referenced).toHaveLength(0);
+    });
+  });
+
+  describe('Specific test for DatasetReports', () => {
+    const dataset = new DatasetReports();
+    it('stores CreatedById as a case-safe id', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.caseSafeId = (id: string) => id?.length === 18 ? id.substring(0, 15) : id;
+      sfdcManager.addSoqlQueryResponse('FROM Report ', [{
+        Id: '00O000000000001AAA',
+        Name: 'My Report',
+        DeveloperName: 'My_Report',
+        Description: 'desc',
+        Format: 'Tabular',
+        FolderName: 'Public',
+        NamespacePrefix: '',
+        CreatedById: '005000000000001AAA',
+        CreatedDate: 1,
+        LastModifiedDate: 2,
+        LastRunDate: 3,
+        LastViewedDate: 4,
+        LastReferencedDate: 5
+      }]);
+      const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      expect(results.size).toBe(1);
+      expect(results.get('00O000000000001').createdById).toBe('005000000000001');
+      expect(results.get('00O000000000001').createdByRef).toBeUndefined();
+    });
+  });
+
+  describe('Specific test for DatasetDashboards', () => {
+    const dataset = new DatasetDashboards();
+    it('stores CreatedById as a case-safe id', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.caseSafeId = (id: string) => id?.length === 18 ? id.substring(0, 15) : id;
+      sfdcManager.addSoqlQueryResponse('FROM Dashboard ', [{
+        Id: '01Z000000000001AAA',
+        Title: 'My Dashboard',
+        DeveloperName: 'My_Dashboard',
+        Description: 'desc',
+        FolderName: 'Public',
+        FolderId: '00l000000000001',
+        NamespacePrefix: '',
+        Type: 'SpecifiedUser',
+        CreatedById: '005000000000001AAA',
+        CreatedDate: 1,
+        LastModifiedDate: 2,
+        LastViewedDate: 3,
+        LastReferencedDate: 4,
+        DashboardResultRefreshedDate: 5
+      }]);
+      const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactoryMock_AllIsOK(), new SimpleLoggerMock_DoingNothing());
+      expect(results.size).toBe(1);
+      expect(results.get('01Z000000000001').createdById).toBe('005000000000001');
+      expect(results.get('01Z000000000001').createdByRef).toBeUndefined();
+    });
+  });
+
+  describe('Specific test for DatasetCustomTabs about items from a package', () => {
+    const dataset = new DatasetCustomTabs();
+    it('returns the packaged items but does not flag them', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      // None of these tabs have a description nor any dependency, so the editable ones are 
+      // expected to be flagged, whereas the one from a locked installed package is not.
+      sfdcManager.addSoqlQueryResponse('FROM CustomTab ', [
+        { Id: '001', DeveloperName: 'Unmanaged', ManageableState: 'unmanaged' },
+        { Id: '002', DeveloperName: 'Editable', ManageableState: 'installedEditable', NamespacePrefix: 'pkg' },
+        { Id: '003', DeveloperName: 'Locked', ManageableState: 'installed', NamespacePrefix: 'pkg' }
+      ]);
+      const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactory(), new SimpleLoggerMock_DoingNothing());
+      expect(results.size).toBe(3);
+      expect(results.get('001').isEditable).toBeTruthy();
+      expect(results.get('001').score).toBeGreaterThan(0);
+      expect(results.get('002').isEditable).toBeTruthy();
+      expect(results.get('002').score).toBeGreaterThan(0);
+      expect(results.get('003').isEditable).toBeFalsy();
+      expect(results.get('003').score).toBe(0);
+      expect(results.get('003').badFields.length).toBe(0);
+    });
+  });
+
+  describe('Specific test for DatasetCustomFields about items from a package', () => {
+    const dataset = new DatasetCustomFields();
+    it('returns the packaged items but does not flag them', async () => {
+      const sfdcManager = new SalesforceManagerMock_SoqlQuery();
+      sfdcManager.addSoqlQueryResponse('FROM CustomField ', [
+        { Id: '001', ManageableState: 'unmanaged', EntityDefinition: { QualifiedApiName: 'Account', IsCustomSetting: false, KeyPrefix: '001' }},
+        { Id: '002', ManageableState: 'installed', EntityDefinition: { QualifiedApiName: 'Account', IsCustomSetting: false, KeyPrefix: '001' }}
+      ]);
+      // The instances are built from the metadata records, not from the SOQL records
+      sfdcManager.readMetadataAtScale = async () => [
+        { Id: '001', DeveloperName: 'Unmanaged__c', Metadata: { label: 'Unmanaged', type: 'Text' }},
+        { Id: '002', DeveloperName: 'Locked__c', NamespacePrefix: 'pkg', Metadata: { label: 'Locked', type: 'Text' }}
+      ];
+      const results: Map<string, any> = await dataset.run(sfdcManager, new DataFactory(), new SimpleLoggerMock_DoingNothing(), new Map());
+      expect(results.size).toBe(2);
+      expect(results.get('001').isEditable).toBeTruthy();
+      expect(results.get('001').score).toBeGreaterThan(0);
+      expect(results.get('002').isEditable).toBeFalsy();
+      expect(results.get('002').score).toBe(0);
+      expect(results.get('002').badFields.length).toBe(0);
     });
   });
 

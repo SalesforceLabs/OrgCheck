@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -23,10 +23,10 @@ export class ObjectPermissionsTableDefinition implements TableDefinition {
      */
     get columns(): TableColumn[] { 
         const columns: TableColumn[] = [
-            { label: 'Parent',  type: ColumnType.URL, data: { value: 'header.url', label: 'header.name' }},
-            { label: 'Package', type: ColumnType.TXT, data: { value: 'header.package' }},
-            { label: 'Type',    type: ColumnType.TXT, data: { value: 'header.type' }},
-            { label: 'Custom',  type: ColumnType.CHK, data: { value: 'header.isCustom' }}
+            { label: 'Parent',  type: DecorationType.URL, data: { value: 'header.url', label: 'header.name' }},
+            { label: 'Package', type: DecorationType.TXT, data: { value: 'header.package' }},
+            { label: 'Type',    type: DecorationType.TXT, data: { value: 'header.type' }},
+            { label: 'Custom',  type: DecorationType.CHK, data: { value: 'header.isCustom' }}
         ];
         if (this._matrix) {
             (this._matrix.columnHeaders as string[]) // returns an array of string representing Object Api names
@@ -34,7 +34,7 @@ export class ObjectPermissionsTableDefinition implements TableDefinition {
                 .forEach((objectApiName) => {
                     columns.push({ 
                         label: objectApiName, 
-                        type: ColumnType.TXT, 
+                        type: DecorationType.TXT, 
                         data: { 
                             value: `data.${objectApiName}` 
                         }, 

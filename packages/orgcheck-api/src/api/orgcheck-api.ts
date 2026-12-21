@@ -1,4 +1,4 @@
-import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-limit-usageinformation';
+import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-salesforce-usageinformation';
 import { LoggerSetup } from 'src/api/core/setup/orgcheck-api-setup-logger';
 import { SalesforceManagerSetup } from 'src/api/core/setup/orgcheck-api-setup-salesforcemanager';
 import { StorageSetup } from 'src/api/core/setup/orgcheck-api-setup-storage';
@@ -12,7 +12,8 @@ import { RecipeAliases } from 'src/api/core/recipe/orgcheck-api-recipes-aliases'
 import { DataWithScore } from 'src/api/core/data/orgcheck-api-data';
 import { DataCollectionStatisticsIntf } from 'src/api/core/data/orgcheck-api-data-datacollectionstats';
 import { DataMatrixIntf } from 'src/api/core/data/orgcheck-api-data-matrix';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { GlobalViewAsTable } from 'src/api/recipecollection/orgcheck-api-recipe-globalview';
 import { SfdcUserRole } from 'src/api/data/orgcheck-api-data-userrole';
 
@@ -75,10 +76,11 @@ export interface ApiIntf {
 
     /**
      * @description List all the items in the cache manager
+     * @param {boolean} [includeEmptyItems] - do we include the items that are empty? (true by default)
      * @returns {CacheItem[]} list of cache information 
      * @public
      */
-    listCacheItems(): CacheItem[];
+    listCacheItems(includeEmptyItems?: boolean): CacheItem[];
 
     /**
      * @description Get cache item from cache manager

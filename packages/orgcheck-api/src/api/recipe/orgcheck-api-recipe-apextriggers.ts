@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
@@ -57,8 +58,8 @@ export class RecipeApexTriggers implements ServedRecipe<SfdcApexTrigger[], Table
         const namespace = OrgCheckGlobalParameter.getPackageName(parameters);
 
         // Checking data
-        if (!apexTriggers) throw new Error(`RecipeApexTriggers: Data from dataset alias 'APEXTRIGGERS' was undefined.`);
-        if (!objects) throw new Error(`RecipeApexTriggers: Data from dataset alias 'OBJECTS' was undefined.`);
+        if (!apexTriggers) throw new Error(`RecipeApexTriggers: Data from 🔖 dataset 'APEXTRIGGERS' was undefined.`);
+        if (!objects) throw new Error(`RecipeApexTriggers: Data from 🔖 dataset 'OBJECTS' was undefined.`);
 
         // Augment and filter data
         const array: SfdcApexTrigger[] = [];

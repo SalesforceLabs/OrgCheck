@@ -1,15 +1,18 @@
-const REGEX_APEXCODE_ISINTERFACE = new RegExp("(?:public|global)\\s+(?:interface)\\s+\\w+(\\s+(?:extends)\\s+\\w+)?\\s*\\{", 'i');
-const REGEX_APEXCODE_ISENUM = new RegExp("(?:public|global)\\s+(?:enum)\\s+\\w+\\s*\\{", 'i');
-const REGEX_APEXCODE_ISTESTSEEALLDATA = new RegExp("@IsTest\\s*\\(.*SeeAllData=true.*\\)", 'i');
-const REGEX_APEXCODE_TESTNBASSERTS = new RegExp("(System.assert(Equals|NotEquals|)\\s*\\(|Assert\\.[a-zA-Z]*\\s*\\()", 'ig');
-const REGEX_APEXCODE_HASSOQL = new RegExp("\\[\\s*(?:SELECT|FIND)");
-const REGEX_APEXCODE_HASDML = new RegExp("\\b(?:insert|update|delete)\\s*(?:\\s\\w+|\\(|\\[)");
-const REGEX_ALLCODE_COMMENTS_AND_NEWLINES = new RegExp('(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/.*\\n|\\/\\/[^\\n]*|\\n)', 'gi');
-const REGEX_XML_COMMENTS_AND_NEWLINES = new RegExp('(<!--[\\s\\S]*?-->|\\n)', 'gi');
-const REGEX_HARDCODEDURLS = new RegExp("([A-Za-z0-9-]{1,63}\\.)+[A-Za-z]{2,6}", 'ig');
-const REGEX_HARDCODEDIDS = new RegExp("[,\"'\\s][a-zA-Z0-9]{5}0[a-zA-Z0-9]{9}([a-zA-Z0-9]{3})?[,\"'\\s]", 'ig');
+const REGEX_APEXCODE_ISINTERFACE = new RegExp(`(?:public|global)\\s+(?:interface)\\s+\\w+(\\s+(?:extends)\\s+\\w+)?\\s*\\{`, 'i');
+const REGEX_APEXCODE_ISENUM = new RegExp(`(?:public|global)\\s+(?:enum)\\s+\\w+\\s*\\{`, 'i');
+const REGEX_APEXCODE_ISTESTSEEALLDATA = new RegExp(`@IsTest\\s*\\(.*SeeAllData=true.*\\)`, 'i');
+const REGEX_APEXCODE_TESTNBASSERTS = new RegExp(`(System.assert(Equals|NotEquals|)\\s*\\(|Assert\\.[a-zA-Z]*\\s*\\()`, 'ig');
+const REGEX_APEXCODE_HASSOQL = new RegExp(`\\[\\s*(?:SELECT|FIND)`, 'gi');
+const REGEX_APEXCODE_HASDML = new RegExp(`\\b(?:insert|update|delete)\\s*(?:\\s\\w+|\\(|\\[)`, 'gi');
+const REGEX_ALLCODE_COMMENTS_AND_NEWLINES = new RegExp(`(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/.*\\n|\\/\\/[^\\n]*|\\n)`, 'gi');
+const REGEX_XML_COMMENTS_AND_NEWLINES = new RegExp(`(<!--[\\s\\S]*?-->|\\n)`, 'gi');
+const REGEX_FORMULA_COMMENTS_AND_NEWLINES = new RegExp(`(\\/\\*[\\s\\S]*?\\*\\/|\\n)`, 'g');
+const REGEX_FORMULA_STRINGLITERALS = new RegExp(`'(?:[^'\\\\]|\\\\.)*'|"(?:[^"\\\\]|\\\\.)*"`, 'g');
+const REGEX_HARDCODEDURLS = new RegExp(`([A-Za-z0-9-]{1,63}\\.)+[A-Za-z]{2,6}`, 'ig');
+const REGEX_HARDCODEDIDS = new RegExp(`[,"'\\s][a-zA-Z0-9]{5}0[a-zA-Z0-9]{9}([a-zA-Z0-9]{3})?[,"'\\s]`, 'ig');
+const REGEX_FORMULA_TOKENS = new RegExp(`(?:\\$User(?:\\.\\w+)+|(?<![$.])\\b[A-Za-z]\\w*(?:\\.\\w+)*)\\b(?!\\.\\w|\\s*\\()`, 'gi');
 const SALESFORCE_DOMAINS = [ 'salesforce.com', '.force.' ];
-const SALESFORCE_WITH_INSTANCE = new RegExp("(^|[^A-Za-z])[A-Za-z]{1,4}[0-9]{1,4}S{0,1}.", 'ig');
+const SALESFORCE_WITH_INSTANCE = new RegExp(`(^|[^A-Za-z])[A-Za-z]{1,4}[0-9]{1,4}S{0,1}.`, 'ig');
 
 /**
  * @description Code Scanner class
@@ -23,7 +26,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static RemoveCommentsFromCode(sourceCode: string): string {
+    public static RemoveCommentsFromCode(sourceCode: string): string {
         return sourceCode?.replaceAll(REGEX_ALLCODE_COMMENTS_AND_NEWLINES, ' ') || '';
     }
 
@@ -34,8 +37,19 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static RemoveCommentsFromXML(sourceCode: string): string {
+    public static RemoveCommentsFromXML(sourceCode: string): string {
         return sourceCode?.replaceAll(REGEX_XML_COMMENTS_AND_NEWLINES, ' ') || '';
+    }
+
+    /**
+     * @description Remove comments from a formula.
+     * @param {string} formula - the formula to remove comments from.
+     * @returns {string} Returns the formula without comments and new lines.
+     * @public
+     * @static
+     */
+    public static RemoveCommentsFromFormula(formula: string): string {
+        return formula?.replaceAll(REGEX_FORMULA_COMMENTS_AND_NEWLINES, ' ') || '';
     }
 
     /**
@@ -45,7 +59,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static IsInterfaceFromApexCode(sourceCode: string): boolean {
+    public static IsInterfaceFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_ISINTERFACE) !== null || false;
     }
 
@@ -56,7 +70,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static IsEnumFromApexCode(sourceCode: string): boolean {
+    public static IsEnumFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_ISENUM) !== null || false;
     }
 
@@ -67,7 +81,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static FindHardCodedURLs(sourceCode: string): string[] {
+    public static FindHardCodedURLs(sourceCode: string): string[] {
         return sourceCode?.match(REGEX_HARDCODEDURLS) // extract the domains
             ?.filter((domain) => SALESFORCE_DOMAINS.findIndex((sfdomain) => domain.indexOf(sfdomain) >= 0) >= 0)  // filter only the salesforce domains
             .sort() // sorting the domains (if any)
@@ -83,12 +97,27 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static FindHardCodedIDs(sourceCode: string): string[] {
+    public static FindHardCodedIDs(sourceCode: string): string[] {
         return sourceCode?.match(REGEX_HARDCODEDIDS) // extract the salesforce ids
             ?.map(id => id?.substring(1, id?.length-1)) // remove the surrounding quotes or so
             .sort() // sorting the domains (if any)
             .filter((e, i, s) => i === s.indexOf(e)) // unique domains
             || []; // empty array if no ids found
+    }
+
+    /**
+     * @description Find tokens from a formula.
+     * @param {string} formula - the formula to find tokens from.
+     * @returns {string[]} Returns an array of tokens found in the formula.
+     * @public
+     * @static
+     */
+    public static FindTokensFromFormula(formula: string): string[] {
+        return formula?.replace(REGEX_FORMULA_STRINGLITERALS, ' ') // remove string literals
+            .match(REGEX_FORMULA_TOKENS) // extract the tokens
+            ?.sort() // sorting the tokens (if any)
+            .filter((e, i, s) => i === s.indexOf(e)) // unique tokens
+            || []; // empty array if no tokens found
     }
 
     /**
@@ -98,7 +127,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static IsTestSeeAllDataFromApexCode(sourceCode: string): boolean {
+    public static IsTestSeeAllDataFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_ISTESTSEEALLDATA) !== null || false;
     }
 
@@ -109,7 +138,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static CountOfAssertsFromApexCode(sourceCode: string): number {
+    public static CountOfAssertsFromApexCode(sourceCode: string): number {
         return sourceCode?.match(REGEX_APEXCODE_TESTNBASSERTS)?.length || 0;
     }
 
@@ -120,7 +149,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static HasSOQLFromApexCode(sourceCode: string): boolean {
+    public static HasSOQLFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_HASSOQL) !== null || false; 
     }
 
@@ -131,7 +160,7 @@ export class CodeScanner {
      * @public
      * @static
      */
-    static HasDMLFromApexCode(sourceCode: string): boolean {
+    public static HasDMLFromApexCode(sourceCode: string): boolean {
         return sourceCode?.match(REGEX_APEXCODE_HASDML) !== null || false;
     }
 }

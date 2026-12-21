@@ -20,7 +20,7 @@ import { DatasetFieldPermissions } from 'src/api/dataset/orgcheck-api-dataset-fi
 import { DatasetFlows } from 'src/api/dataset/orgcheck-api-dataset-flows';
 import { DatasetGroups } from 'src/api/dataset/orgcheck-api-dataset-groups';
 import { DatasetHomePageComponents } from 'src/api/dataset/orgcheck-api-dataset-homepagecomponents';
-import { DatasetInternalActiveUsers } from 'src/api/dataset/orgcheck-api-dataset-internalactiveusers';
+import { DatasetInternalActiveUsers, DatasetExternalActiveRiskyUsers } from 'src/api/dataset/orgcheck-api-dataset-activeusers';
 import { DatasetKnowledgeArticles } from 'src/api/dataset/orgcheck-api-dataset-knowledgearticles';
 import { DatasetLightningAuraComponents } from 'src/api/dataset/orgcheck-api-dataset-lightningauracomponents';
 import { DatasetLightningPages } from 'src/api/dataset/orgcheck-api-dataset-lightningpages';
@@ -99,18 +99,19 @@ export class DatasetManager implements DatasetManagerIntf {
         this._datasets.set(DatasetAliases.APPLICATIONS, new DatasetApplications());
         this._datasets.set(DatasetAliases.APPPERMISSIONS, new DatasetAppPermissions());
         this._datasets.set(DatasetAliases.BROWSERS, new DatasetBrowsers());
+        this._datasets.set(DatasetAliases.COLLABORATIONGROUPS, new DatasetCollaborationGroups());
         this._datasets.set(DatasetAliases.CURRENTUSERPERMISSIONS, new DatasetCurrentUserPermissions());
         this._datasets.set(DatasetAliases.CUSTOMFIELDS, new DatasetCustomFields());
         this._datasets.set(DatasetAliases.CUSTOMLABELS, new DatasetCustomLabels());
         this._datasets.set(DatasetAliases.CUSTOMTABS, new DatasetCustomTabs());
-        this._datasets.set(DatasetAliases.COLLABORATIONGROUPS, new DatasetCollaborationGroups());
         this._datasets.set(DatasetAliases.DASHBOARDS, new DatasetDashboards());
         this._datasets.set(DatasetAliases.DOCUMENTS, new DatasetDocuments());
         this._datasets.set(DatasetAliases.EMAILTEMPLATES, new DatasetEmailTemplates());
+        this._datasets.set(DatasetAliases.EXTERNALACTIVERISKYUSERS, new DatasetExternalActiveRiskyUsers());
         this._datasets.set(DatasetAliases.FIELDPERMISSIONS, new DatasetFieldPermissions());
         this._datasets.set(DatasetAliases.FLOWS, new DatasetFlows());
-        this._datasets.set(DatasetAliases.PUBLICGROUPSANDQUEUES, new DatasetGroups());
         this._datasets.set(DatasetAliases.HOMEPAGECOMPONENTS, new DatasetHomePageComponents());
+        this._datasets.set(DatasetAliases.INTERNALACTIVEUSERS, new DatasetInternalActiveUsers());
         this._datasets.set(DatasetAliases.KNOWLEDGEARTICLES, new DatasetKnowledgeArticles());
         this._datasets.set(DatasetAliases.LIGHTNINGAURACOMPONENTS, new DatasetLightningAuraComponents());
         this._datasets.set(DatasetAliases.LIGHTNINGPAGES, new DatasetLightningPages());
@@ -122,21 +123,21 @@ export class DatasetManager implements DatasetManagerIntf {
         this._datasets.set(DatasetAliases.ORGANIZATION, new DatasetOrganization());
         this._datasets.set(DatasetAliases.PACKAGES, new DatasetPackages());
         this._datasets.set(DatasetAliases.PAGELAYOUTS, new DatasetPageLayouts());
-        this._datasets.set(DatasetAliases.PERMISSIONSETS, new DatasetPermissionSets());
         this._datasets.set(DatasetAliases.PERMISSIONSETLICENSES, new DatasetPermissionSetLicenses());
+        this._datasets.set(DatasetAliases.PERMISSIONSETS, new DatasetPermissionSets());
         this._datasets.set(DatasetAliases.PROFILEPWDPOLICIES, new DatasetProfilePasswordPolicies());
         this._datasets.set(DatasetAliases.PROFILERESTRICTIONS, new DatasetProfileRestrictions());
         this._datasets.set(DatasetAliases.PROFILES, new DatasetProfiles());
+        this._datasets.set(DatasetAliases.PUBLICGROUPSANDQUEUES, new DatasetGroups());
         this._datasets.set(DatasetAliases.RECORDTYPES, new DatasetRecordTypes());
         this._datasets.set(DatasetAliases.RELEASEUPDATES, new DatasetReleaseUpdates());
         this._datasets.set(DatasetAliases.REPORTS, new DatasetReports());
+        this._datasets.set(DatasetAliases.SHARINGRULES, new DatasetSharingRules());
         this._datasets.set(DatasetAliases.STATICRESOURCES, new DatasetStaticResources());
         this._datasets.set(DatasetAliases.USERROLES, new DatasetUserRoles());
-        this._datasets.set(DatasetAliases.INTERNALACTIVEUSERS, new DatasetInternalActiveUsers());
         this._datasets.set(DatasetAliases.VALIDATIONRULES, new DatasetValidationRules());
         this._datasets.set(DatasetAliases.VISUALFORCECOMPONENTS, new DatasetVisualForceComponents());
         this._datasets.set(DatasetAliases.VISUALFORCEPAGES, new DatasetVisualForcePages());
-        this._datasets.set(DatasetAliases.SHARINGRULES, new DatasetSharingRules());
         this._datasets.set(DatasetAliases.WEBLINKS, new DatasetWeblinks());
         this._datasets.set(DatasetAliases.WORKFLOWS, new DatasetWorkflows());
     }
@@ -152,10 +153,10 @@ export class DatasetManager implements DatasetManagerIntf {
      */
     public async run(datasets: Array<string | DatasetRunInformation>, parentLogger?: SimpleLoggerIntf): Promise<Map<string, unknown>> {
         if (datasets === undefined || datasets === null) {
-            throw new TypeError(`The given datasets is not defined.`);
+            throw new TypeError(`The given 🔖 datasets is not defined.`);
         }
         if (datasets instanceof Array === false) {
-            throw new TypeError(`The given datasets is not an instance of Array (typeof= ${typeof datasets}).`);
+            throw new TypeError(`The given 🔖 datasets is not an instance of Array (typeof= ${typeof datasets}).`);
         }
         const data: unknown[] = await InfiniteProcessor.runAll<unknown>(datasets.map((dataset) => async (): Promise<unknown[]> => {
             const alias      = (typeof dataset === 'string' ? dataset : dataset.alias);
@@ -165,7 +166,7 @@ export class DatasetManager implements DatasetManagerIntf {
             if (alreadyCached === false) {
                 // When a parentLogger is given, log dataset progress as messages under the parent section.
                 // Otherwise, create a dedicated section logger for this dataset (existing behaviour).
-                const sectionLogger = parentLogger ? undefined : this.loggerFactory?.create(`Running dataset: ${alias}`, true);
+                const sectionLogger = parentLogger ? undefined : this.loggerFactory?.create(`🔖 ${alias}`, true);
                 const logger: SimpleLoggerIntf | undefined = parentLogger ?? sectionLogger?.toSimpleLogger();
                 let executionPromise: Promise<unknown[]> | undefined;
                 this._datasetPromisesCache.set(cacheKey, (): Promise<unknown[]> => {
@@ -221,7 +222,7 @@ export class DatasetManager implements DatasetManagerIntf {
                 });
             }
             if (alreadyCached === true) {
-                parentLogger?.log(`Dataset "${alias}" was already requested by another recipe; reusing its result.`);
+                parentLogger?.log(`🔖 ${alias} was already requested; reusing.`);
             }
             const datasetPromise = this._datasetPromisesCache.get(cacheKey);
             return datasetPromise ? (await datasetPromise()) : [];
@@ -237,10 +238,10 @@ export class DatasetManager implements DatasetManagerIntf {
      */
     public clean(datasets: Array<string | DatasetRunInformation>) {
         if (datasets === undefined || datasets === null) {
-            throw new TypeError(`The given datasets is not defined.`);
+            throw new TypeError(`The given 🔖 datasets is not defined.`);
         }
         if (datasets instanceof Array === false) {
-            throw new TypeError(`The given datasets is not an instance of Array (typeof= ${typeof datasets}).`);
+            throw new TypeError(`The given 🔖 datasets is not an instance of Array (typeof= ${typeof datasets}).`);
         }
         datasets.forEach((dataset) => {
             try {

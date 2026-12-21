@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
 import { DatasetAliases } from 'src/api/core/dataset/orgcheck-api-datasets-aliases';
@@ -47,7 +48,7 @@ export class RecipeProfilePasswordPolicies implements ServedRecipe<SfdcProfilePa
         const policies = ingredients.get(DatasetAliases.PROFILEPWDPOLICIES) as Map<string, SfdcProfilePasswordPolicy>;
 
         // Checking data
-        if (!policies) throw new Error(`RecipeProfilePasswordPolicies: Data from dataset alias 'PROFILEPWDPOLICIES' was undefined.`);
+        if (!policies) throw new Error(`RecipeProfilePasswordPolicies: Data from 🔖 dataset 'PROFILEPWDPOLICIES' was undefined.`);
 
         // Return all data
         return [... policies.values()];

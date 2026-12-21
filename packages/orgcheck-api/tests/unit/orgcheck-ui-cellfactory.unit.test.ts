@@ -1,13 +1,13 @@
 import { describe, it, expect } from '@jest/globals';
-import { CellFactory } from 'src/ui/table/row/orgcheck-ui-table-cellfactory';
+import { DecorationValueFactory } from 'src/ui/decoration/orgcheck-ui-decoration-factory';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 
 describe('tests.ui.unit.CellFactory', () => {
+ 
+    describe('Test Cell Factory with only one index column type (see DecorationType.IDX)', () => {
 
-    describe('Test Cell Factory with only one index column type (see ColumnType.IDX)', () => {
-
-        const column: TableColumn = { label: '#', type: ColumnType.IDX };
+        const column: TableColumn = { label: '#', type: DecorationType.IDX };
 
         const data: any[] = [ 
             { id: 'uyt' }, 
@@ -16,23 +16,22 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
 
         it('checks if create method works fine', () => {
-            const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+            const tableRows = data.map((row, index) => {
+                return DecorationValueFactory.create(column, row, index);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any) => {
                 expect(row).toBeDefined();
-                expect(row?.data).toBeDefined();
-                expect(row?.data?.value).toBeUndefined();
+                expect(row?.value).toBeUndefined();
                 expect(row?.typeofindex).toBeTruthy();
             });
         });
     });
 
-    describe('Test Cell Factory with only one score column type (see ColumnType.SCR)', () => {
+    describe('Test Cell Factory with only one score column type (see DecorationType.SCR)', () => {
 
-        const column: TableColumn = { label: 'Score', type: ColumnType.SCR, data: { value: 'score', id: 'id', name: 'label' }};
+        const column: TableColumn = { label: 'Score', type: DecorationType.SCR, data: { value: 'score', id: 'id', name: 'label' }};
         
         const data: any[] = [ 
             { score: 0, id: 'iii', label: 'Label III' }, 
@@ -41,13 +40,16 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
+                expect(row).toHaveProperty('data');
+                expect(row).toHaveProperty('typeofscore');
                 expect(row.data).toBeDefined();
+                expect(typeof row.data).toBe('object');
                 expect(row.data.value).toBe(data[i].score);
                 expect(row.data.id).toBe(data[i].id);
                 expect(row.data.name).toBe(data[i].label);
@@ -56,9 +58,9 @@ describe('tests.ui.unit.CellFactory', () => {
         });
     });
 
-    describe('Test Cell Factory with only one url column type (see ColumnType.URL)', () => {
+    describe('Test Cell Factory with only one url column type (see DecorationType.URL)', () => {
 
-        const column: TableColumn = { label: 'Name', type: ColumnType.URL, data: { value: 'url', label: 'name' }};
+        const column: TableColumn = { label: 'Name', type: DecorationType.URL, data: { value: 'url', label: 'name' }};
         
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', url: '#.html' }, 
@@ -67,23 +69,26 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
+                expect(row).toHaveProperty('data');
+                expect(row).toHaveProperty('typeofid');
                 expect(row.data).toBeDefined();
+                expect(typeof row.data).toBe('object');
                 expect(row.data.value).toBe(data[i].url);
                 expect(row.data.label).toBe(data[i].name);
                 expect(row.typeofid).toBeTruthy();
             });
         });
     });
-    
-    describe('Test Cell Factory with only one numeric column type (see ColumnType.NUM)', () => {
+ 
+    describe('Test Cell Factory with only one numeric column type (see DecorationType.NUM)', () => {
 
-        const column: TableColumn = { label: 'API Version', type: ColumnType.NUM, data: { value: 'apiVersion' }};
+        const column: TableColumn = { label: 'API Version', type: DecorationType.NUM, data: { value: 'apiVersion' }};
         
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', apiVersion: 6 }, 
@@ -92,22 +97,21 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
-                expect(row.data).toBeDefined();
-                expect(row.data.value).toBe(data[i].apiVersion);
+                expect(row.data).toBe(data[i].apiVersion);
                 expect(row.typeofnumeric).toBeTruthy();
             });
         });
     });
     
-    describe('Test Cell Factory with only one text column type (see ColumnType.TXT)', () => {
+    describe('Test Cell Factory with only one text column type (see DecorationType.TXT)', () => {
 
-        const column: TableColumn = { label: 'Package', type: ColumnType.TXT, data: { value: 'package' }};
+        const column: TableColumn = { label: 'Package', type: DecorationType.TXT, data: { value: 'package' }};
         
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', package: undefined }, 
@@ -116,22 +120,21 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
-                expect(row.data).toBeDefined();
-                expect(row.data.value).toBe(data[i].package);
+                expect(row.data).toBe(data[i].package);
                 expect(row.typeoftext).toBeTruthy();
             });
         });
     });
 
-    describe('Test Cell Factory with only one datatime column type (see ColumnType.DTM)', () => {
+    describe('Test Cell Factory with only one datatime column type (see DecorationType.DTM)', () => {
 
-        const column: TableColumn = { label: 'Created date', type: ColumnType.DTM, data: { value: 'createdDate' }};
+        const column: TableColumn = { label: 'Created date', type: DecorationType.DTM, data: { value: 'createdDate' }};
         
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', createdDate: undefined }, 
@@ -140,22 +143,21 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
-                expect(row.data).toBeDefined();
-                expect(row.data.value).toBe(data[i].createdDate);
+                expect(row.data).toBe(data[i].createdDate);
                 expect(row.typeofdatetime).toBeTruthy();
             });
         });
     });
 
-    describe('Test Cell Factory with only one dependencies column type (see ColumnType.DEP)', () => {
+    describe('Test Cell Factory with only one dependencies column type (see DecorationType.DEP)', () => {
 
-        const column: TableColumn = { label: 'Dependencies',  type: ColumnType.DEP, data: { value: 'dependencies', id: 'id', name: 'name' }};
+        const column: TableColumn = { label: 'Dependencies',  type: DecorationType.DEP, data: { value: 'dependencies', id: 'id', name: 'name' }};
         
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', dependencies: {} }, 
@@ -164,24 +166,27 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
+                expect(row).toHaveProperty('data');
+                expect(row).toHaveProperty('typeofdependencies');
                 expect(row.data).toBeDefined();
-                expect(row.data.value).toBe(data[i].dependencies);
+                expect(typeof row.data).toBe('object');
                 expect(row.data.id).toBe(data[i].id);
                 expect(row.data.name).toBe(data[i].name);
+                expect(row.data.value).toBe(data[i].dependencies);
                 expect(row.typeofdependencies).toBeTruthy();
             });
         });
     });
 
-    describe('Test Cell Factory with only one percentage column type (see ColumnType.PRC)', () => {
+    describe('Test Cell Factory with only one percentage column type (see DecorationType.PRC)', () => {
 
-        const column: TableColumn = { label: 'Used (%)', type: ColumnType.PRC, data: { value: 'usedPercentage' }};
+        const column: TableColumn = { label: 'Used (%)', type: DecorationType.PRC, data: { value: 'usedPercentage' }};
         
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', usedPercentage:  9.89 }, 
@@ -190,22 +195,24 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
+                expect(row).toHaveProperty('data');
+                expect(row).toHaveProperty('typeofpercentage');
                 expect(row.data).toBeDefined();
-                expect(row.data.value).toBe(data[i].usedPercentage);
+                expect(row.data).toBe(data[i].usedPercentage);
                 expect(row.typeofpercentage).toBeTruthy();
             });
         });
     });
 
-    describe('Test Cell Factory with only one boolean column type (see ColumnType.CHK)', () => {
+    describe('Test Cell Factory with only one boolean column type (see DecorationType.CHK)', () => {
 
-        const column: TableColumn = { label: 'Is Active', type: ColumnType.CHK, data: { value: 'isActive' }};
+        const column: TableColumn = { label: 'Is Active', type: DecorationType.CHK, data: { value: 'isActive' }};
         
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', isActive: false }, 
@@ -214,22 +221,21 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
-                expect(row.data).toBeDefined();
-                expect(row.data.value).toBe(data[i].isActive);
+                expect(row.data).toBe(data[i].isActive);
                 expect(row.typeofboolean).toBeTruthy();
             });
         });
     });
 
-    describe('Test Cell Factory with only one objects column type (see ColumnType.OBJS)', () => {
+    describe('Test Cell Factory with only one objects column type (see DecorationType.OBJS)', () => {
 
-        const column: TableColumn = { label: 'Ip Ranges', type: ColumnType.OBJS, data: { values: 'ipRanges', value: '.', template: (r) => `${r.description}: from ${r.startAddress} to ${r.endAddress} --> ${r.difference} address(es)` }};
+        const column: TableColumn = { label: 'Ip Ranges', type: DecorationType.OBJS, data: { values: 'ipRanges', value: '.' }, modifier: { template: (r: any) => `${r.description}: from ${r.startAddress} to ${r.endAddress} --> ${r.difference} address(es)` }};
 
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', ipRanges: [
@@ -244,28 +250,52 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(4);
             tableRows.forEach((row: any) => {
                 expect(row).toBeDefined();
+                expect(row).toHaveProperty('data');
+                expect(row).toHaveProperty('typeofobjects');
                 expect(row.data).toBeDefined();
-                expect(row.data.values ? Array.isArray(row.data.values) : true).toBeTruthy();
-                row.data.values?.forEach((item: any) => {
-                    expect(item).toBeDefined();
-                    expect(item.data).toBeDefined();
-                    expect(typeof item.data).toBe('string');
-                    expect(item.data.length).toBeGreaterThan(10);
-                });
+                expect(Array.isArray(row.data)).toBeTruthy();
                 expect(row.typeofobjects).toBeTruthy();
             });
+            // Checking some columns specific to row #0
+            const row0 = tableRows[0];
+            expect(row0).toHaveProperty('decoration');
+            expect(row0.decoration).toBeDefined();
+            expect(Array.isArray(row0.decoration)).toBeTruthy();
+            expect(row0.decoration).toHaveLength(1);
+            (row0.decoration as any[])?.forEach((item: any) => {
+                expect(item).toBeDefined();
+                expect(typeof item).toBe('string');
+                expect(item.length).toBeGreaterThan(10);
+            });
+            // Checking some columns specific to row #1
+            const row1 = tableRows[1];
+            expect(row1).toHaveProperty('decoration');
+            expect(row1.decoration).toBeDefined();
+            expect(Array.isArray(row1.decoration)).toBeTruthy();
+            expect(row1.decoration).toHaveLength(2);
+            (row1.decoration as any[])?.forEach((item: any) => {
+                expect(item).toBeDefined();
+                expect(typeof item).toBe('string');
+                expect(item.length).toBeGreaterThan(10);
+            });
+            // Checking some columns specific to row #2
+            const row2 = tableRows[2];
+            expect(row2).not.toHaveProperty('decoration');
+            // Checking some columns specific to row #3
+            const row3 = tableRows[3];
+            expect(row3).not.toHaveProperty('decoration');
         });
     });
 
-    describe('Test Cell Factory with only one texts column type (see ColumnType.TXTS)', () => {
+    describe('Test Cell Factory with only one texts column type (see DecorationType.TXTS)', () => {
 
-        const column: TableColumn = { label: 'Annotations', type: ColumnType.TXTS, data: { values: 'annotations', value: '.'}};
+        const column: TableColumn = { label: 'Annotations', type: DecorationType.TXTS, data: { values: 'annotations', value: '.'}};
 
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', annotations: [ 'IsTest', 'ReadOnly', 'RemoteAction' ]}, 
@@ -274,27 +304,30 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(3);
             tableRows.forEach((row: any, i) => {
                 expect(row).toBeDefined();
+                expect(row).toHaveProperty('data');
+                expect(row).toHaveProperty('typeoftexts');
+                expect(row).not.toHaveProperty('decoration');
                 expect(row.data).toBeDefined();
-                expect(row.data.values ? Array.isArray(row.data.values) : true).toBeTruthy();
-                row.data.values?.forEach((item: any, j: number) => {
-                    expect(item).toBeDefined();
-                    expect(typeof item.data).toBe('string');
-                    expect(item.data).toBe(data[i].annotations[j]);
+                expect(Array.isArray(row.data)).toBeTruthy();
+                expect(row.data).toHaveLength(data[i].annotations?.length ?? 0);
+                row.data?.forEach((item: any, j: number) => {
+                    expect(typeof item).toBe('string');
+                    expect(item).toBe(data[i].annotations[j]);
                 });
                 expect(row.typeoftexts).toBeTruthy();
             });
         });
     });
 
-    describe('Test Cell Factory with only one urls column type (see ColumnType.URLS)', () => {
+    describe('Test Cell Factory with only one urls column type (see DecorationType.URLS)', () => {
 
-        const column: TableColumn = { label: 'Users\' profiles', type: ColumnType.URLS, data: { values: 'assigneeProfileRefs', value: 'url', label: 'name' }};
+        const column: TableColumn = { label: 'Users\' profiles', type: DecorationType.URLS, data: { values: 'assigneeProfileRefs', value: 'url', label: 'name' }};
 
         const data: any[] = [ 
             { score: 0, id: 'iii', name: 'Label III', assigneeProfileRefs: [
@@ -309,27 +342,40 @@ describe('tests.ui.unit.CellFactory', () => {
         ];
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
-                return CellFactory.create(column, row);
+                return DecorationValueFactory.create(column, row);
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(4);
-            tableRows.forEach((row: any, i) => {
+            tableRows.forEach((row: any) => {
                 expect(row).toBeDefined();
+                expect(row).toHaveProperty('data');
                 expect(row.data).toBeDefined();
-                expect(row.data.values ? Array.isArray(row.data.values) : true).toBeTruthy();
-                row.data.values?.forEach((item: any, j: number) => {
-                    expect(item).toBeDefined();
-                    expect(item.data).toBeDefined();
-                    expect(typeof item.data).toBe('object');
-                    expect(item.data.label).toBe(data[i].assigneeProfileRefs[j].name);
-                    expect(item.data.value).toBe(data[i].assigneeProfileRefs[j].url);
-                });
-                expect(row.typeofids).toBeTruthy();
+                expect(Array.isArray(row.data)).toBeTruthy();
+                expect(row).toHaveProperty('typeofids');
+                expect(row).not.toHaveProperty('decoration');
             });
+            // Checking some columns specific to row #0
+            const values0 = tableRows[0].data as any[]; // row #0 is the first row
+            expect(values0).toHaveLength(1);
+            expect(values0[0].value).toBe(data[0].assigneeProfileRefs[0].url);
+            expect(values0[0].label).toBe(data[0].assigneeProfileRefs[0].name);
+            // Checking some columns specific to row #1
+            const values1 = tableRows[1].data as any[]; // row #1 is the second row
+            expect(values1).toHaveLength(2);
+            expect(values1[0].value).toBe(data[1].assigneeProfileRefs[0].url);
+            expect(values1[0].label).toBe(data[1].assigneeProfileRefs[0].name);
+            expect(values1[1].value).toBe(data[1].assigneeProfileRefs[1].url);
+            expect(values1[1].label).toBe(data[1].assigneeProfileRefs[1].name);
+            // Checking some columns specific to row #2
+            const values2 = tableRows[2].data as any[]; // row #2 is the third row
+            expect(values2).toHaveLength(0);
+            // Checking some columns specific to row #3
+            const values3 = tableRows[3].data as any[]; // row #3 is the fourth row
+            expect(values3).toHaveLength(0);
         });
     });
 
-    describe('Test Cell Factory with numeric column types and modifiers (see ColumnType.NUM)', () => {
+    describe('Test Cell Factory with numeric column types and modifiers (see DecorationType.NUM)', () => {
 
         const COLUMN0_VALUEBEFOREMIN = '<3';
         const COLUMN0_VALUEIFEMPTY = 'N/A';
@@ -338,9 +384,9 @@ describe('tests.ui.unit.CellFactory', () => {
         const COLUMN2_VALUEAFTERMAX = '>5';
 
         const columns: TableColumn[] = [
-            { label: 'Column 1', type: ColumnType.NUM, data: { value: 'propertyA' }, modifier: { minimum: 3, valueBeforeMin: COLUMN0_VALUEBEFOREMIN, valueIfEmpty: COLUMN0_VALUEIFEMPTY }},
-            { label: 'Column 2', type: ColumnType.NUM, data: { value: 'propertyB' }, modifier: { maximum: 8, valueAfterMax: COLUMN1_VALUEAFTERMAX }},
-            { label: 'Column 3', type: ColumnType.NUM, data: { value: 'propertyC' }, modifier: { minimum: 2, valueBeforeMin: COLUMN2_VALUEBEFOREMIN, maximum: 5, valueAfterMax: COLUMN2_VALUEAFTERMAX }}
+            { label: 'Column 1', type: DecorationType.NUM, data: { value: 'propertyA' }, modifier: { minimum: 3, valueBeforeMin: COLUMN0_VALUEBEFOREMIN, valueIfEmpty: COLUMN0_VALUEIFEMPTY }},
+            { label: 'Column 2', type: DecorationType.NUM, data: { value: 'propertyB' }, modifier: { maximum: 8, valueAfterMax: COLUMN1_VALUEAFTERMAX }},
+            { label: 'Column 3', type: DecorationType.NUM, data: { value: 'propertyC' }, modifier: { minimum: 2, valueBeforeMin: COLUMN2_VALUEBEFOREMIN, maximum: 5, valueAfterMax: COLUMN2_VALUEAFTERMAX }}
         ];
 
         const data: any[] = [ 
@@ -359,15 +405,15 @@ describe('tests.ui.unit.CellFactory', () => {
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
                 return columns.map((column) => {
-                    return CellFactory.create(column, row);
+                    return DecorationValueFactory.create(column, row);
                 });
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(10);
             tableRows.forEach((row: any, i) => {
-                expect(row[0].data.value).toBe(data[i].propertyA);
-                expect(row[1].data.value).toBe(data[i].propertyB);
-                expect(row[2].data.value).toBe(data[i].propertyC);
+                expect(row[0].data).toBe(data[i].propertyA);
+                expect(row[1].data).toBe(data[i].propertyB);
+                expect(row[2].data).toBe(data[i].propertyC);
 
                 // i==0: none of the properties will be decorated
                 expect(i === 0 ? row[0].decoration : undefined).toBeUndefined();
@@ -422,87 +468,101 @@ describe('tests.ui.unit.CellFactory', () => {
         });
     }); 
     
-    describe('Test Cell Factory with textual column types and modifiers (see ColumnType.TXT)', () => {
+    describe('Test Cell Factory with textual column types and modifiers (see DecorationType.TXT)', () => {
 
         const COLUMN0_VALUEIFEMPTY = 'Empty value for A';
         const COLUMN2_VALUEIFEMPTY = 'Empty value for C';
 
         const columns: TableColumn[] = [
-            { label: 'Column 1', type: ColumnType.TXT, data: { value: 'propertyA' }, modifier: { maximumLength: 10, valueIfEmpty: COLUMN0_VALUEIFEMPTY }},
-            { label: 'Column 2', type: ColumnType.TXT, data: { value: 'propertyB' }, modifier: { maximumLength: 8, preformatted: true }},
-            { label: 'Column 3', type: ColumnType.TXT, data: { value: 'propertyC' }, modifier: { valueIfEmpty: COLUMN2_VALUEIFEMPTY }}
+            { label: 'Column 1', type: DecorationType.TXT, data: { value: 'propertyA' }, modifier: { maximumLength: 10, valueIfEmpty: COLUMN0_VALUEIFEMPTY }},
+            { label: 'Column 2', type: DecorationType.TXT, data: { value: 'propertyB' }, modifier: { maximumLength: 8 }},
+            { label: 'Column 3', type: DecorationType.TXT, data: { value: 'propertyC' }, modifier: { valueIfEmpty: COLUMN2_VALUEIFEMPTY }}
         ];
 
         const data: any[] = [ 
-            { score: 0, id: 'iii', propertyA: 'text',        propertyB: 'text',      propertyC: 'text' },    // none of the properties will be decorated
-            { score: 0, id: 'jjj', propertyA: 'text56789A',  propertyB: 'text',      propertyC: 'text' },    // none of the properties will be decorated -- note: propA.length = maximumLength, not >
-            { score: 0, id: 'kkk', propertyA: 'text56789Az', propertyB: 'text',      propertyC: 'text' },    // propA will be decorated (because length > max), not the other props
-            { score: 0, id: 'lll', propertyA: '',            propertyB: 'text',      propertyC: 'text' },    // propA will be decorated (because length = 0), not the other props
-            { score: 0, id: 'mmm', propertyA: undefined,     propertyB: 'text',      propertyC: 'text' },    // propA will be decorated (because undefined), not the other props
-            { score: 0, id: 'nnn', propertyA: 'text',        propertyB: 'text5678',  propertyC: 'text' },    // none of the properties will be decorated -- note: propB.length = maximumLength, not >
-            { score: 0, id: 'ooo', propertyA: 'text',        propertyB: 'text5678x', propertyC: 'text' },    // propB will be decorated (because length > max), not the other props
-            { score: 0, id: 'iii', propertyA: 'text',        propertyB: 'text',      propertyC: '' },        // propC will be decorated (because length = 0), not the other props
-            { score: 0, id: 'iii', propertyA: 'text',        propertyB: 'text',      propertyC: undefined }, // propC will be decorated (because undefined), not the other props
+            { score: 0, id: 'iii', propertyA: 'text',         propertyB: 'text',      propertyC: 'text' },    // none of the properties will be decorated
+            { score: 0, id: 'jjj', propertyA: 'text56789A',   propertyB: 'text',      propertyC: 'text' },    // none of the properties will be decorated -- note: propA.length = maximumLength, not >
+            { score: 0, id: 'kkk', propertyA: 'TooLongPropA', propertyB: 'text',      propertyC: 'text' },    // propA will be decorated (because length > max), not the other props
+            { score: 0, id: 'lll', propertyA: '',             propertyB: 'text',      propertyC: 'text' },    // propA will be decorated (because length = 0), not the other props
+            { score: 0, id: 'mmm', propertyA: undefined,      propertyB: 'text',      propertyC: 'text' },    // propA will be decorated (because undefined), not the other props
+            { score: 0, id: 'nnn', propertyA: 'text',         propertyB: 'text5678',  propertyC: 'text' },    // none of the properties will be decorated -- note: propB.length = maximumLength, not >
+            { score: 0, id: 'ooo', propertyA: 'text',         propertyB: 'text5678x', propertyC: 'text' },    // propB will be decorated (because length > max), not the other props
+            { score: 0, id: 'iii', propertyA: 'text',         propertyB: 'text',      propertyC: '' },        // propC will be decorated (because length = 0), not the other props
+            { score: 0, id: 'iii', propertyA: 'text',         propertyB: 'text',      propertyC: undefined }, // propC will be decorated (because undefined), not the other props
         ];
 
         it('checks if create method works fine', () => {
             const tableRows = data.map((row) => {
                 return columns.map((column) => {
-                    return CellFactory.create(column, row);
+                    return DecorationValueFactory.create(column, row);
                 });
             });
             expect(tableRows).not.toBeNull();
             expect(tableRows.length).toBe(9);
+            // Checking some columns that are the same across all rows
             tableRows.forEach((row: any, i: number) => {
-                expect(row[0].data.value).toBe(data[i].propertyA);
-                expect(row[1].data.value).toBe(data[i].propertyB);
-                expect(row[1].isPreformatted).toBeTruthy();
-                expect(row[2].data.value).toBe(data[i].propertyC);
-                // i==0: none of the properties will be decorated
-                expect(i === 0 ? row[0].decoration : undefined).toBeUndefined();
-                expect(i === 0 ? row[1].decoration : undefined).toBeUndefined();
-                expect(i === 0 ? row[2].decoration : undefined).toBeUndefined();
-                        
-                // i==1: none of the properties will be decorated -- note: propA.length = maximumLength, not >
-                expect(i === 1 ? row[0].decoration : undefined).toBeUndefined();
-                expect(i === 1 ? row[1].decoration : undefined).toBeUndefined();
-                expect(i === 1 ? row[2].decoration : undefined).toBeUndefined();
-
-                // i==2: propA will be decorated (because length > max), not the other props
-                expect(i === 2 ? row[0].decoration === 'text56789A' : true).toBeTruthy(); // and not text56789Az which is 11-character long
-                expect(i === 2 ? row[1].decoration : undefined).toBeUndefined();
-                expect(i === 2 ? row[2].decoration : undefined).toBeUndefined();
-
-                // i==3: propA will be decorated (because length = 0), not the other props
-                expect(i === 3 ? row[0].decoration === COLUMN0_VALUEIFEMPTY : true).toBeTruthy();
-                expect(i === 3 ? row[1].decoration : undefined).toBeUndefined();
-                expect(i === 3 ? row[2].decoration : undefined).toBeUndefined();
-
-                // i==4: propA will be decorated (because undefined), not the other props
-                expect(i === 4 ? row[0].decoration === COLUMN0_VALUEIFEMPTY : true).toBeTruthy();
-                expect(i === 4 ? row[1].decoration : undefined).toBeUndefined();
-                expect(i === 4 ? row[2].decoration : undefined).toBeUndefined();
-
-                // i==5: none of the properties will be decorated -- note: propB.length = maximumLength, not >
-                expect(i === 5 ? row[0].decoration : undefined).toBeUndefined();
-                expect(i === 5 ? row[1].decoration : undefined).toBeUndefined();
-                expect(i === 5 ? row[2].decoration : undefined).toBeUndefined();
-
-                // i==6: propB will be decorated (because length > max), not the other props
-                expect(i === 6 ? row[0].decoration : undefined).toBeUndefined();
-                expect(i === 6 ? row[1].decoration === 'text5678' : true).toBeTruthy(); // and not text5678x which is 9-character long
-                expect(i === 6 ? row[2].decoration : undefined).toBeUndefined();
-
-                // i==7: propC will be decorated (because length = 0), not the other props
-                expect(i === 7 ? row[0].decoration : undefined).toBeUndefined();
-                expect(i === 7 ? row[1].decoration : undefined).toBeUndefined();
-                expect(i === 7 ? row[2].decoration === COLUMN2_VALUEIFEMPTY : true).toBeTruthy();
-
-                // i==8: propC will be decorated (because undefined), not the other props
-                expect(i === 8 ? row[0].decoration : undefined).toBeUndefined();
-                expect(i === 8 ? row[1].decoration : undefined).toBeUndefined();
-                expect(i === 8 ? row[2].decoration === COLUMN2_VALUEIFEMPTY : true).toBeTruthy();
+                expect(row).toBeDefined();
+                expect(row[0]).toBeDefined();
+                expect(row[0]).toHaveProperty('data');
+                expect(row[0]).toHaveProperty('typeoftext');
+                expect(row[0].data).toBe(data[i].propertyA);
+                expect(row[0].typeoftext).toBeTruthy();
+                expect(row[1]).toBeDefined();
+                expect(row[1]).toHaveProperty('data');
+                expect(row[1]).toHaveProperty('typeoftext');
+                expect(row[1].data).toBe(data[i].propertyB);
+                expect(row[1].typeoftext).toBeTruthy();
+                expect(row[2]).toBeDefined();
+                expect(row[2]).toHaveProperty('data');
+                expect(row[2]).toHaveProperty('typeoftext');
+                expect(row[2].data).toBe(data[i].propertyC);
+                expect(row[2].typeoftext).toBeTruthy();
             });
+            // Checking some columns specific to row #0
+            const row0 = tableRows[0]; // row #0 is the first row
+            expect(row0[0].decoration).toBeUndefined(); // No decoration needed
+            expect(row0[1].decoration).toBeUndefined(); // No decoration needed
+            expect(row0[2].decoration).toBeUndefined(); // No decoration needed
+            // Checking some columns specific to row #1
+            const row1 = tableRows[1]; // row #1 is the second row
+            expect(row1[0].decoration).toBeUndefined(); // No decoration needed as `text56789A` is exactly 10 characters long
+            expect(row1[1].decoration).toBeUndefined(); // No decoration needed
+            expect(row1[2].decoration).toBeUndefined(); // No decoration needed
+            // Checking some columns specific to row #2
+            const row2 = tableRows[2]; // row #2 is the third row
+            expect(row2[0].decoration).toBe('TooLongPro'); // `TooLongPropA` is 12 characters long, so decoration is set to the first ten characters: 'TooLongPro'
+            expect(row2[1].decoration).toBeUndefined(); // No decoration needed
+            expect(row2[2].decoration).toBeUndefined(); // No decoration needed
+            // Checking some columns specific to row #3
+            const row3 = tableRows[3]; // row #3 is the fourth row
+            expect(row3[0].decoration).toBe(COLUMN0_VALUEIFEMPTY); // `` is considered as empty, decoration is set to the value of `COLUMN0_VALUEIFEMPTY`
+            expect(row3[1].decoration).toBeUndefined(); // No decoration needed
+            expect(row3[2].decoration).toBeUndefined(); // No decoration needed
+            // Checking some columns specific to row #4
+            const row4 = tableRows[4]; // row #4 is the fifth row
+            expect(row4[0].decoration).toBe(COLUMN0_VALUEIFEMPTY); // `undefined` is considered as empty, decoration is set to the value of `COLUMN0_VALUEIFEMPTY`
+            expect(row4[1].decoration).toBeUndefined(); // No decoration needed
+            expect(row4[2].decoration).toBeUndefined(); // No decoration needed
+            // Checking some columns specific to row #5
+            const row5 = tableRows[5]; // row #5 is the sixth row
+            expect(row5[0].decoration).toBeUndefined(); // No decoration needed
+            expect(row5[1].decoration).toBeUndefined(); // No decoration needed as `text5678` is exactly 8 characters long
+            expect(row5[2].decoration).toBeUndefined(); // No decoration needed
+            // Checking some columns specific to row #6
+            const row6 = tableRows[6]; // row #6 is the seventh row
+            expect(row6[0].decoration).toBeUndefined(); // No decoration needed
+            expect(row6[1].decoration).toBe('text5678'); // `text5678x` is 9 characters long, so decoration is set to the first 8 characters: 'text5678'
+            expect(row6[2].decoration).toBeUndefined(); // No decoration needed
+            // Checking some columns specific to row #7
+            const row7 = tableRows[7]; // row #7 is the eighth row
+            expect(row7[0].decoration).toBeUndefined(); // No decoration needed
+            expect(row7[1].decoration).toBeUndefined(); // No decoration needed
+            expect(row7[2].decoration).toBe(COLUMN2_VALUEIFEMPTY); // `` is considered as empty, decoration is set to the value of `COLUMN2_VALUEIFEMPTY`
+            // Checking some columns specific to row #8
+            const row8 = tableRows[8]; // row #8 is the ninth row
+            expect(row8[0].decoration).toBeUndefined(); // No decoration needed
+            expect(row8[1].decoration).toBeUndefined(); // No decoration needed
+            expect(row8[2].decoration).toBe(COLUMN2_VALUEIFEMPTY); // `undefined` is considered as empty, decoration is set to the value of `COLUMN2_VALUEIFEMPTY`
         });
     });
 });

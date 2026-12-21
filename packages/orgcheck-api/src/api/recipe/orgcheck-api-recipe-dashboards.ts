@@ -1,6 +1,8 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
+import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
 import { DatasetAliases } from 'src/api/core/dataset/orgcheck-api-datasets-aliases';
 import { SfdcUser }from 'src/api/data/orgcheck-api-data-user';
@@ -49,11 +51,19 @@ export class RecipeDashboards implements ServedRecipe<SfdcDashboard[], Table> {
         const users = ingredients.get(DatasetAliases.INTERNALACTIVEUSERS) as Map<string, SfdcUser>;
 
         // Checking data
-        if (!dashboards) throw new Error(`RecipeDashboards: Data from dataset alias 'DASHBOARDS' was undefined.`);
-        if (!users) throw new Error(`RecipeDashboards: Data from dataset alias 'INTERNALACTIVEUSERS' was undefined.`);
+        if (!dashboards) throw new Error(`RecipeDashboards: Data from 🔖 dataset 'DASHBOARDS' was undefined.`);
+        if (!users) throw new Error(`RecipeDashboards: Data from 🔖 dataset 'INTERNALACTIVEUSERS' was undefined.`);
+
+        // Augment data
+        await MediumProcessor.forEach(dashboards, async (dashboard: SfdcDashboard) => {
+            const createdByRef = users.get(dashboard.createdById);
+            if (createdByRef) {
+                dashboard.createdByRef = createdByRef;
+            }
+        });
 
         // Return data
-        return [... dashboards.values()];        
+        return [... dashboards.values()];
     }
 
     /**

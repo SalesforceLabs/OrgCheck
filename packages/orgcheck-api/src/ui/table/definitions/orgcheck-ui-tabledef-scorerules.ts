@@ -1,4 +1,4 @@
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableColumn } from 'src/ui/table/column/orgcheck-ui-table-column';
@@ -23,7 +23,7 @@ export class ScoreRulesTableDefinition implements TableDefinition {
      */
     get columns(): TableColumn[] { 
         const columns: TableColumn[] = [
-            { label: 'Rules (or reason why metadata is bad)', type: ColumnType.TXT, data: { value: 'header.description' }}
+            { label: 'Rules (or reason why metadata is bad)', type: DecorationType.TXT, data: { value: 'header.description' }}
         ];
         if (this._matrix) {
             (this._matrix.columnHeaders as string[]) // returns an array of string representing the static 'label' of the org check class
@@ -31,7 +31,7 @@ export class ScoreRulesTableDefinition implements TableDefinition {
                 .forEach((classLabel) => {
                     columns.push({ 
                         label: classLabel, 
-                        type: ColumnType.CHK, 
+                        type: DecorationType.CHK, 
                         data: { 
                             value: `data.${classLabel}` 
                         }, orientation: Orientation.VERTICAL 

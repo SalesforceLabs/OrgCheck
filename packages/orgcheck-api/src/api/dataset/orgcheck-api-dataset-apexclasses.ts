@@ -7,6 +7,7 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcApexClass, SfdcApexTestMethodResult } from 'src/api/data/orgcheck-api-data-apexclass';
+import { SOQL_IDS_PLACEHOLDER } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager-impl';
 
 export class DatasetApexClasses implements Dataset {
 
@@ -61,33 +62,25 @@ export class DatasetApexClasses implements Dataset {
 
         // Second set of SOQL queries only for the apex classes that are editable
         // This workaround is due to the fact that we can't filter on ApexClassOrTrigger.ManageableState in these queres
-        const apexCodeCoverageQueries: { string: string; queryMoreField: string; tooling: boolean }[] = [];
-        const apexCodeCoverageAggQueries: { string: string; tooling: boolean }[] = [];
-        for (let i = 0; i < apexClassIds?.length; i += 500) {
-            const subsetIds = `'${apexClassIds.slice(i, i + 500).join("','")}'`;
-            apexCodeCoverageQueries.push({
-                string: 'SELECT ApexClassOrTriggerId, ApexTestClassId ' +
-                        'FROM ApexCodeCoverage ' +
-                        `WHERE ApexClassOrTriggerId IN (${subsetIds}) `+
-                        `AND ApexTestClass.ManageableState IN ('installedEditable', 'unmanaged') `+
-                        'GROUP BY ApexClassOrTriggerId, ApexTestClassId ',
-                queryMoreField: 'CreatedDate', 
-                tooling: true
-            });
-            apexCodeCoverageAggQueries.push({
-                string: 'SELECT ApexClassOrTriggerId, NumLinesCovered, ' +
-                            'NumLinesUncovered, Coverage ' +
-                        'FROM ApexCodeCoverageAggregate ' +
-                        `WHERE ApexClassOrTriggerId IN (${subsetIds}) `,
-                tooling: true
-            });
-        }
-        const results2 = await Promise.all([
-            sfdcManager.soqlQuery(apexCodeCoverageQueries, logger),
-            sfdcManager.soqlQuery(apexCodeCoverageAggQueries, logger)
-        ]);
-        const apexCodeCoverageRecords = ([] as Record<string, unknown>[]).concat(...results2[0]);
-        const apexCodeCoverageAggRecords = ([] as Record<string, unknown>[]).concat(...results2[1]);
+        const results2 = await sfdcManager.soqlQuery([{
+            string: 'SELECT ApexClassOrTriggerId, ApexTestClassId ' +
+                    'FROM ApexCodeCoverage ' +
+                    `WHERE ApexClassOrTriggerId IN (${SOQL_IDS_PLACEHOLDER}) `+
+                    `AND ApexTestClass.ManageableState IN ('installedEditable', 'unmanaged') `+
+                    'GROUP BY ApexClassOrTriggerId, ApexTestClassId ',
+            ids: apexClassIds,
+            queryMoreField: 'CreatedDate',
+            tooling: true
+        }, {
+            string: 'SELECT ApexClassOrTriggerId, NumLinesCovered, ' +
+                        'NumLinesUncovered, Coverage ' +
+                    'FROM ApexCodeCoverageAggregate ' +
+                    `WHERE ApexClassOrTriggerId IN (${SOQL_IDS_PLACEHOLDER}) `,
+            ids: apexClassIds,
+            tooling: true
+        }], logger);
+        const apexCodeCoverageRecords = results2[0];
+        const apexCodeCoverageAggRecords = results2[1];
 
         // Create instances of SfdcApexClass
         logger?.log(`Parsing ${apexClassRecords?.length} apex classes...`);
@@ -109,6 +102,8 @@ export class DatasetApexClasses implements Dataset {
                     isEnum: false,
                     isInterface: false,
                     isSchedulable: false,
+                    isRestResource: false,
+                    isSoapService: false,
                     isScheduled: false,
                     length: record?.lengthWithoutComments,
                     needsRecompilation: (!record.SymbolTable ? true : false),
@@ -128,11 +123,16 @@ export class DatasetApexClasses implements Dataset {
                 apexClass.innerClassesCount = (symbolTable.innerClasses as unknown[] | undefined)?.length || 0;
                 apexClass.interfaces = (symbolTable.interfaces as string[] | undefined) ?? [];
                 apexClass.isSchedulable = (symbolTable.interfaces as string[] | undefined)?.includes('System.Schedulable') ?? false;
-                apexClass.methodsCount = (symbolTable.methods as unknown[] | undefined)?.length || 0;
+                const methods = (symbolTable.methods as Array<{ modifiers?: string[] }> | undefined) ?? [];
+                apexClass.methodsCount = methods.length;
+                apexClass.isSoapService = methods.some((method) =>
+                    (method?.modifiers ?? []).some((modifier) => modifier?.toLowerCase() === 'webservice')
+                );
                 apexClass.extends = symbolTable.parentClass as string;
                 if (symbolTable.tableDeclaration) {
                     const tableDeclaration = symbolTable.tableDeclaration as Record<string, unknown>;
                     apexClass.annotations = ((tableDeclaration.annotations as Array<{ name?: string }> | undefined) ?? []).map((a) => a?.name ?? '');
+                    apexClass.isRestResource = apexClass.annotations.some((name) => name?.toLowerCase() === 'restresource');
                     await MediumProcessor.forEach(tableDeclaration.modifiers as string[], async (m: string) => {
                         switch (m) {
                             case 'with sharing':      apexClass.specifiedSharing = 'with';      break;

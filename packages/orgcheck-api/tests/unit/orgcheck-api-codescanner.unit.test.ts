@@ -294,4 +294,57 @@ describe('tests.api.unit.CodeScanner', () => {
 
   });
 
+  describe('Test the feature "RemoveCommentsFromFormula"', () => {
+
+    it('checks if single comment at the beginning is removed from a formula', () => {
+      const formula = `/* Comment at the beginning */ Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.`;
+      const cleanedFormula = CodeScanner.RemoveCommentsFromFormula(formula);
+      expect(cleanedFormula).toBe(`  Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.`);
+    });
+
+    it('checks if a single comment is removed at the end of a formula', () => {
+      const formula = `Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor./* Comment at the end */`;
+      const cleanedFormula = CodeScanner.RemoveCommentsFromFormula(formula);
+      expect(cleanedFormula).toBe(`Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor. `);
+    });
+
+    it('checks if a single comment in the middle is removed from a formula', () => {
+      const formula = `Lorem ipsum dolor sit amet, /* Comment at the end */ consectetur adipiscing elit, sed do eiusmod tempor.`;
+      const cleanedFormula = CodeScanner.RemoveCommentsFromFormula(formula);
+      expect(cleanedFormula).toBe(`Lorem ipsum dolor sit amet,   consectetur adipiscing elit, sed do eiusmod tempor.`);
+    });
+
+    it('checks if multiple comments are removed from a formula', () => {
+      const formula = `/* Comment at the beginning */ Lorem ipsum dolor sit amet, /* Comment in the middle */ consectetur adipiscing elit, /* Comment almost at the end */ sed do eiusmod tempor./* the end my only friend!*/`;
+      const cleanedFormula = CodeScanner.RemoveCommentsFromFormula(formula);
+      expect(cleanedFormula).toBe(`  Lorem ipsum dolor sit amet,   consectetur adipiscing elit,   sed do eiusmod tempor. `);
+    });
+  });
+
+  describe('Test the feature "FindTokensFromFormula"', () => {
+
+    it('checks if tokens are detected in a very simple formula', () => {
+      const formula = 'id1 + id2 + id3';
+      const tokens = CodeScanner.FindTokensFromFormula(formula);
+      expect(tokens).toBeDefined();
+      expect(tokens?.length).toBe(3);
+      expect(tokens.includes('id1')).toBeTruthy();
+      expect(tokens.includes('id2')).toBeTruthy();
+      expect(tokens.includes('id3')).toBeTruthy();
+    });
+
+    it('checks if tokens are detected in a regular formula', () => {
+      const formula = '/* UnusedComment */ \'ThisIsAString\' & Name & TEXT(industry) & $User.Description & Owner.Description';
+      const cleanedFormula = CodeScanner.RemoveCommentsFromFormula(formula);
+      expect(cleanedFormula).toBe('  \'ThisIsAString\' & Name & TEXT(industry) & $User.Description & Owner.Description');
+      const tokens = CodeScanner.FindTokensFromFormula(cleanedFormula);
+      expect(tokens).toBeDefined();
+      expect(tokens?.length).toBe(4);
+      expect(tokens.includes('Name')).toBeTruthy();
+      expect(tokens.includes('industry')).toBeTruthy();
+      expect(tokens.includes('$User.Description')).toBeTruthy();
+      expect(tokens.includes('Owner.Description')).toBeTruthy();
+    });
+  });
+
 });

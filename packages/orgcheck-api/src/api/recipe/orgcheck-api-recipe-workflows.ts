@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
 import { DatasetAliases } from 'src/api/core/dataset/orgcheck-api-datasets-aliases';
@@ -47,7 +48,7 @@ export class RecipeWorkflows implements ServedRecipe<SfdcWorkflow[], Table> {
         const workflows = ingredients.get(DatasetAliases.WORKFLOWS) as Map<string, SfdcWorkflow>;
 
         // Checking data
-        if (!workflows) throw new Error(`RecipeWorkflows: Data from dataset alias 'WORKFLOWS' was undefined.`);
+        if (!workflows) throw new Error(`RecipeWorkflows: Data from 🔖 dataset 'WORKFLOWS' was undefined.`);
 
         // Return data
         return [... workflows.values()];

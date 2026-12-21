@@ -8,6 +8,7 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcField } from 'src/api/data/orgcheck-api-data-field';
+import { SfdcMetadataCustomField } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatafromtooling';
 
 const EXCLUDED_OBJECT_PREFIXES = [ 
     '00a', // Comment for custom objects
@@ -35,10 +36,9 @@ export class DatasetCustomFields implements Dataset {
         logger?.log(`Querying Tooling API about CustomField in the org...`);            
         const results = await sfdcManager.soqlQuery([{
             tooling: true,
-            string: 'SELECT Id, EntityDefinition.QualifiedApiName, EntityDefinition.IsCustomSetting, EntityDefinition.KeyPrefix ' +
+            string: 'SELECT Id, ManageableState, EntityDefinition.QualifiedApiName, EntityDefinition.IsCustomSetting, EntityDefinition.KeyPrefix ' +
                     'FROM CustomField ' +
-                    `WHERE ManageableState IN ('installedEditable', 'unmanaged') ` +
-                    (fullObjectApiName === OrgCheckGlobalParameter.ALL_VALUES ? '' : `AND EntityDefinition.QualifiedApiName = '${fullObjectApiName}'`)
+                    (fullObjectApiName === OrgCheckGlobalParameter.ALL_VALUES ? '' : `WHERE EntityDefinition.QualifiedApiName = '${fullObjectApiName}'`)
         }], logger);
 
         // Init the factory and records
@@ -47,13 +47,14 @@ export class DatasetCustomFields implements Dataset {
 
         logger?.log(`Parsing ${customFieldRecords?.length} custom fields...`);        
         
-        const entityInfoByCustomFieldId: Map<string, { qualifiedApiName: string; isCustomSetting: boolean }> = new Map(await MediumProcessor.map(
+        const entityInfoByCustomFieldId: Map<string, { qualifiedApiName: string; isCustomSetting: boolean; isEditable: boolean }> = new Map(await MediumProcessor.map(
             customFieldRecords, 
             (record) => [ 
                 sfdcManager.caseSafeId(record.Id as string), 
                 { 
                     qualifiedApiName: (record.EntityDefinition as Record<string, unknown>).QualifiedApiName as string, 
-                    isCustomSetting: (record.EntityDefinition as Record<string, unknown>).IsCustomSetting as boolean
+                    isCustomSetting: (record.EntityDefinition as Record<string, unknown>).IsCustomSetting as boolean,
+                    isEditable: sfdcManager.isEditableManageableState(record.ManageableState as string)
                 }
             ],
             (record) => {
@@ -90,20 +91,21 @@ export class DatasetCustomFields implements Dataset {
             const entityInfo = entityInfoByCustomFieldId.get(id);
 
             // Create the instance
-            const metadata = record.Metadata as Record<string, unknown>;
+            const metadata = record.Metadata as SfdcMetadataCustomField;
             const customField: SfdcField = fieldDataFactory.create({
                 properties: {
                     id: id,
                     name: record.DeveloperName,
-                    label: metadata.label,
+                    label: metadata?.label,
                     package: (record.NamespacePrefix || ''),
+                    isEditable: entityInfo!.isEditable,
                     description: record.Description,
                     isCustom: true,
                     createdDate: record.CreatedDate,
                     lastModifiedDate: record.LastModifiedDate,
                     objectId: entityInfo!.qualifiedApiName,
                     tooltip: record.InlineHelpText,
-                    type: metadata.type,
+                    type: metadata?.type,
                     length: metadata?.length,
                     isUnique: metadata.unique === true,
                     isEncrypted: metadata.encryptionScheme !== null && metadata.encryptionScheme !== 'None',
@@ -123,7 +125,7 @@ export class DatasetCustomFields implements Dataset {
                     customField.isRestrictedPicklist = true;
                 } else {
                     // see https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_field_types.htm?q=valueSetDefinition
-                    customField.isRestrictedPicklist = ((metadata.valueSet as Record<string, unknown>).restricted === true);
+                    customField.isRestrictedPicklist = metadata.valueSet.restricted === true;
                 }
             } else {
                 customField.isRestrictedPicklist = false

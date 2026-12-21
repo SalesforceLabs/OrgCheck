@@ -27,21 +27,26 @@ export default class OrgcheckDependencyLink extends LightningElement {
      * @type {number}
      * @public
      */
-    numberOfDependencies;
+    get numberOfDependencies() {
+        return (this.dependencies?.using?.length || 0) + (this.dependencies?.referenced?.length || 0);
+    }
 
     /** 
      * @description HadError flag of the given Dependencies
      * @type {boolean}
      */
-    hadError;
+    get hadError() {
+        return this.dependencies?.hadError || false;
+    }
 
     /**
-     * @description Connected callback function
+     * @description Label of the link, including the number of dependencies (like "Dependencies (12)")
+     * @type {string}
      * @public
      */
-    connectedCallback() {
-        this.numberOfDependencies = ((this.dependencies?.using?.length || 0) + (this.dependencies?.referenced?.length || 0));
-        this.hadError = this.dependencies?.hadError || false;
+    get dependenciesLabel() {
+        // Non-breaking space: lightning-button resets white-space internally, so CSS cannot prevent the wrap
+        return `Dependencies\u00A0(${this.numberOfDependencies})`;
     }
 
     /**

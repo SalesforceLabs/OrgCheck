@@ -1,34 +1,7 @@
-import { WhereToGetTextData, WhereToGetScoreData, WhereToGetLinkData, WhereToGetObjectData,
-    WhereToGetTextsData, WhereToGetLinksData, WhereToGetObjectsData } from 'src/ui/table/column/orgcheck-ui-table-wheretogetdata';
-import { Modifier } from 'src/ui/table/column/orgcheck-ui-table-modifier';
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
 import { Orientation } from 'src/ui/table/column/orgcheck-ui-table-orientation';
+import { DecorationContext } from 'src/ui/decoration/orgcheck-ui-decoration-context';
 
-export interface TableColumn {
-
-    /** 
-     * @description Label used in the header of the column
-     * @type {string}
-     */ 
-    label: string;
-
-    /** 
-     * @description Type used in the header of the column
-     * @type {ColumnType}
-     */ 
-    type: ColumnType;
-
-    /**
-     * @description Defines how to retrieve the data -- in which property
-     * @type { WhereToGetTextData | WhereToGetScoreData | WhereToGetLinkData | WhereToGetObjectData | WhereToGetTextsData | WhereToGetLinksData | WhereToGetObjectsData }
-     */
-    data?: WhereToGetTextData | WhereToGetScoreData | WhereToGetLinkData | WhereToGetObjectData | WhereToGetTextsData | WhereToGetLinksData | WhereToGetObjectsData;
-
-    /** 
-     * @description Optional modifier around the data
-     * @type { Modifier }
-     */
-    modifier?: Modifier;
+export interface TableColumn extends DecorationContext {
 
     /** 
      * @description In which orientation the column should be. This is optional, by default the column will be horizontal.

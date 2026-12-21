@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
@@ -62,9 +63,9 @@ export class RecipeWebLinks implements ServedRecipe<SfdcWebLink[], Table> {
         const object = OrgCheckGlobalParameter.getSObjectName(parameters);
 
         // Checking data
-        if (!types) throw new Error(`RecipeWebLinks: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!objects) throw new Error(`RecipeWebLinks: Data from dataset alias 'OBJECTS' was undefined.`);
-        if (!weblinks) throw new Error(`RecipeWebLinks: Data from dataset alias 'WEBLINKS' was undefined.`);
+        if (!types) throw new Error(`RecipeWebLinks: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!objects) throw new Error(`RecipeWebLinks: Data from 🔖 dataset 'OBJECTS' was undefined.`);
+        if (!weblinks) throw new Error(`RecipeWebLinks: Data from 🔖 dataset 'WEBLINKS' was undefined.`);
 
         // Augment and filter data
         

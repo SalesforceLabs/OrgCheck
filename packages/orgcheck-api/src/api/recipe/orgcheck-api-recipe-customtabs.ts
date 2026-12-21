@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
 import { DatasetAliases } from 'src/api/core/dataset/orgcheck-api-datasets-aliases';
@@ -49,7 +50,7 @@ export class RecipeCustomTabs implements ServedRecipe<SfdcCustomTab[], Table> {
         const pages = ingredients.get(DatasetAliases.CUSTOMTABS) as Map<string, SfdcCustomTab>;
 
         // Checking data
-        if (!pages) throw new Error(`RecipeCustomTabs: Data from dataset alias 'CUSTOMTABS' was undefined.`);
+        if (!pages) throw new Error(`RecipeCustomTabs: Data from 🔖 dataset 'CUSTOMTABS' was undefined.`);
 
         // Return data
         return [... pages.values()];

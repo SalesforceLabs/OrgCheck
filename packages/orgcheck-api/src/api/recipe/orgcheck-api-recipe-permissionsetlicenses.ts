@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
 import { DatasetAliases } from 'src/api/core/dataset/orgcheck-api-datasets-aliases';
@@ -53,8 +54,8 @@ export class RecipePermissionSetLicenses implements ServedRecipe<SfdcPermissionS
         const permissionSets = ingredients.get(DatasetAliases.PERMISSIONSETS) as Map<string, SfdcPermissionSet>;
 
         // Checking data
-        if (!permissionSetLicenses) throw new Error(`RecipePermissionSetLicenses: Data from dataset alias 'PERMISSIONSETLICENSES' was undefined.`);
-        if (!permissionSets) throw new Error(`RecipePermissionSetLicenses: Data from dataset alias 'PERMISSIONSETS' was undefined.`);
+        if (!permissionSetLicenses) throw new Error(`RecipePermissionSetLicenses: Data from 🔖 dataset 'PERMISSIONSETLICENSES' was undefined.`);
+        if (!permissionSets) throw new Error(`RecipePermissionSetLicenses: Data from 🔖 dataset 'PERMISSIONSETS' was undefined.`);
 
         // Augment data
         await MediumProcessor.forEach(permissionSetLicenses, async (permissionSetLicense: SfdcPermissionSetLicense) => {

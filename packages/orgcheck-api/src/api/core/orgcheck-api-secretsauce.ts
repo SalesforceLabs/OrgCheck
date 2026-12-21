@@ -115,33 +115,33 @@ const ALL_SCORE_RULES: ScoreRule[] = [
     // So please continue to increment IDs values and ADD NEW RULES AT THE END of the array !!
     { 
         id: 0,
-        description: 'Not referenced anywhere',
-        formula: ((d: SfdcApexTrigger | SfdcCustomTab | SfdcPageLayout | SfdcWebLink | SfdcHomePageComponent | SfdcCustomLabel | SfdcLightningPage | SfdcLightningAuraComponent | SfdcLightningWebComponent | SfdcVisualForceComponent | SfdcVisualForcePage | SfdcStaticResource) => d?.dependencies?.hadError === false && IS_EMPTY(d.dependencies?.referenced)) as (data: unknown) => boolean, 
-        errorMessage: `This component is not referenced anywhere (as we were told by the Dependency API). Please review the need to keep it in your org.`,
+        description: 'Not referenced anywhere (only when the component is editable)',
+        formula: ((d: SfdcApexTrigger | SfdcCustomTab | SfdcPageLayout | SfdcWebLink | SfdcHomePageComponent | SfdcCustomLabel | SfdcLightningPage | SfdcLightningAuraComponent | SfdcLightningWebComponent | SfdcVisualForceComponent | SfdcVisualForcePage | SfdcStaticResource) => d?.isEditable !== false && d?.dependencies?.hadError === false && IS_EMPTY(d.dependencies?.referenced)) as (data: unknown) => boolean, 
+        errorMessage: `This component is not referenced anywhere (as we were told by the Dependency API). Please review the need to keep it in your org. Note that this rule only applies when the component is editable.`,
         badField: 'dependencies.referenced.length',
         applicable: [ DataAliases.SfdcApexTrigger, DataAliases.SfdcCustomTab, DataAliases.SfdcPageLayout, DataAliases.SfdcWebLink, DataAliases.SfdcHomePageComponent, DataAliases.SfdcCustomLabel, DataAliases.SfdcLightningPage, DataAliases.SfdcLightningAuraComponent, DataAliases.SfdcLightningWebComponent, DataAliases.SfdcVisualForceComponent, DataAliases.SfdcVisualForcePage, DataAliases.SfdcStaticResource ],
         category: SCORE_RULE_CATEGORIES.DEPENDENCY
     }, {
         id: 1,
-        description: 'No reference anywhere for custom field',
-        formula: ((d: SfdcField) => d?.isCustom === true && d?.dependencies?.hadError === false && IS_EMPTY(d.dependencies?.referenced)) as (data: unknown) => boolean, 
-        errorMessage: `This custom field is not referenced anywhere (as we were told by the Dependency API). Please review the need to keep it in your org.`,
+        description: 'No reference anywhere for custom field (only when the component is editable)',
+        formula: ((d: SfdcField) => d?.isEditable !== false && d?.isCustom === true && d?.dependencies?.hadError === false && IS_EMPTY(d.dependencies?.referenced)) as (data: unknown) => boolean, 
+        errorMessage: `This custom field is not referenced anywhere (as we were told by the Dependency API). Please review the need to keep it in your org. Note that this rule only applies when the component is editable.`,
         badField: 'dependencies.referenced.length',
         applicable: [ DataAliases.SfdcField ],
         category: SCORE_RULE_CATEGORIES.DEPENDENCY
     }, {
         id: 2,
-        description: 'No reference anywhere for apex class',
-        formula: ((d: SfdcApexClass) => d?.isTest === false && d?.dependencies?.hadError === false && IS_EMPTY(d.dependencies?.referenced)) as (data: unknown) => boolean, 
-        errorMessage: `This apex class is not referenced anywhere (as we were told by the Dependency API). Please review the need to keep it in your org.`,
+        description: 'No reference anywhere for apex class (schedulable, REST and SOAP services excluded)',
+        formula: ((d: SfdcApexClass) => d?.isTest === false && d?.isSchedulable !== true && d?.isRestResource !== true && d?.isSoapService !== true && d?.dependencies?.hadError === false && IS_EMPTY(d.dependencies?.referenced)) as (data: unknown) => boolean, 
+        errorMessage: `This apex class is not referenced anywhere (as we were told by the Dependency API). Please review the need to keep it in your org. Schedulable classes, @RestResource classes, and classes with webservice methods are left out, because their callers live outside the org.`,
         badField: 'dependencies.referenced.length',
         applicable: [ DataAliases.SfdcApexClass ],
         category: SCORE_RULE_CATEGORIES.DEPENDENCY
     }, {
         id: 3,
-        description: 'Sorry, we had an issue with the Dependency API to gather the dependencies of this item',
-        formula: ((d: DataWithScoreAndDependencies) => d?.dependencies && d?.dependencies.hadError === true) as (data: unknown) => boolean, 
-        errorMessage: `Sorry, we had an issue with the Dependency API to gather the dependencies of this item.`,
+        description: 'Sorry, we had an issue with the Dependency API to gather the dependencies of this editable item',
+        formula: ((d: DataWithScoreAndDependencies) => d?.isEditable !== false && d?.dependencies && d?.dependencies.hadError === true) as (data: unknown) => boolean, 
+        errorMessage: `Sorry, we had an issue with the Dependency API to gather the dependencies of this editable item.`,
         badField: 'dependencies',
         applicable: [ DataAliases.SfdcField, DataAliases.SfdcApexClass, DataAliases.SfdcCustomLabel, DataAliases.SfdcFlow, DataAliases.SfdcLightningPage, DataAliases.SfdcLightningAuraComponent, DataAliases.SfdcLightningWebComponent, DataAliases.SfdcVisualForceComponent, DataAliases.SfdcVisualForcePage ],
         category: SCORE_RULE_CATEGORIES.DEPENDENCY
@@ -163,17 +163,17 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         category: SCORE_RULE_CATEGORIES.CODE_QUALITY
     }, {
         id: 6,
-        description: 'No description',
-        formula: ((d: SfdcLightningPage | SfdcLightningAuraComponent | SfdcLightningWebComponent | SfdcVisualForcePage | SfdcVisualForceComponent | SfdcWorkflow | SfdcWebLink | SfdcFieldSet | SfdcValidationRule | SfdcDocument | SfdcCustomTab | SfdcEmailTemplate | SfdcStaticResource | SfdcReport | SfdcDashboard) => IS_EMPTY(d?.description)) as (data: unknown) => boolean,
-        errorMessage: `This component does not have a description. Best practices force you to use the Description field to give some informative context about why and how it is used/set/govern.`,
+        description: 'No description for this editable component',
+        formula: ((d: SfdcLightningPage | SfdcLightningAuraComponent | SfdcLightningWebComponent | SfdcVisualForcePage | SfdcVisualForceComponent | SfdcWorkflow | SfdcWebLink | SfdcFieldSet | SfdcValidationRule | SfdcDocument | SfdcCustomTab | SfdcEmailTemplate | SfdcStaticResource | SfdcReport | SfdcDashboard) => d?.isEditable !== false && IS_EMPTY(d?.description)) as (data: unknown) => boolean,
+        errorMessage: `This component does not have a description. Best practices force you to use the Description field to give some informative context about why and how it is used/set/govern. Note that this rule only applies when the component is editable.`,
         badField: 'description',
         applicable: [ DataAliases.SfdcLightningPage, DataAliases.SfdcLightningAuraComponent, DataAliases.SfdcLightningWebComponent, DataAliases.SfdcVisualForcePage, DataAliases.SfdcVisualForceComponent, DataAliases.SfdcWorkflow, DataAliases.SfdcWebLink, DataAliases.SfdcFieldSet, DataAliases.SfdcValidationRule, DataAliases.SfdcDocument, DataAliases.SfdcCustomTab, DataAliases.SfdcEmailTemplate, DataAliases.SfdcStaticResource, DataAliases.SfdcReport, DataAliases.SfdcDashboard ],
         category: SCORE_RULE_CATEGORIES.DOCUMENTATION
     }, {
         id: 7,
-        description: 'No description for custom component',
-        formula: ((d: SfdcField | SfdcPermissionSet | SfdcProfile) => d?.isCustom === true && IS_EMPTY(d?.description)) as (data: unknown) => boolean,
-        errorMessage: `This custom component does not have a description. Best practices force you to use the Description field to give some informative context about why and how it is used/set/govern.`,
+        description: 'No description for this editable custom component',
+        formula: ((d: SfdcField | SfdcPermissionSet | SfdcProfile) => d?.isEditable !== false && d?.isCustom === true && IS_EMPTY(d?.description)) as (data: unknown) => boolean,
+        errorMessage: `This custom component does not have a description. Best practices force you to use the Description field to give some informative context about why and how it is used/set/govern. Note that this rule only applies when the component is editable.`,
         badField: 'description',
         applicable: [ DataAliases.SfdcField, DataAliases.SfdcPermissionSet, DataAliases.SfdcProfile ],
         category: SCORE_RULE_CATEGORIES.DOCUMENTATION
@@ -275,9 +275,9 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         category: SCORE_RULE_CATEGORIES.USELESS
     }, {
         id: 20,
-        description: 'Active user not under LEX',
-        formula: ((d: SfdcUser) => d?.onLightningExperience === false) as (data: unknown) => boolean,
-        errorMessage: `This user is still using Classic. Time to switch to Lightning for all your users, don't you think?`,
+        description: 'Internal active user not under LEX',
+        formula: ((d: SfdcUser) => d?.isInternal === true && d?.onLightningExperience === false) as (data: unknown) => boolean,
+        errorMessage: `This internal user is still using Classic. Time to switch to Lightning for all your users, don't you think?`,
         badField: 'onLightningExperience',
         applicable: [ DataAliases.SfdcUser ],
         category: SCORE_RULE_CATEGORIES.USER_ADOPTION
@@ -483,17 +483,17 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         category: SCORE_RULE_CATEGORIES.USELESS
     }, {
         id: 46,
-        description: 'Hard-coded URL suspicion in this item',
-        formula: ((d: SfdcApexClass | SfdcApexTrigger | SfdcCollaborationGroup | SfdcField | SfdcHomePageComponent | SfdcVisualForceComponent | SfdcVisualForcePage | SfdcWebLink | SfdcCustomTab | SfdcEmailTemplate) => d?.hardCodedURLs?.length > 0 || false) as (data: unknown) => boolean,
-        errorMessage: `The source code of this item contains one or more hard coded URLs pointing to domains like salesforce.com or force.*`,
+        description: 'Hard-coded URL suspicion in this editable item',
+        formula: ((d: SfdcApexClass | SfdcApexTrigger | SfdcCollaborationGroup | SfdcField | SfdcHomePageComponent | SfdcVisualForceComponent | SfdcVisualForcePage | SfdcWebLink | SfdcCustomTab | SfdcEmailTemplate) => d?.isEditable !== false && (d?.hardCodedURLs?.length > 0 || false)) as (data: unknown) => boolean,
+        errorMessage: `The source code of this item contains one or more hard coded URLs pointing to domains like salesforce.com or force.*. Note that this rule only applies when the item is editable.`,
         badField: 'hardCodedURLs',
         applicable: [ DataAliases.SfdcApexClass, DataAliases.SfdcApexTrigger, DataAliases.SfdcCollaborationGroup, DataAliases.SfdcField, DataAliases.SfdcHomePageComponent, DataAliases.SfdcVisualForceComponent, DataAliases.SfdcVisualForcePage, DataAliases.SfdcWebLink, DataAliases.SfdcCustomTab, DataAliases.SfdcEmailTemplate ],
         category: SCORE_RULE_CATEGORIES.HARDCODED_URL
     }, {
         id: 47,
-        description: 'Hard-coded Salesforce IDs suspicion in this item',
-        formula: ((d: SfdcApexClass | SfdcApexTrigger | SfdcCollaborationGroup | SfdcField | SfdcHomePageComponent | SfdcVisualForceComponent | SfdcVisualForcePage | SfdcWebLink | SfdcCustomTab | SfdcEmailTemplate) => d?.hardCodedIDs?.length > 0 || false) as (data: unknown) => boolean,
-        errorMessage: `The source code of this item contains one or more hard coded Salesforce IDs`,
+        description: 'Hard-coded Salesforce IDs suspicion in this editable item',
+        formula: ((d: SfdcApexClass | SfdcApexTrigger | SfdcCollaborationGroup | SfdcField | SfdcHomePageComponent | SfdcVisualForceComponent | SfdcVisualForcePage | SfdcWebLink | SfdcCustomTab | SfdcEmailTemplate) => d?.isEditable !== false && (d?.hardCodedIDs?.length > 0 || false)) as (data: unknown) => boolean,
+        errorMessage: `The source code of this item contains one or more hard coded Salesforce IDs. Note that this rule only applies when the item is editable.`,
         badField: 'hardCodedIDs',
         applicable: [ DataAliases.SfdcApexClass, DataAliases.SfdcApexTrigger, DataAliases.SfdcCollaborationGroup, DataAliases.SfdcField, DataAliases.SfdcHomePageComponent, DataAliases.SfdcVisualForceComponent, DataAliases.SfdcVisualForcePage, DataAliases.SfdcWebLink, DataAliases.SfdcCustomTab, DataAliases.SfdcEmailTemplate ],
         category: SCORE_RULE_CATEGORIES.HARDCODED_ID
@@ -703,9 +703,9 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         category: SCORE_RULE_CATEGORIES.SECURITY
     }, {
         id: 73,
-        description: 'Lightning page with Notes and Attachments related list',
-        formula: ((d: SfdcLightningPage) => d?.isAttachmentRelatedListIncluded === true) as (data: unknown) => boolean,
-        errorMessage: `This lightning page has the Notes and Attachments related list in it. Please consider using the Files related list instead.`,
+        description: 'Lightning page with Notes and Attachments related list (only when the component is editable)',
+        formula: ((d: SfdcLightningPage) => d?.isEditable !== false && d?.isAttachmentRelatedListIncluded === true) as (data: unknown) => boolean,
+        errorMessage: `This lightning page has the Notes and Attachments related list in it. Please consider using the Files related list instead. Note that this rule only applies when the component is editable.`,
         badField: 'isAttachmentRelatedListIncluded',
         applicable: [ DataAliases.SfdcLightningPage ],
         category: SCORE_RULE_CATEGORIES.USER_ADOPTION
@@ -727,11 +727,27 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         category: SCORE_RULE_CATEGORIES.SECURITY
     }, {
         id: 76,
-        description: 'JavaScript code suspicion in this formula field',
-        formula: ((d: SfdcField) => d?.formula?.includes('javascript') === true || d?.formula?.includes('<script>') === true) as (data: unknown) => boolean,
-        errorMessage: `We suspect this custom field contains a formula with javascript code inside..`,
+        description: 'JavaScript code suspicion in this editable formula field',
+        formula: ((d: SfdcField) => d?.isEditable !== false && (d?.formula?.includes('javascript') === true || d?.formula?.includes('<script>') === true)) as (data: unknown) => boolean,
+        errorMessage: `We suspect this custom field contains a formula with javascript code inside. Note that this rule only applies when the component is editable.`,
         badField: 'formula',
         applicable: [ DataAliases.SfdcField ],
+        category: SCORE_RULE_CATEGORIES.SECURITY
+    }, {
+        id: 77,
+        description: 'External user with risky permission sets',
+        formula: ((d: SfdcUser) => d?.isInternal === false && d?.nbRiskyPermissionSets > 0) as (data: unknown) => boolean,
+        errorMessage: `This external user is assigned to a profile and/or permission set that grants "View All" or "Modify All" records. This is very risky for an external user. Please review the permission assignments for this user.`,
+        badField: 'nbRiskyPermissionSets',
+        applicable: [ DataAliases.SfdcUser ],
+        category: SCORE_RULE_CATEGORIES.SECURITY
+    }, {
+        id: 78,
+        description: 'External user with risky object permission sets',
+        formula: ((d: SfdcUser) => d?.isInternal === false && d?.nbRiskyObjectPermissionSets > 0) as (data: unknown) => boolean,
+        errorMessage: `This external user is assigned to a profile and/or permission set that grants "View All" or "Modify All" records on at least one object. This is very risky for an external user. Please review the permission assignments for this user.`,
+        badField: 'nbRiskyObjectPermissionSets',
+        applicable: [ DataAliases.SfdcUser ],
         category: SCORE_RULE_CATEGORIES.SECURITY
     },
     // Lightning Flow Scanner Rules (IDs 100-125)  
@@ -928,6 +944,7 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         applicable: [ DataAliases.SfdcFlow ],
         category: SCORE_RULE_CATEGORIES.USER_ADOPTION
     },
+    // Continuing with the rules (IDs 126-150)
     { 
         id: 126,
         description: 'Not referenced anywhere for flow (excluding Screen Flows)',
@@ -936,6 +953,30 @@ const ALL_SCORE_RULES: ScoreRule[] = [
         badField: 'dependencies.referenced.length',
         applicable: [ DataAliases.SfdcFlow ],
         category: SCORE_RULE_CATEGORIES.DEPENDENCY
+    }, {
+        id: 127,
+        description: 'Object with inactive Apex Triggers',
+        formula: ((d: SfdcObject) => d?.nbInactiveApexTriggers > 0) as (data: unknown) => boolean,
+        errorMessage: `This object has inactive Apex Triggers. Inactive triggers should be removed from the org.`,
+        badField: 'nbInactiveApexTriggers',
+        applicable: [ DataAliases.SfdcObject ],
+        category: SCORE_RULE_CATEGORIES.USELESS
+    }, {
+        id: 128,
+        description: 'Object with inactive Validation Rules',
+        formula: ((d: SfdcObject) => d?.nbInactiveValidationRules > 0) as (data: unknown) => boolean,
+        errorMessage: `This object has inactive Validation Rules. Inactive validation rules should be removed from the org.`,
+        badField: 'nbInactiveValidationRules',
+        applicable: [ DataAliases.SfdcObject ],
+        category: SCORE_RULE_CATEGORIES.USELESS
+    }, {
+        id: 129,
+        description: 'Release update to be reviewed at a certain due date',
+        formula: ((d: SfdcReleaseUpdate) => d?.isReleased === false && d?.dueDate && d.completionPercentage < 1) as (data: unknown) => boolean,
+        errorMessage: `This release update (not yet released) needs to be reviewed at a certain due date. Some steps are remaining, please complete them before due date.`,
+        badField: 'dueDate',
+        applicable: [ DataAliases.SfdcReleaseUpdate ],
+        category: SCORE_RULE_CATEGORIES.SECURITY
     }
 ];
 Object.freeze(ALL_SCORE_RULES);

@@ -1,5 +1,5 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
@@ -24,22 +24,14 @@ import { ValidationRulesInObjectTableDefinition } from 'src/ui/table/definitions
 import { RecordTypesInObjectTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-recordtypes';
 import { RelationshipsTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-relationships';
 import { WorkflowsTableDefinition } from 'src/ui/table/definitions/orgcheck-ui-tabledef-workflows';
+import { FormFactory } from 'src/ui/form/orgcheck-ui-form-factory';
+import { ObjectFormDefinition } from 'src/ui/form/definitions/orgcheck-ui-formdef-object';
+import { Form } from 'src/ui/form/orgcheck-ui-form';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
+import { SfdcPageLayout } from 'src/api/data/orgcheck-api-data-pagelayout';
 
 export interface SfdcObjectAsTable {
-    apiname: string;
-    package: string;
-    label: string;
-    labelPlural: string;
-    description : string;
-    keyPrefix: string;
-    recordCount: number;
-    isCustom: boolean;
-    isFeedEnabled: boolean;
-    isMostRecentEnabled: boolean;
-    isSearchable: boolean;
-    internalSharingModel: string;
-    externalSharingModel: string;
-    type: string;
+    generalInformation: Form,
     standardFields: Table,
     customFields: Table,
     apexTriggers: Table,
@@ -79,6 +71,7 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
             ),
             DatasetAliases.OBJECTTYPES,
             DatasetAliases.APEXTRIGGERS,
+            DatasetAliases.PAGELAYOUTS,
             DatasetAliases.WORKFLOWS,
             DatasetAliases.LIGHTNINGPAGES,
             new DatasetRunInformation(
@@ -112,24 +105,25 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
         const types = ingredients.get(DatasetAliases.OBJECTTYPES) as Map<string, SfdcObjectType>;
         const object = ingredients.get(DatasetAliases.OBJECT) as SfdcObject;
         const apexTriggers = ingredients.get(DatasetAliases.APEXTRIGGERS) as Map<string, SfdcApexTrigger>;
+        const layouts = ingredients.get(DatasetAliases.PAGELAYOUTS) as Map<string, SfdcPageLayout>;
         const workflowRules = ingredients.get(DatasetAliases.WORKFLOWS) as Map<string, SfdcWorkflow>;
         const pages = ingredients.get(DatasetAliases.LIGHTNINGPAGES) as Map<string, SfdcLightningPage>;
         const customFields = ingredients.get(DatasetAliases.CUSTOMFIELDS) as Map<string, SfdcField>;
 
         // Checking data
-        if (!types) throw new Error(`RecipeObject: Data from dataset alias 'OBJECTTYPES' was undefined.`);
-        if (!object) throw new Error(`RecipeObject: Data from dataset alias 'OBJECT' was undefined.`);
-        if (!apexTriggers) throw new Error(`RecipeObject: Data from dataset alias 'APEXTRIGGERS' was undefined.`);
-        if (!workflowRules) throw new Error(`RecipeObject: Data from dataset alias 'WORKFLOWS' was undefined.`);
-        if (!pages) throw new Error(`RecipeObject: Data from dataset alias 'LIGHTNINGPAGES' was undefined.`);
-        if (!customFields) throw new Error(`RecipeObject: Data from dataset alias 'CUSTOMFIELDS' was undefined.`);
+        if (!types) throw new Error(`RecipeObject: Data from 🔖 dataset 'OBJECTTYPES' was undefined.`);
+        if (!object) throw new Error(`RecipeObject: Data from 🔖 dataset 'OBJECT' was undefined.`);
+        if (!apexTriggers) throw new Error(`RecipeObject: Data from 🔖 dataset 'APEXTRIGGERS' was undefined.`);
+        if (!layouts) throw new Error(`RecipeObject: Data from 🔖 dataset 'PAGELAYOUTS' was undefined.`);
+        if (!workflowRules) throw new Error(`RecipeObject: Data from 🔖 dataset 'WORKFLOWS' was undefined.`);
+        if (!pages) throw new Error(`RecipeObject: Data from 🔖 dataset 'LIGHTNINGPAGES' was undefined.`);
+        if (!customFields) throw new Error(`RecipeObject: Data from 🔖 dataset 'CUSTOMFIELDS' was undefined.`);
 
         // Augment data
         const typeRef = types.get(object.typeId);
         if (typeRef) {
             object.typeRef = typeRef;
         }
-        object.flexiPages = [];
         const result = await Promise.all([
             MediumProcessor.map( // returns apexTriggerRefs
                 object.apexTriggerIds,
@@ -149,11 +143,11 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
                 (id: string) => workflowRules.get(id),
                 (id: string) => workflowRules.has(id)
             ),
-            MediumProcessor.forEach(pages, async (page: SfdcLightningPage) => {
-                if (page.objectId === object.id) {
-                    object.flexiPages.push(page);
-                }
-            }),
+            MediumProcessor.map( // returns flexiPageRefs
+                object.flexiPageIds,
+                (id: string) => pages.get(id),
+                (id: string) => pages.has(id)
+            ),
             MediumProcessor.map( // returns customFieldRefs
                 object.customFieldIds,
                 (id: string) => { 
@@ -166,11 +160,18 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
                     return customField;
                 },
                 (id: string) => customFields.has(id)
+            ),
+            MediumProcessor.map( // returns layoutRefs
+                object.layoutIds,
+                (id: string) => layouts.get(id),
+                (id: string) => layouts.has(id)
             )
         ]);
         object.apexTriggerRefs = result[0];
         object.workflowRuleRefs = result[1]?.filter(n => n !== undefined);
+        object.flexiPageRefs = result[2]?.filter(n => n !== undefined);
         object.customFieldRefs = result[3];
+        object.layoutRefs = result[4]?.filter(n => n !== undefined);
 
         // Return data
         return object;
@@ -185,26 +186,13 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
      */
     public async serveToTable(mixture: SfdcObject): Promise<SfdcObjectAsTable> {
         return {
-            apiname: mixture.apiname,
-            package: mixture.package,
-            label: mixture.label,
-            labelPlural: mixture.labelPlural,
-            description : mixture.description,
-            type: mixture.typeRef?.label ?? '',
-            keyPrefix: mixture.keyPrefix,
-            recordCount: mixture.recordCount,
-            isCustom: mixture.isCustom,
-            isFeedEnabled: mixture.isFeedEnabled,
-            isMostRecentEnabled: mixture.isMostRecentEnabled,
-            isSearchable: mixture.isSearchable,
-            internalSharingModel: mixture.internalSharingModel,
-            externalSharingModel: mixture.externalSharingModel,
+            generalInformation: FormFactory.create('General information', new ObjectFormDefinition(), mixture),
             standardFields: TableFactory.create('Standard Fields', new StandardFieldsTableDefinition(), mixture.standardFields),
             customFields: TableFactory.create('Custom Fields', new CustomFieldsInObjectTableDefinition(), mixture.customFieldRefs),
             apexTriggers: TableFactory.create('Apex Triggers', new ApexTriggersInObjectTableDefinition(), mixture.apexTriggerRefs),
             fieldSets: TableFactory.create('Field Sets', new FieldSetsTableDefinition(), mixture.fieldSets),
-            layouts: TableFactory.create('Page Layouts', new PageLayoutsTableDefinition(), mixture.layouts),
-            flexiPages: TableFactory.create('Lightning Pages', new FlexiPagesInObjectTableDefinition(), mixture.flexiPages),
+            layouts: TableFactory.create('Page Layouts', new PageLayoutsTableDefinition(), mixture.layoutRefs),
+            flexiPages: TableFactory.create('Lightning Pages', new FlexiPagesInObjectTableDefinition(), mixture.flexiPageRefs),
             limits: TableFactory.create('Limits', new LimitsTableDefinition(), mixture.limits),
             validationRules: TableFactory.create('Validation Rules', new ValidationRulesInObjectTableDefinition(), mixture.validationRules),
             webLinks: TableFactory.create('Web Links', new WebLinksInObjectTableDefinition(), mixture.webLinks),
@@ -224,25 +212,7 @@ export class RecipeObject implements ServedRecipe<SfdcObject, SfdcObjectAsTable>
      */
     public async serveToGo(plate: SfdcObjectAsTable): Promise<ExportedTable[]> {
         return [
-            { 
-                label: 'General information',
-                columns: [ 'Label', 'Value' ],
-                rows: [
-                    [ 'API Name', `${plate.apiname ?? ''}` ],
-                    [ 'Package', `${plate.package ?? ''}` ],
-                    [ 'Singular Label', `${plate.label ?? ''}` ],
-                    [ 'Plural Label', `${plate.labelPlural ?? ''}` ],
-                    [ 'Description', `${plate.description ?? ''}` ],
-                    [ 'Key Prefix', `${plate.keyPrefix ?? ''}` ],
-                    [ 'Record Count (including deleted ones)', `${plate.recordCount}` ],
-                    [ 'Is Custom?', `${plate.isCustom?'true':'false'}` ],
-                    [ 'Feed Enable?', `${plate.isFeedEnabled?'true':'false'}` ],
-                    [ 'Most Recent Enabled?', `${plate.isMostRecentEnabled?'true':'false'}` ],
-                    [ 'Global Search Enabled?', `${plate.isSearchable?'true':'false'}` ],
-                    [ 'Internal Sharing', `${plate.internalSharingModel ?? ''}` ],
-                    [ 'External Sharing', `${plate.externalSharingModel ?? ''}` ]
-                ]
-            },
+            FormFactory.export(plate.generalInformation),
             TableFactory.export(plate.standardFields),
             TableFactory.export(plate.customFields),
             TableFactory.export(plate.apexTriggers),

@@ -1,9 +1,11 @@
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
-import { ColumnType } from 'src/ui/table/column/orgcheck-ui-table-columntype';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { DecorationType } from 'src/ui/decoration/orgcheck-ui-decoration-type';
 import { SortOrder } from 'src/ui/table/orgcheck-ui-table-sortorder';
 import { TableDefinition } from 'src/ui/table/orgcheck-ui-table-definition';
 import { RowsFactory } from 'src/ui/table/row/orgcheck-ui-table-rowsfactory';
 import { SecretSauce } from 'src/api/core/orgcheck-api-secretsauce';
+import { DataDependenciesForOneItem } from 'src/api/core/data/orgcheck-api-data-dependencies';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 
 export class TableFactory {
 
@@ -51,26 +53,45 @@ export class TableFactory {
         const column = table?.definition?.columns[columnIndex];
         if (! column) return;
         const iOrder = order === SortOrder.ASC ? 1 : -1;
-        const isIterative = column.type == ColumnType.OBJS || column.type == ColumnType.TXTS || column.type == ColumnType.URLS;
-        const property = column.type == ColumnType.URL ? 'label' : 'value';
+        const isIterative = column.type == DecorationType.OBJS || column.type == DecorationType.TXTS || column.type == DecorationType.URLS;
+        const isDependency = column.type == DecorationType.DEP;
+        const isUrl = column.type == DecorationType.URL;
+        const isScore = column.type == DecorationType.SCR;
         let index = 0;
         let value1: unknown, value2: unknown;
         table.rows.sort((row1, row2) => {
             const cell1 = row1.cells[columnIndex];
             const cell2 = row2.cells[columnIndex];
-            const data1 = cell1?.['data'] as Record<string, unknown> | undefined;
-            const data2 = cell2?.['data'] as Record<string, unknown> | undefined;
+            const data1 = cell1?.['data'];
+            const data2 = cell2?.['data'];
             if (isIterative === true) {
-                value1 = (data1?.['values'] as unknown[] | undefined)?.length || 0;
-                value2 = (data2?.['values'] as unknown[] | undefined)?.length || 0;
+                value1 = Array.isArray(data1) ? data1.length : 0;
+                value2 = Array.isArray(data2) ? data2.length : 0;
+            } else if (isDependency === true) {
+                // The cell value is an object, so we sort on the total number of dependencies
+                // (undefined if there are none or if there was an error, so these rows are considered empty)
+                value1 = DEPENDENCY_COUNT((data1 as Record<string, unknown> | undefined)?.['value']);
+                value2 = DEPENDENCY_COUNT((data2 as Record<string, unknown> | undefined)?.['value']);
+            } else if (isUrl === true) {
+                value1 = (data1 as Record<string, unknown> | undefined)?.['label'];
+                value2 = (data2 as Record<string, unknown> | undefined)?.['label'];
+            } else if (isScore === true) {
+                value1 = (data1 as Record<string, unknown> | undefined)?.['value'];
+                value2 = (data2 as Record<string, unknown> | undefined)?.['value'];
             } else {
-                value1 = data1?.[property];
-                value2 = data2?.[property];
+                value1 = data1;
+                value2 = data2;
             }
             if (value1 && typeof value1 === 'string') value1 = value1.toUpperCase();
             if (value2 && typeof value2 === 'string') value2 = value2.toUpperCase();
-            if (!value1 && value1 !== 0) return iOrder;
-            if (!value2 && value2 !== 0) return -iOrder;
+            // Empty values are always placed last, whatever the sort direction
+            // (note: 0 and false are real values, not empty ones)
+            const isEmpty1 = !value1 && value1 !== 0 && value1 !== false;
+            const isEmpty2 = !value2 && value2 !== 0 && value2 !== false;
+            if (isEmpty1 && isEmpty2) return 0;
+            if (isEmpty1) return 1;
+            if (isEmpty2) return -1;
+            // In other cases, we sort the values as numerical values according to the iOrder value
             return ((value1 as string | number) < (value2 as string | number) ? -iOrder : iOrder);
         }).forEach((row) => { 
             if (row.isVisible === true) {
@@ -134,7 +155,7 @@ export class TableFactory {
                 // In case we have a score column, then we want two things (instead of only one)
                 // 1- The score
                 // 2- The list of bad reason ids
-                case ColumnType.SCR:  { 
+                case DecorationType.SCR:  { 
                     exportedRows.columns.push(column.label, 'Reasons'); 
                     break; 
                 }
@@ -142,14 +163,14 @@ export class TableFactory {
                 // In case we have a URL column (or a multiple URLs column), then we want two things (instead of only one)
                 // 1- The label (used as the clickable text of the link)
                 // 2- The URL (used as the target of the link)
-                case ColumnType.URL:  
-                case ColumnType.URLS: { 
+                case DecorationType.URL:  
+                case DecorationType.URLS: { 
                     exportedRows.columns.push(`${column.label} (label)`, `${column.label} (URL)`); 
                     break; 
                 }
                 //---
                 // In case we have the dependency column, then we want to export only the list of items that are USED and REFENRECED
-                case ColumnType.DEP: {
+                case DecorationType.DEP: {
                     exportedRows.columns.push(`List of used`, `List of referenced`); 
                     break; 
                 }
@@ -166,30 +187,39 @@ export class TableFactory {
             // Add the row in the first table
             const exportRow: string[] = [];
             row.cells?.forEach((cell) => {
-                const cellData = cell?.['data'] as Record<string, unknown> | undefined;
+                const cellData = cell?.['data'];
                 if (cell?.['typeofindex'] === true) { // for INDEX typed cell, we set the row's index
                     exportRow.push(`${row?.index}`);
                 } else if (cell?.['typeofscore'] === true) { // for SCORE typed cell, we set the row's score and we add a JSON representation of the rule descriptions
                     exportRow.push(`${row?.score}`, ARRAY_TO_STRING(row?.badReasonIds?.map((id) => SecretSauce.GetScoreRuleDescription(Number.parseInt(id)))));
                 } else if (cell?.['typeofid'] === true) { // for URL typed cell, we set the label and then the URL
-                    exportRow.push(`${cellData?.['label']}`, `${cellData?.['value']}`);
+                    const urlData = cellData as Record<string, unknown> | undefined;
+                    exportRow.push(`${urlData?.['label']}`, `${urlData?.['value']}`);
                 } else if (cell?.['typeofids'] === true) { // for multiple URLs typed cell, we set a JSON representation of the labels and then a JSON representation of the URLs
+                    const items = Array.isArray(cellData) ? (cellData as Record<string, unknown>[]) : undefined;
                     exportRow.push(
-                        ARRAY_TO_STRING((cellData?.['values'] as Record<string, unknown>[] | undefined)?.map(v => `${(v?.['data'] as Record<string, unknown> | undefined)?.['label']}`)), 
-                        ARRAY_TO_STRING((cellData?.['values'] as Record<string, unknown>[] | undefined)?.map(v => `${(v?.['data'] as Record<string, unknown> | undefined)?.['value']}`))
+                        ARRAY_TO_STRING(items?.map(v => `${v?.['label']}`)),
+                        ARRAY_TO_STRING(items?.map(v => `${v?.['value']}`))
                     );
                 } else if (cell?.['typeofdependencies'] === true) { // for DEPENDENCIES typed cell, we set a JSON representation of the USING and REFERENCED items
-                    const depValue = cellData?.['value'] as Record<string, unknown[]> | undefined;
+                    const depValue = (cellData as Record<string, unknown> | undefined)?.['value'] as Record<string, unknown[]> | undefined;
                     exportRow.push(
                         ARRAY_TO_STRING((depValue?.['using'] as Record<string, unknown>[] | undefined)?.map(v => `${v?.['name']} (${v?.['type']} - ${v?.['id']})`)),
                         ARRAY_TO_STRING((depValue?.['referenced'] as Record<string, unknown>[] | undefined)?.map(v => `${v?.['name']} (${v?.['type']} - ${v?.['id']})`))
                     );
-                } else if (cell?.['typeofobjects'] === true || cell?.['typeoftexts'] === true) { 
+                } else if (cell?.['typeofobjects'] === true || cell?.['typeoftexts'] === true) {
                     // for multiple Objects typed cell, we previously used a template function to decorate the object into an array of strings
                     // for multiple Texts typed cell, we have already an array of strings
-                    exportRow.push(ARRAY_TO_STRING((cellData?.['values'] as Record<string, unknown>[] | undefined)?.map(v => `${v?.['data']}`)));
-                } else { // for any other type use data?.value
-                    exportRow.push(`${cellData?.['value'] ?? ''}`);
+                    const cellDecoration = cell?.['decoration'];
+                    if (Array.isArray(cellDecoration)) {
+                        const items = Array.isArray(cellData) ? cellData : [];
+                        exportRow.push(ARRAY_TO_STRING(cellDecoration.map((d, i) => `${d ?? items[i] ?? ''}`)));
+                    } else {
+                        const items = Array.isArray(cellData) ? cellData : undefined;
+                        exportRow.push(ARRAY_TO_STRING(items?.map(v => `${v}`)));
+                    }
+                } else { // for any other type use scalar data
+                    exportRow.push(`${cellData ?? ''}`);
                 }
             });
             exportedRows.rows.push(exportRow);
@@ -200,19 +230,34 @@ export class TableFactory {
 }
 
 
+/**
+ * @description Total number of dependencies (using + referenced) of the given dependencies cell value
+ * @param {unknown} value - Value of a dependencies cell (see DataDependenciesForOneItem)
+ * @returns {number | undefined} The total count, or undefined if there is no dependency (or an error)
+ */
+const DEPENDENCY_COUNT = (value: unknown): number | undefined => {
+    const dep = value as Partial<DataDependenciesForOneItem> | undefined;
+    const count = (dep?.using?.length ?? 0) + (dep?.referenced?.length ?? 0);
+    return count > 0 ? count : undefined;
+};
+
 const STRING_MATCHER = (value: unknown, searchingValue: string) => {
     return `${value}`.toUpperCase().indexOf(searchingValue) >= 0;
 }
 
+const VALUE_MATCHER = (value: unknown, searchingValue: string): boolean => {
+    if (value === undefined || value === null) return false;
+    if (Array.isArray(value)) {
+        return value.some((v) => VALUE_MATCHER(v, searchingValue));
+    }
+    if (typeof value === 'object') {
+        return Object.values(value as Record<string, unknown>).some((v) => VALUE_MATCHER(v, searchingValue));
+    }
+    return STRING_MATCHER(value, searchingValue);
+}
+
 const ARRAY_MATCHER = (array: Record<string, unknown>[], s: string) => {
-    return array.findIndex((item) => {
-        return Object.values(item?.['data'] as Record<string, unknown> ?? {}).findIndex((property) => {
-            if (Array.isArray(property)) {
-                return ARRAY_MATCHER(property as Record<string, unknown>[], s);
-            }
-            return STRING_MATCHER(property, s);
-        }) >= 0;
-    }) >= 0
+    return array.some((item) => VALUE_MATCHER(item?.['data'], s) || VALUE_MATCHER(item?.['decoration'], s));
 }
 
 const ARRAY_TO_STRING = (array: unknown[] | undefined) => {

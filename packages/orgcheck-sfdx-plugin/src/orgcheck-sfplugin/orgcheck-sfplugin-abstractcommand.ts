@@ -5,6 +5,13 @@ import orgcheck from '@orgcheck/api';
 import { OrgCheckSfPluginLoadThirdParties } from './orgcheck-sfplugin-thirdparties.js';
 import { OrgCheckSfPluginLoggerSetup } from './orgcheck-sfplugin-logger-setup.js';
 import { OrgCheckSfPluginStorageSetup } from './orgcheck-sfplugin-storage-setup.js';
+import { checkLatestVersion } from './orgcheck-sfplugin-version-check.js';
+
+/**
+ * @description Wildcard used by Org Check recipes to mean "all values"
+ * @type {string}
+ */
+const ALL_FILTER_VALUES: string = '*';
 
 /**
  * @description Import messages directory from meta URL and load them
@@ -189,6 +196,11 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
       char: 'i',
       required: false,
       summary: messages.getMessage('flags.invalidate-cache.summary')
+    }),
+    'disable-version-check': Flags.boolean({
+      char: 'v',
+      required: false,
+      summary: messages.getMessage('flags.disable-version-check.summary')
     })
   };
 
@@ -198,7 +210,19 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
    * @public
    */
   public async run(): Promise<CheckResult> {
+    
     const { flags } = await this.parseFlags();
+
+    if (flags['disable-version-check'] !== true) {
+      const checkVersionResult = await checkLatestVersion(this.ctor.plugin?.version);
+      if (checkVersionResult.isSuccess === false) {
+        this.warn(`We could not check the latest version of the Org Check plugin: ${checkVersionResult.errorMessage}`);
+      } else if (checkVersionResult.isLatest === false) {
+        this.warn(`Your version of the Org Check plugin ${this.ctor.plugin?.version} is not the latest version available (${checkVersionResult.latestVersion}). Consider updating to the latest version.`);
+      } else {
+        this.logSuccess(`Your version of the Org Check plugin ${this.ctor.plugin?.version} is the latest version available.`);
+      }
+    }
 
     // Initialize some variables
     const connection: Connection = flags['target-org'].getConnection(undefined);
@@ -285,23 +309,26 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
     
     } else {
       // else just call the generic receipe from API
+      const packageFilter: string = flags['package'] ?? ALL_FILTER_VALUES;
+      const sobjectTypeFilter: string = flags['sobject-type'] ?? ALL_FILTER_VALUES;
+      const sobjectFilter: string = flags['sobject'] ?? ALL_FILTER_VALUES;
 
       if (flags['invalidate-cache']) {
         this.spinner.status = 'Running cache invalitation...';
         orgcheckApi.cleanData(
           recipe,
-          flags['package'] ?? '',
-          flags['sobject-type'] ?? '',
-          flags['sobject'] ?? ''
+          packageFilter,
+          sobjectTypeFilter,
+          sobjectFilter
         );
       }
 
       this.spinner.status = 'Running data preparation...';
       const mixture = await orgcheckApi.prepareData(
         recipe,
-        flags['package'] ?? '',
-        flags['sobject-type'] ?? '',
-        flags['sobject'] ?? ''
+        packageFilter,
+        sobjectTypeFilter,
+        sobjectFilter
       );
       
       output.action = recipe;
@@ -313,17 +340,25 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
     const isCsvFileSpecified  = flags['csv-file'] !== undefined;
     const isNoFileSpecified = !isJsonFileSpecified && !isXlsxFileSpecified && !isCsvFileSpecified;
 
+    // Files that could not be created: the command fails at the end if there is any
+    const exportErrors: string[] = [];
+
+    // The output without the references between items (circular), as JSON.
+    // Used by the JSON file and by the '--json' flag.
+    const outputAsJson = isJsonFileSpecified || this.jsonEnabled() ? stringifyWithoutReferences(output) : '';
+
     // Here we are asked to output the JSON into a file
     if (isJsonFileSpecified) {
       const jsonFilename = flags['json-file'];
       try {
         // Export JSON file
-        createFile(jsonFilename, JSON.stringify(output, (key, value) => { if (key.endsWith('Refs')) return undefined; return value; }, 2));
+        createFile(jsonFilename, outputAsJson);
         // Log the success
         this.logSuccess(`File ${jsonFilename} created successfully with JSON format.`);
       } catch (error) {
         // Log the error if any
         this.logToStderr(`File ${jsonFilename} not created due to the following error: ${error}`)
+        exportErrors.push(`${jsonFilename} (${error})`);
       }
     }
 
@@ -348,6 +383,7 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
         } catch (error) {
           // Log the error if any
           this.logToStderr(`File ${xlsxFilename} not created due to the following error: ${error}`)
+          exportErrors.push(`${xlsxFilename} (${error})`);
         }
       }
 
@@ -375,6 +411,7 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
         } catch (error) {
           // Log the error if any
           this.logToStderr(`File ${csvFilename} not created due to the following error: ${error}`)
+          exportErrors.push(`${csvFilename} (${error})`);
         }
       }
 
@@ -388,9 +425,25 @@ export abstract class OrgCheckSfPluginAbstractCommand extends SfCommand<CheckRes
 
     this.spinner.stop();
 
-    return output;
+    // A file that was asked for but not created is a failure (non-zero exit code)
+    if (exportErrors.length > 0) {
+      this.error(`The following file(s) could not be created: ${exportErrors.join(', ')}`, { exit: 1 });
+    }
+
+    // With '--json', the result is printed as JSON: return it without the circular references
+    return this.jsonEnabled() ? (JSON.parse(outputAsJson) as CheckResult) : output;
   }
 }
+
+/**
+ * @description Serialize to JSON without the references between items (keys ending with 'Refs').
+ *   These references make the data circular, which breaks JSON.stringify and the '--json' output.
+ * @param {unknown} data - The data to serialize
+ * @returns {string} The JSON string
+ */
+const stringifyWithoutReferences = (data: unknown): string => {
+  return JSON.stringify(data, (key: string, value: unknown) => (key.endsWith('Refs') ? undefined : value), 2);
+};
 
 const createFile = (filename: string, content: string | Buffer) => {
   writeFileSync(filename, content, { flag: 'w' });

@@ -5,6 +5,7 @@ import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcProfileRestrictions } from 'src/api/data/orgcheck-api-data-profilerestrictions';
+import { SfdcMetadataProfile } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatafromtooling';
 
 const COMPUTE_NUMBER_FROM_IP = (ip: string) => {
     return ip?.split('.').reduce((prev, currentItem, currentIndex, array) => { 
@@ -54,10 +55,10 @@ export class DatasetProfileRestrictions implements Dataset {
             const profileId = sfdcManager.caseSafeId(record.Id as string);
 
             // Login Hours
-            const metadata = record.Metadata as Record<string, unknown> | undefined;
+            const metadata = record.Metadata as SfdcMetadataProfile;
             let loginHours;
             if (metadata?.loginHours) {
-                const loginHoursData = metadata.loginHours as Record<string, unknown>;
+                const loginHoursData = metadata.loginHours;
                 loginHours = await MediumProcessor.map(
                     WEEKDAYS,
                     (day: string) => {
@@ -76,12 +77,12 @@ export class DatasetProfileRestrictions implements Dataset {
             }
 
             // Ip Ranges
-            const loginIpRanges = metadata?.loginIpRanges as Record<string, unknown>[] | undefined;
+            const loginIpRanges = metadata?.loginIpRanges;
             let ipRanges;
             if ((loginIpRanges?.length ?? 0) > 0) {
                 ipRanges = await MediumProcessor.map(
-                    loginIpRanges!,
-                    (range: Record<string, unknown>) => {
+                    loginIpRanges,
+                    (range) => {
                         const startNumber = COMPUTE_NUMBER_FROM_IP(range.startAddress as string);
                         const endNumber = COMPUTE_NUMBER_FROM_IP(range.endAddress as string);
                         return ipRangeDataFactory.create({

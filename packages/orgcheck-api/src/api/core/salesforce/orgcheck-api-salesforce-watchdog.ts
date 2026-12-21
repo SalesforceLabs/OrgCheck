@@ -1,4 +1,4 @@
-import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-limit-usageinformation';
+import { SalesforceUsageInformationIntf } from 'src/api/core/salesforce/orgcheck-api-salesforce-usageinformation';
 import { SalesforceError } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 
 /**

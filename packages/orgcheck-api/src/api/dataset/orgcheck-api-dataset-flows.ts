@@ -6,7 +6,8 @@ import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { SalesforceMetadataTypes } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatatypes';
 import { SalesforceManagerIntf } from 'src/api/core/salesforce/orgcheck-api-salesforcemanager';
 import { SfdcFlow, SfdcFlowVersion } from 'src/api/data/orgcheck-api-data-flow';
-import { LFSScanner } from 'src/api/core/salesforce/orgcheck-api-lfs-scanner';
+import { LightningFlowScanner } from 'src/api/core/salesforce/orgcheck-api-salesforce-lightningflowscanner';
+import { SfdcMetadataFlow } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatafromtooling';
 
 // Limited list of known types of Flow ProcessType
 // see all the list at https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_visual_workflow.htm
@@ -126,7 +127,7 @@ export class DatasetFlows implements Dataset {
 
         // Scan flow versions with Lightning Flow Scanner
         logger?.log(`Scanning ${records?.length} flows with Lightning Flow Scanner...`);
-        const lfsViolations = await LFSScanner.scanFlows(records, sfdcManager.caseSafeId);
+        const lfsViolations = await LightningFlowScanner.scanFlows(records, sfdcManager.caseSafeId);
         logger?.log(`LFS gave us ${lfsViolations.size} violations.`);
 
         // Lets parse the flow versions by ourselves
@@ -139,26 +140,35 @@ export class DatasetFlows implements Dataset {
             const violations = lfsViolations.get(id) ?? [];
 
             // Create the instance
-            const metadata = record.Metadata as Record<string, unknown>;
+            const metadata = record.Metadata as SfdcMetadataFlow;
             const activeFlowVersion: SfdcFlowVersion = flowVersionDataFactory.create({
                 properties: {
                     id: id,
                     name: record.FullName,
                     version: record.VersionNumber,
                     apiVersion: record.ApiVersion,
-                    totalNodeCount: ['actionCalls', 'apexPluginCalls', 'assignments',
-                                        'collectionProcessors', 'decisions', 'loops',
-                                        'orchestratedStages', 'recordCreates', 'recordDeletes',
-                                        'recordLookups', 'recordRollbacks', 'recordUpdates',
-                                        'screens', 'steps', 'waits'
-                                    ].reduce((count, property) => count + ((metadata[property] as unknown[] | undefined)?.length || 0), 0),
-                    dmlCreateNodeCount: (metadata.recordCreates as unknown[] | undefined)?.length || 0,
-                    dmlDeleteNodeCount: (metadata.recordDeletes as unknown[] | undefined)?.length || 0,
-                    dmlUpdateNodeCount: (metadata.recordUpdates as unknown[] | undefined)?.length || 0,
+                    totalNodeCount: (metadata?.actionCalls?.length ?? 0) + 
+                                    (metadata?.apexPluginCalls?.length ?? 0) + 
+                                    (metadata?.assignments?.length ?? 0) + 
+                                    (metadata?.collectionProcessors?.length ?? 0) + 
+                                    (metadata?.decisions?.length ?? 0) + 
+                                    (metadata?.loops?.length ?? 0) + 
+                                    (metadata?.orchestratedStages?.length ?? 0) + 
+                                    (metadata?.recordCreates?.length ?? 0) + 
+                                    (metadata?.recordDeletes?.length ?? 0) + 
+                                    (metadata?.recordLookups?.length ?? 0) + 
+                                    (metadata?.recordRollbacks?.length ?? 0) + 
+                                    (metadata?.recordUpdates?.length ?? 0) + 
+                                    (metadata?.screens?.length ?? 0) + 
+                                    (metadata?.steps?.length ?? 0) + 
+                                    (metadata?.waits?.length ?? 0),
+                    dmlCreateNodeCount: metadata?.recordCreates?.length ?? 0,
+                    dmlDeleteNodeCount: metadata?.recordDeletes?.length ?? 0,
+                    dmlUpdateNodeCount: metadata?.recordUpdates?.length ?? 0,
                     screenNodeCount: (metadata.screens as unknown[] | undefined)?.length || 0,
-                    sobject: (metadata.start as Record<string, unknown> | undefined)?.object as string || '',
-                    triggerType: (metadata.start as Record<string, unknown> | undefined)?.triggerType as string || '',
-                    recordTriggerType: (metadata.start as Record<string, unknown> | undefined)?.recordTriggerType as string || '',
+                    sobject: metadata?.start?.object as string || '',
+                    triggerType: metadata?.start?.triggerType as string || '',
+                    recordTriggerType: metadata?.start?.recordTriggerType as string || '',
                     isActive: record.Status === 'Active',
                     description: record.Description,
                     type: PROCESSTYPE_TRANSLATION[record.ProcessType as string] || `Other (${record.ProcessType as string})`,
@@ -172,9 +182,9 @@ export class DatasetFlows implements Dataset {
                 }
             });
             if (activeFlowVersion.isProcessBuilder === true) {
-                (metadata.processMetadataValues as Record<string, unknown>[] | undefined)?.forEach((m: Record<string, unknown>) => {
-                    if (m.name === 'ObjectType') activeFlowVersion.sobject = (m.value as Record<string, unknown>).stringValue as string;
-                    if (m.name === 'TriggerType') activeFlowVersion.triggerType = (m.value as Record<string, unknown>).stringValue as string;
+                metadata.processMetadataValues?.forEach((m) => {
+                    if (m?.name === 'ObjectType') activeFlowVersion.sobject = m?.value?.stringValue;
+                    if (m?.name === 'TriggerType') activeFlowVersion.triggerType = m?.value?.stringValue;
                 });
             }
 

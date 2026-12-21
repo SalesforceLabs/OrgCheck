@@ -1,8 +1,27 @@
-import { ExportedTable } from 'src/ui/table/orgcheck-ui-table';
-
 const TITLE_MAX_SIZE = 31;
 const CELL_MAX_SIZE = 32767;
 const TRUNCATE_MSG = '... (truncated)';
+
+export interface ExportedTable {
+
+    /**
+     * @description Name of the exported table (like a title)
+     * @type {string}
+     */
+    label: string;
+
+    /**
+     * @description List of column labels
+     * @type {string[]}
+     */
+    columns: string[];
+
+    /**
+     * @description List of rows with cells
+     * @type {string[][]}
+     */
+    rows: string[][];
+}
 
 export class Exporter {
 

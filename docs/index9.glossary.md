@@ -49,6 +49,8 @@ Notes:
 | Intf. | Boolean | Indicates if it's an interface |
 | Enum | Boolean | Indicates if it's an enum |
 | Schdl. | Boolean | Indicates if it's schedulable |
+| REST | Boolean | Indicates if the class is an Apex REST service (`@RestResource`) |
+| SOAP | Boolean | Indicates if the class exposes at least one SOAP `webservice` method |
 | Access | String | Access level |
 | Implements | List of strings | Interfaces implemented |
 | Extends | String | Class extended |
@@ -250,6 +252,7 @@ Notes:
 | Last viewed | Date Time | Date when the dashboard was last viewed |
 | Last referenced | Date Time | Date when the dashboard was last referenced |
 | Refreshed | Date Time | Date when the dashboard was refreshed |
+| Created by | Link | User who created the dashboard |
 | Created date | Date Time | Date when the dashboard was created |
 | Modified date | Date Time | Date when the dashboard was last modified |
 | Description | String | Description of the dashboard |
@@ -448,7 +451,9 @@ Notes:
 | Record types | Numeric | Number of record types |
 | Workflows | Numeric | Number of workflows |
 | Apex Triggers | Numeric | Number of Apex triggers |
+| Inactive Apex Triggers | Numeric | Number of inactive Apex triggers |
 | Validation Rules | Numeric | Number of validation rules |
+| Inactive Validation Rules | Numeric | Number of inactive validation rules |
 | Ownership Sharing Rules | Numeric | Number of owner-based sharing rules |
 | Criteria Sharing Rules | Numeric | Number of criteria-based sharing rules |
 | Internal OWD | String | Internal organization-wide default |
@@ -549,6 +554,8 @@ Notes:
 | Custom | Boolean | Indicates if the profile is custom |
 | #FLSs | Numeric | Number of field-level security settings |
 | #Object CRUDs | Numeric | Number of object CRUD permissions |
+| #Writable Objects | Numeric | Number of objects with Create, Edit, Delete, or Modify All |
+| Read-only objects? | Boolean | True if the profile has no object with Create, Edit, Delete, or Modify All |
 | Is Admin-like? | Boolean | Indicates if the profile is admin-like |
 | Api Enabled | Boolean | Indicates if API is enabled |
 | View Setup | Boolean | Indicates if view setup is enabled |
@@ -608,6 +615,7 @@ Notes:
 | Last run | Date Time | Date when the report was last run |
 | Last viewed | Date Time | Date when the report was last viewed |
 | Last referenced | Date Time | Date when the report was last referenced |
+| Created by | Link | User who created the report |
 | Created date | Date Time | Date when the report was created |
 | Modified date | Date Time | Date when the report was last modified |
 | Description | String | Description of the report |

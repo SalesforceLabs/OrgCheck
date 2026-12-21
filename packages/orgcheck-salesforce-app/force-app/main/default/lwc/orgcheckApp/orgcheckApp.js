@@ -18,6 +18,56 @@ const ESCAPE_DATA = (unsafe) => {
         .replace(/'/g, "&#039;");
 }
 
+const a = 'ArrowUp', b = 'ArrowDown';
+const __orgcheck__Get = () => {
+    return (typeof window !== 'undefined' ? window?.orgcheck : globalThis?.orgcheck ?? null)
+}
+const c = 'ArrowLeft', d = 'ArrowRight';
+const getRuleById = (id) => {
+    const method = __orgcheck__Get()?.Rules?.get;
+    if (method) return method(id);
+    return undefined;
+}
+const ANY = '*', z = [a, a, b, b, c, d, c, d, 'b', 'a'], EMPTY = '';
+
+/**
+ * @description Inner HTML for a role box in the hierarchy graphic
+ * @param {number} depth - The depth of the current role in the hierarchy
+ * @param {object} data - The data of the current role
+ * @returns {string} The inner HTML to display in the role box
+ */
+export const buildRoleBoxInnerHtml = (depth, data) => {
+    if (depth === 0) return `<center><b>Role Hierarchy</b></center>`;
+    return `<center><b>${ESCAPE_DATA(data.record.name)}</b><br />${ESCAPE_DATA(data.record.apiname)}</center>`;
+};
+
+/**
+ * @description Modal HTML for a role box click
+ * @param {number} depth - The depth of the current role in the hierarchy
+ * @param {object} data - The data of the current role
+ * @returns {string|undefined} The modal HTML, or undefined for the root node
+ */
+export const buildRoleBoxOnClickHtml = (depth, data) => {
+    if (depth === 0) return undefined;
+    let htmlContent = `Role Name: <b>${ESCAPE_DATA(data.record.name)}</b><br />`;
+    htmlContent += `Salesforce Id: <b>${ESCAPE_DATA(data.record.id)}</b><br />`;
+    htmlContent += `Developer Name: <b>${ESCAPE_DATA(data.record.apiname)}</b><br />`;
+    htmlContent += '<br />';
+    htmlContent += `Level in hierarchy: <b>${depth}</b><br />`;
+    htmlContent += '<br />';
+    htmlContent += `This role has ${data.record.activeMembersCount} active user(s)<br /><ul>`;
+    data.record.activeMemberRefs?.forEach(activeMember => { htmlContent += `<li>${ESCAPE_DATA(activeMember.name)}</li>`; });
+    htmlContent += '</ul><br />';
+    if (data.record.parentRef) {
+        htmlContent += `Parent Role Name: <b>${ESCAPE_DATA(data.record.parentRef.name)}</b><br />`;
+        htmlContent += `Parent Salesforce Id: <b>${ESCAPE_DATA(data.record.parentRef.id)}</b><br />`;
+        htmlContent += `Parent Developer Name: <b>${ESCAPE_DATA(data.record.parentRef.apiname)}</b><br />`;
+    } else {
+        htmlContent += 'No parent';
+    }
+    return htmlContent;
+};
+
 export default class OrgcheckApp extends LightningElement {
 
     /** 
@@ -88,7 +138,7 @@ export default class OrgcheckApp extends LightningElement {
      * @type {string} 
      * @public
      */
-    orgCheckVersion;
+    orgCheckVersion = '';
 
     /**
      * @description Numerical representation of the Salesforce API Version we use in Org 
@@ -97,6 +147,15 @@ export default class OrgcheckApp extends LightningElement {
      * @public
      */
     salesforceApiVersion;
+
+    /**
+     * @description Parenthesized Salesforce API version shown in the header, or an empty string when unknown
+     * @returns {string}
+     * @public
+     */
+    get salesforceApiVersionLabel() {
+        return this.salesforceApiVersion ? `(using Salesforce API v${this.salesforceApiVersion}.0)` : '';
+    }
 
     /**
      * @description Information about the salesforce organization we are connected to -- will 
@@ -149,6 +208,15 @@ export default class OrgcheckApp extends LightningElement {
     @track tableData = { };
 
     /**
+     * @description Whether the cache view has at least one cached item to display
+     * @returns {boolean}
+     * @public
+     */
+    get hasCacheItems() {
+        return (this.tableData?.cacheitems?.length ?? 0) > 0;
+    }
+
+    /**
      * @description Exports data
      * @type {{[key: string]: object}}
      */
@@ -196,6 +264,42 @@ export default class OrgcheckApp extends LightningElement {
     showRefreshButton;
 
     /**
+     * @description Whether the left navigation menu is visible (true by default)
+     * @type {boolean}
+     * @public
+     */
+    isNavigationMenuVisible = true;
+
+    /**
+     * @description CSS class for the left navigation menu container
+     * @returns {string}
+     * @public
+     */
+    get navigationMenuClass() {
+        return this.isNavigationMenuVisible ? 'orgcheck-nav' : 'orgcheck-nav slds-hide';
+    }
+
+    /**
+     * @description CSS class for the navigation menu toggle arrow
+     * @returns {string}
+     * @public
+     */
+    get toggleNavigationMenuArrowClass() {
+        return this.isNavigationMenuVisible
+            ? 'orgcheck-nav-toggle__arrow orgcheck-nav-toggle__arrow_left'
+            : 'orgcheck-nav-toggle__arrow orgcheck-nav-toggle__arrow_right';
+    }
+
+    /**
+     * @description Accessible label and tooltip for the navigation menu toggle button
+     * @returns {string}
+     * @public
+     */
+    get toggleNavigationMenuLabel() {
+        return this.isNavigationMenuVisible ? 'Hide navigation menu' : 'Show navigation menu';
+    }
+
+    /**
      * @description Internal properties without LWC reactivity
      * @property {object} api - The Org Check API instance
      * @property {boolean} hasInitialized - This flag prevents double initialization of the API + UI flow
@@ -204,8 +308,8 @@ export default class OrgcheckApp extends LightningElement {
      * @property {Element} modal - Modal component
      * @property {Element} filters - Global filter component
      * @property {object[]} initialNavigationMenuItems - Initial navigation menu items
-     * @property {Map<string, { title: string, lastAlias: string, data: any, action: function, recipe: string, refreshButtonVisible: boolean, onlyIf: function }>} appNavItemsByKey - Navigation items by key for quick access when navigating to a page
-     * @property {function} _handleKeyDown - Bound function for handling keydown events
+     * @property {Map<string, { title: string, lastAlias: string, data: object, action: (api: object) => undefined, recipe: string, refreshButtonVisible: boolean, onlyIf: (that: OrgcheckApp) => boolean }>} appNavItemsByKey - Navigation items by key for quick access when navigating to a page
+     * @property {(event: KeyboardEvent) => void} _handleKeyDown - Bound function for handling keydown events
      */
     _private_properties = {
         api: undefined,
@@ -378,7 +482,7 @@ export default class OrgcheckApp extends LightningElement {
             try {
                 // Get the version of Org Check because we want to display it in the headers
                 this._private_properties.spinner?.sectionLog(SECTION_04, `Get the version of Org Check...`);
-                this.orgCheckVersion = this._private_properties.api?.version;
+                this.orgCheckVersion = this._private_properties.api?.version ?? '';
                 // Get the Salesforce API version we are using because we want to display it in the headers
                 this._private_properties.spinner?.sectionLog(SECTION_04, `Get the Salesforce API version used that Org Check is using...`);
                 this.salesforceApiVersion = this._private_properties.api?.salesforceApiVersion;
@@ -437,7 +541,7 @@ export default class OrgcheckApp extends LightningElement {
                 title: 'Home',
                 items: { 
                     WELCOME:       { key: '01', refreshButtonVisible: false, title: '👋​ Welcome!' },
-                    CACHE:         { key: '02', refreshButtonVisible: false, data: 'cacheitems', action: (api) => api.listCacheItems(), title: '🧹 Cache' },
+                    CACHE:         { key: '02', refreshButtonVisible: false, data: 'cacheitems', action: (thatApi) => thatApi.listCacheItems(false).map((item) => ({ ...item, renderKey: `${item.name}-${Date.now()}` })), title: '🧹 Cache' },
                     HELP:          { key: '03', refreshButtonVisible: false, data: 'scorerules', recipe: Recipes.SCORE_RULES }
                 }
             },
@@ -468,6 +572,7 @@ export default class OrgcheckApp extends LightningElement {
                 title: '👮 Security and Access',
                 items: { 
                     USERS:          { key: '0D', data: 'internalactiveusers', recipe: Recipes.INTERNAL_ACTIVE_USERS },
+                    EXT_USERS:      { key: '33', data: 'externalactiveusers', recipe: Recipes.EXTERNAL_ACTIVE_RISKY_USERS },
                     PROFILES:       { key: '0E', data: 'profiles', recipe: Recipes.PROFILES },
                     PSETS:          { key: '0F', data: 'permissionsets', recipe: Recipes.PERMISSION_SETS },
                     PSLS:           { key: '10', data: 'permissionsetlicenses', recipe: Recipes.PERMISSION_SET_LICENSES },
@@ -484,7 +589,7 @@ export default class OrgcheckApp extends LightningElement {
                 key: 'E', 
                 title: '🐇 Boxes',
                 items: { 
-                    ROLES_GRAPH:   { key: '17', data: 'userrolestree', action: async (api) => await api.getRolesAsTree(), title: '🐙 Internal Role Explorer' },
+                    ROLES_GRAPH:   { key: '17', data: 'userrolestree', action: async (thatApi) => thatApi.getRolesAsTree(), title: '🐙 Internal Role Explorer' },
                     ROLES:         { key: '18', data: 'userroles', recipe: Recipes.USER_ROLES },
                     PGS:           { key: '19', data: 'publicgroups', recipe: Recipes.PUBLIC_GROUPS },
                     QUEUES:        { key: '1A', data: 'queues', recipe: Recipes.QUEUES },
@@ -592,21 +697,6 @@ export default class OrgcheckApp extends LightningElement {
      * @type {boolean}
      */ 
     isObjectSpecified;
-
-    // ----------------------------------------------------------------------------------------------------------------
-    // ----------------------------------------------------------------------------------------------------------------
-    // Some other getter for the UI
-    // ----------------------------------------------------------------------------------------------------------------
-    // ----------------------------------------------------------------------------------------------------------------
-
-    /**
-     * @description Do we show the "Apex Uncompiled" button in the Apex tab (depends on the size of apexUncompiledTableData)
-     * @type {boolean}
-     * @public
-     */ 
-    get isThereAnyApexUncompiled() {
-        return this.tabs.selectedSubTab === this._private_properties.appNavigation.CODE.items.UNCOMPILEDS.key && this.apexUncompiledTableData?.length > 0 || false;
-    }
 
     // ----------------------------------------------------------------------------------------------------------------
     // ----------------------------------------------------------------------------------------------------------------
@@ -876,6 +966,14 @@ export default class OrgcheckApp extends LightningElement {
     }
 
     /**
+     * @description Toggle visibility of the left navigation menu
+     * @public
+     */
+    handleToggleNavigationMenu() {
+        this.isNavigationMenuVisible = !this.isNavigationMenuVisible;
+    }
+
+    /**
      * @description Event called when the user search something in the navigation menu on the left. We filter the 
      *              menu with the search term entered.
      * @param {Event} event - The event information
@@ -1108,9 +1206,9 @@ export default class OrgcheckApp extends LightningElement {
             /** @type {Map<string, string>} */;
             const apexClassNamesById = new Map();
             this._private_properties.spinner?.sectionLog(LOG_SECTION, 'Processing...');
-            this.data?.apexuncompiled?.slice(0, 25).forEach(c => {
-                const classId = c.id.substring(0, 15);
-                const className = c.name;
+            this.data?.apexuncompiled?.slice(0, 25).forEach(clss => {
+                const classId = clss.id.substring(0, 15);
+                const className = clss.name;
                 this._private_properties.spinner?.sectionLog(`${LOG_SECTION}-${classId}`, `Asking to recompile class: ${className}`);
                 apexClassNamesById.set(classId, className);
             });
@@ -1219,10 +1317,7 @@ export default class OrgcheckApp extends LightningElement {
      * @returns {string} The inner HTML to display in the role box
      * @public
      */
-    roleBoxInnerHtmlDecorator = (depth, data) => {
-        if (depth === 0) return `<center><b>Role Hierarchy</b></center>`;
-        return `<center><b>${ESCAPE_DATA(data.record.name)}</b><br />${ESCAPE_DATA(data.record.apiname)}</center>`;
-    }
+    roleBoxInnerHtmlDecorator = buildRoleBoxInnerHtml;
 
     /** 
      * @description OnClick handler when clikcing in a role box
@@ -1231,35 +1326,54 @@ export default class OrgcheckApp extends LightningElement {
      * @public
      */ 
     roleBoxOnClickDecorator = (depth, data) => {
-        if (depth === 0) return;
-        let htmlContent = `Role Name: <b>${ESCAPE_DATA(data.record.name)}</b><br />`;
-        htmlContent += `Salesforce Id: <b>${ESCAPE_DATA(data.record.id)}</b><br />`;
-        htmlContent += `Developer Name: <b>${ESCAPE_DATA(data.record.apiname)}</b><br />`;
-        htmlContent += '<br />';
-        htmlContent += `Level in hierarchy: <b>${depth}</b><br />`;
-        htmlContent += '<br />';
-        htmlContent += `This role has ${data.record.activeMembersCount} active user(s)<br /><ul>`;
-        data.record.activeMemberRefs?.forEach(activeMember => { htmlContent += `<li>${ESCAPE_DATA(activeMember.name)}</li>`; });
-        htmlContent += '</ul><br />';
-        if (data.record.parentRef) {
-            htmlContent += `Parent Role Name: <b>${ESCAPE_DATA(data.record.parentRef.name)}</b><br />`;
-            htmlContent += `Parent Salesforce Id: <b>${ESCAPE_DATA(data.record.parentRef.id)}</b><br />`;
-            htmlContent += `Parent Developer Name: <b>${ESCAPE_DATA(data.record.parentRef.apiname)}</b><br />`;
-        } else {
-            htmlContent += 'No parent';
-        }
-        this._private_properties.modal?.open(`Details for role ${data.record.name}`, htmlContent);
+        const htmlContent = buildRoleBoxOnClickHtml(depth, data);
+        if (htmlContent) this._private_properties.modal?.open(`Details for role ${data.record.name}`, htmlContent);
+    }
+
+    // ----------------------------------------------------------------------------------------------------------------
+    // ----------------------------------------------------------------------------------------------------------------
+    // Object Documentation general information getters
+    // ----------------------------------------------------------------------------------------------------------------
+    // ----------------------------------------------------------------------------------------------------------------
+
+    /**
+     * @description Title of the currently selected object (Singular Label and API Name)
+     * @returns {string} Title of the object
+     * @public
+     */
+    get objectTitle() {
+        const form = this.tableData?.object?.generalInformation;
+        if (!form?.definition?.fields || !form?.data) return '';
+        const getVal = (prop) => {
+            const idx = form.definition.fields.findIndex((f) => f?.data?.value === prop);
+            if (idx < 0) return '';
+            return form.data[idx]?.decoration ?? form.data[idx]?.data ?? '';
+        };
+        const label = getVal('label');
+        const apiname = getVal('apiname');
+        return label || apiname ? `${label} (${apiname})` : '';
+    }
+
+    /**
+     * @description List of general information fields for the currently selected object
+     * @returns {Array<object>} List of fields ready for display
+     * @public
+     */
+    get objectGeneralInformationFields() {
+        const form = this.tableData?.object?.generalInformation;
+        if (!form?.definition?.fields || !form?.data) return [];
+        return form.definition.fields.map((field, index) => {
+            const decorated = form.data[index] ?? {};
+            const hasDecoration = decorated.decoration !== undefined && decorated.decoration !== null;
+            return {
+                key: `${field.label}-${index}`,
+                label: field.label,
+                value: hasDecoration ? decorated.decoration : decorated.data,
+                isBoolean: !hasDecoration && decorated.typeofboolean === true,
+                isNumeric: !hasDecoration && decorated.typeofnumeric === true,
+                isDatetime: !hasDecoration && decorated.typeofdatetime === true,
+                isText: hasDecoration || (!decorated.typeofboolean && !decorated.typeofnumeric && !decorated.typeofdatetime)
+            };
+        });
     }
 }
-
-const a = 'ArrowUp', b = 'ArrowDown';
-const __orgcheck__Get = () => {
-    return (typeof window !== 'undefined' ? window?.orgcheck : globalThis?.orgcheck ?? null)
-}
-const c = 'ArrowLeft', d = 'ArrowRight';
-const getRuleById = (id) => {
-    const method = __orgcheck__Get()?.Rules?.get;
-    if (method) return method(id);
-    return undefined;
-}
-const ANY = '*', z = [a, a, b, b, c, d, c, d, 'b', 'a'], EMPTY = '';

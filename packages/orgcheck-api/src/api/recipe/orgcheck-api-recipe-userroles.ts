@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { MediumProcessor } from 'src/api/core/orgcheck-api-processor';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
@@ -53,8 +54,8 @@ export class RecipeUserRoles implements ServedRecipe<SfdcUserRole[], Table> {
         const users = ingredients.get(DatasetAliases.INTERNALACTIVEUSERS) as Map<string, SfdcUser>;
 
         // Checking data
-        if (!userRoles) throw new Error(`RecipeUserRoles: Data from dataset alias 'USERROLES' was undefined.`);
-        if (!users) throw new Error(`RecipeUserRoles: Data from dataset alias 'USERS' was undefined.`);
+        if (!userRoles) throw new Error(`RecipeUserRoles: Data from 🔖 dataset 'USERROLES' was undefined.`);
+        if (!users) throw new Error(`RecipeUserRoles: Data from 🔖 dataset 'USERS' was undefined.`);
 
         // Augment data
         await MediumProcessor.forEach(userRoles, async (userRole: SfdcUserRole) => {

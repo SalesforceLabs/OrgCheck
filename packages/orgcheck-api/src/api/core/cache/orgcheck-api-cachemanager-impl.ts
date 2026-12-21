@@ -5,7 +5,7 @@ import { StorageIntf } from 'src/api/core/cache/orgcheck-api-storage';
 import { DataAliases } from 'src/api/core/data/orgcheck-api-data-aliases';
 import { LoggerUtil } from '../logger/orgcheck-api-loggerutil';
 
-enum TYPE {
+enum DATA_CACHE_TYPE {
     MAP = 'map',
     ARRAY = 'array',
     OBJECT = 'object'
@@ -65,12 +65,12 @@ export class DataCacheManager implements DataCacheManagerIntf {
             this._storage.removeItem(metadataPhysicalKey);
             return null;
         }
-        // Make sure the metadata is up to date with the data
-        metadataEntry.length = dataEntry.content?.length ?? 0;
+        // Make sure the metadata is up to date with the data (a plain object has no length, it always counts as one item)
+        metadataEntry.length = metadataEntry.type === DATA_CACHE_TYPE.OBJECT ? 1 : (dataEntry.content?.length ?? 0);
         // ... and is saved encrypted!
         this._setItemToCache(metadataPhysicalKey, JSON.stringify(metadataEntry));
         // if the data is a map
-        if (metadataEntry.type === TYPE.MAP) {
+        if (metadataEntry.type === DATA_CACHE_TYPE.MAP) {
             try {
                 // create the map from the data (double array structure)
                 return new Map(dataEntry.content as [unknown, unknown][]);
@@ -102,11 +102,11 @@ export class DataCacheManager implements DataCacheManagerIntf {
         } else {
             const now = Date.now();
             const metadataEntry: MetadataItemInCache = value instanceof Map ? {
-                type: TYPE.MAP, length: value.size, created: now
+                type: DATA_CACHE_TYPE.MAP, length: value.size, created: now
             } : ( Array.isArray(value) ? {
-                type: TYPE.ARRAY, length: value?.length, created: now
+                type: DATA_CACHE_TYPE.ARRAY, length: value?.length, created: now
             } : {
-                type: TYPE.OBJECT, length: 1, created: now
+                type: DATA_CACHE_TYPE.OBJECT, length: 1, created: now
             });
             const dataEntry: DataItemInCache = value instanceof Map ? {
                 content: LoggerUtil.MapToArraysWithoutRef(value) as unknown[], created: now
@@ -141,9 +141,9 @@ export class DataCacheManager implements DataCacheManagerIntf {
                         dataType: DataAliases.CacheItem,
                         name: name, 
                         isEmpty: entry.length === 0, 
-                        isMap: entry.type === TYPE.MAP, 
-                        isArray: entry.type === TYPE.ARRAY, 
-                        isObject: entry.type === TYPE.OBJECT, 
+                        isMap: entry.type === DATA_CACHE_TYPE.MAP, 
+                        isArray: entry.type === DATA_CACHE_TYPE.ARRAY, 
+                        isObject: entry.type === DATA_CACHE_TYPE.OBJECT, 
                         length: entry.length, 
                         created: entry.created ? new Date(entry.created).toLocaleString() : '' 
                     };    

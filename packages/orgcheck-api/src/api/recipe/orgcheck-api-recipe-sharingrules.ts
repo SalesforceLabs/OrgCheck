@@ -1,5 +1,6 @@
 import { ServedRecipe } from 'src/api/core/recipe/orgcheck-api-recipe';
-import { ExportedTable, Table } from 'src/ui/table/orgcheck-ui-table';
+import { Table } from 'src/ui/table/orgcheck-ui-table';
+import { ExportedTable } from 'src/ui/exporter/orgcheck-ui-exporter';
 import { TableFactory } from 'src/ui/table/orgcheck-ui-table-factory';
 import { DatasetRunInformation } from 'src/api/core/dataset/orgcheck-api-dataset-runinformation';
 import { DatasetAliases } from 'src/api/core/dataset/orgcheck-api-datasets-aliases';
@@ -46,7 +47,7 @@ export class RecipeSharingRules implements ServedRecipe<SfdcSharingRule[], Table
     public async mix(ingredients: Map<string, unknown>): Promise<SfdcSharingRule[]> {
 
         const sharingRules = ingredients.get(DatasetAliases.SHARINGRULES) as Map<string, SfdcSharingRule>;
-        if (!sharingRules) throw new Error(`RecipeSharingRules: Data from dataset alias 'SHARINGRULES' was undefined.`);
+        if (!sharingRules) throw new Error(`RecipeSharingRules: Data from 🔖 dataset 'SHARINGRULES' was undefined.`);
 
         return Array.from(sharingRules.values());
     }

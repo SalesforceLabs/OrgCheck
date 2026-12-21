@@ -76,7 +76,7 @@ POST /tooling/composite
 [ 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -85,7 +85,7 @@ POST /tooling/composite
    }, 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -125,7 +125,7 @@ POST /tooling/composite
 [ 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -134,7 +134,7 @@ POST /tooling/composite
    }, 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -239,10 +239,13 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-customfields
 
 #### Query on CustomField
 ```
-SELECT Id, EntityDefinition.QualifiedApiName, EntityDefinition.IsCustomSetting,
-   EntityDefinition.KeyPrefix 
+SELECT Id, ManageableState, EntityDefinition.QualifiedApiName,
+   EntityDefinition.IsCustomSetting, EntityDefinition.KeyPrefix 
 FROM CustomField 
-WHERE ManageableState IN ('installedEditable', 'unmanaged')
+```
+When a specific object is selected, the following clause is added:
+```
+WHERE EntityDefinition.QualifiedApiName = '<object_api_name>'
 ```
 
 ### Tooling Composite + Tooling SOQL
@@ -256,7 +259,7 @@ POST /tooling/composite
 [ 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -265,7 +268,7 @@ POST /tooling/composite
    }, 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -286,9 +289,9 @@ Below is an example of such a composite query (version and id in `url` will vary
 ```
 POST /tooling/composite
 [ 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/CustomField/xyz000000000001' }, 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/CustomField/xyz000000000002' }, 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/CustomField/xyz000000000003' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/CustomField/xyz000000000001' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/CustomField/xyz000000000002' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/CustomField/xyz000000000003' }, 
     ...
 ]
 ```
@@ -304,9 +307,8 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-customlabels
 #### Query on ExternalString
 ```
 SELECT Id, Name, NamespacePrefix, Category, IsProtected, Language, MasterLabel, 
-   Value, CreatedDate, LastModifiedDate
+   Value, CreatedDate, LastModifiedDate, ManageableState
 FROM ExternalString
-WHERE ManageableState IN ('installedEditable', 'unmanaged')
 ```
 
 ### Tooling Composite + Tooling SOQL
@@ -321,7 +323,7 @@ POST /tooling/composite
 [ 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -330,7 +332,7 @@ POST /tooling/composite
    }, 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -352,9 +354,8 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-customtabs.t
 #### Query on CustomTab
 ```
 SELECT Id, DeveloperName, Type, Url, CreatedDate, Description, 
-       LastModifiedDate, NamespacePrefix
+       LastModifiedDate, NamespacePrefix, ManageableState
 FROM CustomTab
-WHERE ManageableState IN ('installedEditable', 'unmanaged')
 ```
 
 ### Tooling Composite + Tooling SOQL
@@ -369,7 +370,7 @@ POST /tooling/composite
 [ 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -378,7 +379,7 @@ POST /tooling/composite
    }, 
    { 
       method: 'GET', 
-      url: '/services/data/v60.0/tooling/query?q=SELECT+MetadataComponentId,
+      url: '/services/data/v66.0/tooling/query?q=SELECT+MetadataComponentId,
             +MetadataComponentName,+MetadataComponentType,+RefMetadataComponentId,
             +RefMetadataComponentName,+RefMetadataComponentType+FROM
             +MetadataComponentDependency+WHERE+RefMetadataComponentId+IN
@@ -400,7 +401,7 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-dashboards.t
 #### Query on Dashboard
 ```
 SELECT Id, FolderName, FolderId, Title, DeveloperName, NamespacePrefix, 
-       Description, CreatedDate, LastModifiedDate, 
+       Description, CreatedById, CreatedDate, LastModifiedDate, 
        Type, LastViewedDate, LastReferencedDate, 
        DashboardResultRefreshedDate
 FROM Dashboard
@@ -482,9 +483,9 @@ Below is an example of such a composite query (version and id in `url` will vary
 ```
 POST /tooling/composite
 [ 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Flow/xyz000000000001' }, 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Flow/xyz000000000002' }, 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Flow/xyz000000000003' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Flow/xyz000000000001' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Flow/xyz000000000002' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Flow/xyz000000000003' }, 
     ...
 ]
 ```
@@ -517,6 +518,47 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-homepagecomp
 SELECT Id, Name, Body, CreatedDate, LastModifiedDate, NamespacePrefix 
 FROM Homepagecomponent 
 WHERE ManageableState IN ('installedEditable', 'unmanaged')
+```
+
+---
+
+
+## Queries performed by the External Active Users dataset
+Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-externalactiveusers.ts](https://github.com/SalesforceLabs/OrgCheck/blob/main/packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-externalactiveusers.ts)
+
+### SOQL Queries
+
+#### Query on User
+```
+SELECT Id, Name, ProfileId, UserType, LastLoginDate, LastPasswordChangeDate, 
+   NumberOfFailedLogins, UserPreferencesUserDebugModePref 
+FROM User 
+WHERE IsActive = true 
+AND ContactId != NULL 
+AND Profile.Id != NULL
+```
+
+#### Query on PermissionSetAssignment
+```
+SELECT Id, AssigneeId, PermissionSetId, PermissionSet.IsOwnedByProfile 
+FROM PermissionSetAssignment 
+WHERE Assignee.IsActive = true 
+AND Assignee.ContactId != NULL 
+AND Assignee.Profile.Id != NULL
+```
+
+#### Query on ObjectPermissions
+```
+SELECT Id, SobjectType, ParentId, Parent.Label, Parent.IsOwnedByProfile, Parent.Profile.Name, 
+   PermissionsViewAllRecords, PermissionsModifyAllRecords 
+FROM ObjectPermissions 
+WHERE (PermissionsViewAllRecords = true OR PermissionsModifyAllRecords = true) 
+AND ParentId IN (
+   SELECT PermissionSetId 
+   FROM PermissionSetAssignment 
+   WHERE Assignee.IsActive = true 
+   AND Assignee.ContactId != NULL
+)
 ```
 
 ---
@@ -600,9 +642,8 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-lightningpag
 #### Query on FlexiPage
 ```
 SELECT Id, MasterLabel, EntityDefinition.QualifiedApiName, Type, 
-   NamespacePrefix, Description, CreatedDate, LastModifiedDate 
+   NamespacePrefix, Description, ManageableState, CreatedDate, LastModifiedDate 
 FROM FlexiPage 
-WHERE ManageableState IN ('installedEditable', 'unmanaged')
 ```
 
 ---
@@ -633,7 +674,7 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-object.ts](h
 ```
 SELECT Id, DurableId, DeveloperName, Description, NamespacePrefix, 
    ExternalSharingModel, InternalSharingModel, 
-   (SELECT Id FROM ApexTriggers), 
+   (SELECT Id, Status FROM ApexTriggers), 
    (SELECT Id, MasterLabel, Description FROM FieldSets), 
    (SELECT Id, Name, LayoutType FROM Layouts), 
    (SELECT DurableId, Label, Max, Remaining, Type FROM Limits), 
@@ -720,16 +761,16 @@ GROUP BY TableEnumOrId
 
 #### Query on ValidationRule
 ```
-SELECT EntityDefinitionId, COUNT(Id) NbValidationRules 
+SELECT EntityDefinitionId, Active, COUNT(Id) NbValidationRules 
 FROM ValidationRule 
-GROUP BY EntityDefinitionId
+GROUP BY EntityDefinitionId, Active
 ```
 
 #### Query on ApexTrigger
 ```
-SELECT EntityDefinitionId, COUNT(Id) NbTriggers 
+SELECT EntityDefinitionId, Status, COUNT(Id) NbTriggers 
 FROM ApexTrigger 
-GROUP BY EntityDefinitionId
+GROUP BY EntityDefinitionId, Status
 ```
 
 #### Query on EntityDefinition Limits
@@ -966,9 +1007,9 @@ Below is an example of such a composite query (version and id in `url` will vary
 ```
 POST /tooling/composite
 [ 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Profile/xyz000000000001' }, 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Profile/xyz000000000002' }, 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Profile/xyz000000000003' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Profile/xyz000000000001' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Profile/xyz000000000002' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Profile/xyz000000000003' }, 
     ...
 ]
 ```
@@ -994,18 +1035,28 @@ ORDER BY ProfileId
 
 #### Query on ObjectPermissions
 ```
-SELECT Parent.ProfileId, COUNT(SobjectType) CountObject 
-FROM ObjectPermissions 
-WHERE Parent.IsOwnedByProfile = TRUE 
-GROUP BY Parent.ProfileId 
+SELECT Parent.ProfileId, COUNT(SobjectType) CountObject
+FROM ObjectPermissions
+WHERE Parent.IsOwnedByProfile = TRUE
+GROUP BY Parent.ProfileId
+```
+
+#### Query on ObjectPermissions (writable)
+```
+SELECT Parent.ProfileId, COUNT(SobjectType) CountWritableObject
+FROM ObjectPermissions
+WHERE Parent.IsOwnedByProfile = TRUE
+AND (PermissionsCreate = TRUE OR PermissionsEdit = TRUE
+OR PermissionsDelete = TRUE OR PermissionsModifyAllRecords = TRUE)
+GROUP BY Parent.ProfileId
 ```
 
 #### Query on FieldPermissions
 ```
-SELECT Parent.ProfileId, COUNT(Field) CountField 
-FROM FieldPermissions 
-WHERE Parent.IsOwnedByProfile = TRUE 
-GROUP BY Parent.ProfileId 
+SELECT Parent.ProfileId, COUNT(Field) CountField
+FROM FieldPermissions
+WHERE Parent.IsOwnedByProfile = TRUE
+GROUP BY Parent.ProfileId
 ```
 
 #### Query on PermissionSetAssignment
@@ -1045,9 +1096,9 @@ Below is an example of such a composite query (version and id in `url` will vary
 ```
 POST /tooling/composite
 [ 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Profile/xyz000000000001' }, 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Profile/xyz000000000002' }, 
-    { method: 'GET', url: '/services/data/v60.0/tooling/sobjects/Profile/xyz000000000003' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Profile/xyz000000000001' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Profile/xyz000000000002' }, 
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/Profile/xyz000000000003' }, 
     ...
 ]
 ```
@@ -1078,7 +1129,7 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-reports.ts](
 #### Query on Report
 ```
 SELECT Id, Description, DeveloperName, FolderName, Format, Name, 
-   NamespacePrefix, CreatedDate, LastModifiedDate, LastRunDate, 
+   NamespacePrefix, CreatedById, CreatedDate, LastModifiedDate, LastRunDate, 
    LastViewedDate, LastReferencedDate 
 FROM Report
 ```
@@ -1173,7 +1224,8 @@ Source: [packages/orgcheck-api/src/api/dataset/orgcheck-api-dataset-weblinks.ts]
 
 #### Query on WebLink
 ```
-SELECT Id, Name, NamespacePrefix, Description, CreatedDate, LastModifiedDate 
+SELECT Id, Name, Url, LinkType, OpenType, Description, CreatedDate, 
+   LastModifiedDate, NamespacePrefix, ManageableState, EntityDefinition.DurableId
 FROM WebLink
 ```
 
@@ -1201,9 +1253,9 @@ Below is an example of such a composite query (version and id in `url` will vary
 ```
 POST /tooling/composite
 [
-    { method: 'GET', url: '/services/data/v64.0/tooling/sobjects/WorkflowRule/xyz000000000001' },
-    { method: 'GET', url: '/services/data/v64.0/tooling/sobjects/WorkflowRule/xyz000000000002' },
-    { method: 'GET', url: '/services/data/v64.0/tooling/sobjects/WorkflowRule/xyz000000000003' },
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/WorkflowRule/xyz000000000001' },
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/WorkflowRule/xyz000000000002' },
+    { method: 'GET', url: '/services/data/v66.0/tooling/sobjects/WorkflowRule/xyz000000000003' },
     ...
 ]
 ```

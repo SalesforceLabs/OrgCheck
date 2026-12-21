@@ -16,6 +16,7 @@ export enum RecipeAliases {
     DASHBOARDS = 'dashboards',
     DOCUMENTS = 'documents',
     EMAIL_TEMPLATES = 'email-templates',
+    EXTERNAL_ACTIVE_RISKY_USERS = 'external-active-risky-users',
     FIELD_PERMISSIONS = 'field-permissions',
     FLOWS = 'flows',
     GLOBAL_VIEW = 'global-view',
