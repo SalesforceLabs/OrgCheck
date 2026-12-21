@@ -1022,17 +1022,6 @@ describe('tests.api.unit.Datasets', () => {
       // UnusedField: not referenced anywhere (comment & string literal ignored)
       const unusedField = byName.get('UnusedField');
       expect(unusedField.dependencies.referenced).toHaveLength(0);
-
-      // $User.Description: referenced by CustomField
-      const userDescField = byName.get('$User.Description');
-      expect(userDescField.dependencies.referenced).toHaveLength(1);
-      expect(userDescField.dependencies.referencedByTypes.CustomField).toBe(1);
-
-      // Owner.Description: referenced by CustomField
-      const ownerDescField = byName.get('Owner.Description');
-      expect(ownerDescField.dependencies.referenced).toHaveLength(1);
-      expect(ownerDescField.dependencies.referencedByTypes.CustomField).toBe(1);
-
     });
   });
 

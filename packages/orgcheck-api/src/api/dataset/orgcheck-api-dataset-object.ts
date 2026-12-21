@@ -16,7 +16,7 @@ import { SimpleLoggerIntf } from 'src/api/core/logger/orgcheck-api-logger';
 import { CodeScanner } from 'src/api/core/orgcheck-api-codescanner';
 import { OrgCheckGlobalParameter } from 'src/api/core/orgcheck-api-globalparameter';
 import { DataDependencies } from 'src/api/core/data/orgcheck-api-data-dependencies';
-import { SfdcMetadataFlexiPage, SfdcMetadataPageLayout } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatafromtooling';
+import { SfdcMetadataCustomField, SfdcMetadataFlexiPage, SfdcMetadataPageLayout } from 'src/api/core/salesforce/orgcheck-api-salesforce-metadatafromtooling';
 
 export class DatasetObject implements Dataset {
 
@@ -235,18 +235,23 @@ export class DatasetObject implements Dataset {
         const nbInactiveValidationRules = validationRules.length - nbActiveValidationRules;
 
         // ---------------------------------------------------------------------
-        // Build standard field dependencies (only layouts and flexipages)
+        // Build standard field dependencies (layouts, flexipages, and custom formula fields)
         // ---------------------------------------------------------------------
         const standardFieldsDependencies: DataDependencies = { items: new Map(), relationships: [], errors: [] };
-        logger?.log(`Reading metadata for ${layoutIds.length} layouts and ${flexiPages.length} flexipages to compute standard field dependencies...`);
-        const [ layoutMetadataRecords, flexiPageMetadataRecords ] = await Promise.all([
+        logger?.log(`Reading metadata for ${layoutIds.length} layouts, ${flexiPageIds.length} flexipages, and ${customFieldIds.length} custom fields to compute standard field dependencies...`);
+        const [ layoutMetadataRecords, flexiPageMetadataRecords, customFieldMetadataRecords ] = await Promise.all([
             sfdcManager.readMetadataAtScale('Layout', layoutIds, '*', logger),
-            sfdcManager.readMetadataAtScale('FlexiPage', flexiPageIds, '*', logger)
+            sfdcManager.readMetadataAtScale('FlexiPage', flexiPageIds, '*', logger),
+            sfdcManager.readMetadataAtScale('CustomField', customFieldIds, '*', logger)
         ]);
+        const seenRelationships = new Set<string>();
         const addStandardFieldReference = (fieldApiName: string | undefined, refId: string, refName: string, refType: string, refUrl: string) => {
             if (!fieldApiName || !refId) return;
             const fieldInformation = standardFieldsMapper.get(fieldApiName.toLowerCase());
             if (!fieldInformation) return;
+            const relationshipKey = `${refId}:${fieldInformation.id}`;
+            if (seenRelationships.has(relationshipKey)) return;
+            seenRelationships.add(relationshipKey);
             if (!standardFieldsDependencies.items.has(refId)) {
                 standardFieldsDependencies.items.set(refId, { id: refId, name: refName, type: refType, url: refUrl });
             }
@@ -259,7 +264,6 @@ export class DatasetObject implements Dataset {
                 const layoutId = sfdcManager.caseSafeId(record.Id as string);
                 const layoutName = (record.Name as string);
                 const layoutUrl = sfdcManager.setupUrl(layoutId, SalesforceMetadataTypes.PAGE_LAYOUT, entity.DurableId as string);
-                // For metadata structure on PageLayout see https://developer.salesforce.com/docs/platform/api-metadata/references/meta-types/metadata-layout.html
                 const metadata = record.Metadata as SfdcMetadataPageLayout;
                 metadata?.layoutSections?.forEach((section) => {
                     section?.layoutColumns?.forEach((column) => {
@@ -303,7 +307,23 @@ export class DatasetObject implements Dataset {
                 });
             });
         });
-        console.log('standardFieldsDependencies:', JSON.stringify(standardFieldsDependencies, null, 2));
+        // 3. Custom Formula Fields
+        await MediumProcessor.forEach(
+            customFieldMetadataRecords,
+            (record: Record<string, unknown>) => {
+                const fieldId = sfdcManager.caseSafeId(record.Id as string);
+                const fieldName = record.DeveloperName as string;
+                const fieldUrl = sfdcManager.setupUrl(fieldId, SalesforceMetadataTypes.CUSTOM_FIELD, entity.DurableId as string, sobjectType);
+                const metadata = record.Metadata as SfdcMetadataCustomField;
+                if (metadata?.formula) {
+                    const formulaWithoutComments = CodeScanner.RemoveCommentsFromFormula(metadata.formula);
+                    const tokens = CodeScanner.FindTokensFromFormula(formulaWithoutComments);
+                    tokens.forEach((token) => {
+                        addStandardFieldReference(token, fieldId, fieldName, SalesforceMetadataTypes.CUSTOM_FIELD, fieldUrl);
+                    });
+                }
+            }
+        );
 
         const standardSystemIndexedDateFields: string[] = [];
         const standardFields: SfdcField[] = await MediumProcessor.map(
