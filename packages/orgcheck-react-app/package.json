@@ -33,7 +33,7 @@
   "dependencies": {
     "@orgcheck/api": "9.0.0",
     "@salesforce-ux/design-system-2": "^2.264.2",
-    "@salesforce/platform-sdk": "^10.24.0",
+    "@salesforce/platform-sdk": "^13.4.0",
     "@salesforce/ui-bundle": "^10.24.0",
     "@tailwindcss/vite": "^4.1.17",
     "class-variance-authority": "^0.7.1",
