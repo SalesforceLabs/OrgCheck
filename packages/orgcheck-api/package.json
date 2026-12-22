@@ -24,7 +24,7 @@
         "eslint": "^10.11.0",
         "fflate": "^0.8.2",
         "jest": "^30.2.0",
-        "rollup": "^4.57.1",
+        "rollup": "^5.0.4",
         "rollup-plugin-dts": "^6.5.1",
         "rollup-plugin-esbuild": "^6.2.1",
         "rollup-plugin-typescript2": "^0.37.0",
