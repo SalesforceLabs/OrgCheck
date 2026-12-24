@@ -7119,101 +7119,59 @@
   resolved "https://registry.npmjs.org/@rtsao/scc/-/scc-1.1.0.tgz"
   integrity sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==
 
-"@sa11y/assert@8.0.27":
-  version "8.0.27"
-  resolved "https://registry.npmjs.org/@sa11y/assert/-/assert-8.0.27.tgz"
-  integrity sha512-tLz5JgVaSq+0hTtcUUBod3RCsRVpjBlsJZ5HYwbw7UOFhGwIcQLINpRSKDEqEjLLcc8RdTA9763Td2fBBSv3mQ==
+"@sa11y/assert@8.4.1":
+  version "8.4.1"
+  resolved "https://registry.yarnpkg.com/@sa11y/assert/-/assert-8.4.1.tgz#9e4c799f06e8198017f9f1c914ee018979ef3885"
+  integrity sha512-NUYuSbBrlb5FXL3Td8M1e2bLoh+5lR2sIxCsuE2FJBz1TTG58ctKK5T+X5/uq9N0uIOvJabwj4jhDdtNYmo8yg==
   dependencies:
-    "@sa11y/common" "8.0.27"
-    "@sa11y/format" "8.0.27"
-    "@sa11y/preset-rules" "8.0.27"
-    axe-core "4.11.1"
+    "@sa11y/common" "8.4.1"
+    "@sa11y/format" "8.4.1"
+    "@sa11y/preset-rules" "8.4.1"
+    axe-core "4.14.0"
 
-"@sa11y/assert@8.1.1":
-  version "8.1.1"
-  resolved "https://registry.npmjs.org/@sa11y/assert/-/assert-8.1.1.tgz#77b05ba064d471e64cb7ddac3107cc1b53c75338"
-  integrity sha512-f3X9lEybqnhs/SvW2h+5BfqVYO9KmEEr9Jshfrv+B8ZV0xcFpQX11QFZRhgiD5FSzWkvRH+KG81s81C0o2vbQQ==
+"@sa11y/common@8.4.1":
+  version "8.4.1"
+  resolved "https://registry.yarnpkg.com/@sa11y/common/-/common-8.4.1.tgz#75c7176f95f5b15d9892693eeec13dd6f35ff340"
+  integrity sha512-2INPnrIE6ryC/mRq0k3AELH4fzKDEPhwaiQfXc6UU1THrLTR1pyeIeShNNE4hoSlLn+UR86NLKSqdEGa/cgHEg==
   dependencies:
-    "@sa11y/common" "8.1.1"
-    "@sa11y/format" "8.1.1"
-    "@sa11y/preset-rules" "8.1.1"
-    axe-core "4.11.1"
+    axe-core "4.14.0"
 
-"@sa11y/common@8.0.27":
-  version "8.0.27"
-  resolved "https://registry.npmjs.org/@sa11y/common/-/common-8.0.27.tgz"
-  integrity sha512-O4zJ+424t1rcaGLEQ79NUwORkRc1whdO9EE5YA+Dr4/OpIROXCG9riTXHHVMpXzD6nK5oL1fE3ZSKMi5VEtoDg==
+"@sa11y/format@8.4.1":
+  version "8.4.1"
+  resolved "https://registry.yarnpkg.com/@sa11y/format/-/format-8.4.1.tgz#823fcfc05bd6dd95c1fb31c26ec63f8d3c3565ee"
+  integrity sha512-+3ghKYSU5py5n0t3b/2rwimPVy2woxZj6MKpIkV2apMxc+vJ/YQh5GtKyWdK7Dx6zJch3zVxqcbcwOYc3kn7YQ==
   dependencies:
-    axe-core "4.11.1"
-
-"@sa11y/common@8.1.1":
-  version "8.1.1"
-  resolved "https://registry.npmjs.org/@sa11y/common/-/common-8.1.1.tgz#ef0a45f7b43a96bc2531cd36e33b14784e5c1c4a"
-  integrity sha512-Liy/hSiRMHXlsDzm0KWmJmZHwB3oTgOyXPBcVvCFTCdnBkXr2os+sF6mY1ZLjbvHfxJBzJR2hGLw+CCo2Wbcpg==
-  dependencies:
-    axe-core "4.11.1"
-
-"@sa11y/format@8.0.27":
-  version "8.0.27"
-  resolved "https://registry.npmjs.org/@sa11y/format/-/format-8.0.27.tgz"
-  integrity sha512-nk/q6bTwAV4i521mWPUq5kqumU+JrPctPHMcJT4WbHxgCeWb3RqSn/xDpByJxqwP6JS0lyPHLT3yT6YA669/sQ==
-  dependencies:
-    "@sa11y/common" "8.0.27"
-    "@sa11y/preset-rules" "8.0.27"
-    axe-core "4.11.1"
-
-"@sa11y/format@8.1.1":
-  version "8.1.1"
-  resolved "https://registry.npmjs.org/@sa11y/format/-/format-8.1.1.tgz#3d3095347d06a207165ceb2642417b3868046afa"
-  integrity sha512-/p4HZEDvLmRNKwsu0pAluWANcgAljSfEDEk8eSp57v39A/pHT4fJhZWSIJPZwvmc2Z9+N2sR7Rboof+3PwxSVg==
-  dependencies:
-    "@sa11y/common" "8.1.1"
-    "@sa11y/preset-rules" "8.1.1"
-    axe-core "4.11.1"
+    "@sa11y/common" "8.4.1"
+    "@sa11y/preset-rules" "8.4.1"
+    axe-core "4.14.0"
 
 "@sa11y/jest@^8.0.27":
-  version "8.0.27"
-  resolved "https://registry.npmjs.org/@sa11y/jest/-/jest-8.0.27.tgz"
-  integrity sha512-EP8Kbw8ibE1tNa815dWE6gr2Pu5zI90e93YhL33lPJz21XZcaCjup5AL4U76hYr2g6SaO5kPL+D3Un8Fs0MN3Q==
+  version "8.4.1"
+  resolved "https://registry.yarnpkg.com/@sa11y/jest/-/jest-8.4.1.tgz#3c987eb077c47cefb12df23104aa268df8055533"
+  integrity sha512-YmY7C7M9W9YGXIgYy7RcMaEm9BPd2w7HvG9ll12sOxCXbjZ+tEXFdbCH5dw5FocBIdTl9MfVxqNNP7hPfhm3iQ==
   dependencies:
     "@jest/test-result" "^27"
-    "@sa11y/assert" "8.0.27"
-    "@sa11y/format" "8.0.27"
-    "@sa11y/matcher" "8.0.27"
-    "@sa11y/preset-rules" "8.0.27"
+    "@sa11y/assert" "8.4.1"
+    "@sa11y/format" "8.4.1"
+    "@sa11y/matcher" "8.4.1"
+    "@sa11y/preset-rules" "8.4.1"
     jest-matcher-utils "^27"
 
-"@sa11y/matcher@8.0.27":
-  version "8.0.27"
-  resolved "https://registry.npmjs.org/@sa11y/matcher/-/matcher-8.0.27.tgz"
-  integrity sha512-ABnN5OO50cfJcPalheYdlXFo5iTWNhdw1Fw0zCCcBJmZmfDb9c9p8tJWe0UcZC2ObrPLZqllHy/3i1ROBrAIuw==
+"@sa11y/matcher@8.4.1", "@sa11y/matcher@^8.0.27":
+  version "8.4.1"
+  resolved "https://registry.yarnpkg.com/@sa11y/matcher/-/matcher-8.4.1.tgz#22ec50ebecef33b7f92ec9c6c23331301d0885e4"
+  integrity sha512-4nCTc1ihbumlGd71S9/V6U402SUfnzmjAPyavZ3cPyYlxfPCl/K1RYj5zk4Lc70N/mfhDf1A5l1k5GEe18OjOw==
   dependencies:
-    "@sa11y/assert" "8.0.27"
-    "@sa11y/format" "8.0.27"
-    "@sa11y/preset-rules" "8.0.27"
+    "@sa11y/assert" "8.4.1"
+    "@sa11y/format" "8.4.1"
+    "@sa11y/preset-rules" "8.4.1"
 
-"@sa11y/matcher@^8.0.27":
-  version "8.1.1"
-  resolved "https://registry.npmjs.org/@sa11y/matcher/-/matcher-8.1.1.tgz#34540265ca89bb9f7985e585ebef20b5d58de16f"
-  integrity sha512-FmgEo2cXwnskqBHU3ELgpySJ+tqE5o40PcxBNLeDseC00b/Uw8IhqMpPYZi1VhwNsFT7M2AIKj9T8ZcWQYe6Tw==
+"@sa11y/preset-rules@8.4.1":
+  version "8.4.1"
+  resolved "https://registry.yarnpkg.com/@sa11y/preset-rules/-/preset-rules-8.4.1.tgz#3ac73b590564e2c34c5e967fc43ea93718aeb7b6"
+  integrity sha512-cnmRjN+vgo3tZwjHURsjDrKzn4cK6J4GyNBR/KATduWHtlvtQdnqe43pX7x4BvVm4iNUvSLNZjzXhzavT9Z01A==
   dependencies:
-    "@sa11y/assert" "8.1.1"
-    "@sa11y/format" "8.1.1"
-    "@sa11y/preset-rules" "8.1.1"
-
-"@sa11y/preset-rules@8.0.27":
-  version "8.0.27"
-  resolved "https://registry.npmjs.org/@sa11y/preset-rules/-/preset-rules-8.0.27.tgz"
-  integrity sha512-XbhTGKdK85QJjm2KnQABiCMcxGtk1V6TXpHRpO5cZzjfST/PwodCky5regCzU1osVFOpbxfQblyceZmYHOLptQ==
-  dependencies:
-    "@sa11y/common" "8.0.27"
-
-"@sa11y/preset-rules@8.1.1":
-  version "8.1.1"
-  resolved "https://registry.npmjs.org/@sa11y/preset-rules/-/preset-rules-8.1.1.tgz#bfedb976aa9334d1fe16171754cb0942559fbdd9"
-  integrity sha512-fMFkBZT2I0a1QadRa8jxjaqy2+3XhvlK5U5HChUGV0EefRTqt7O9tyKrdpxOWEy0cl6Y2pngO2yG47QNTQ1dDA==
-  dependencies:
-    "@sa11y/common" "8.1.1"
+    "@sa11y/common" "8.4.1"
 
 "@salesforce-ux/design-system-2@^2.264.2":
   version "2.264.2"
@@ -9595,10 +9553,10 @@ available-typed-arrays@^1.0.7:
   dependencies:
     possible-typed-array-names "^1.0.0"
 
-axe-core@4.11.1:
-  version "4.11.1"
-  resolved "https://registry.npmjs.org/axe-core/-/axe-core-4.11.1.tgz"
-  integrity sha512-BASOg+YwO2C+346x3LZOeoovTIoTrRqEsqMa6fmfAV0P+U9mFr9NsyOEpiYvFjbc64NMrSswhV50WdXzdb/Z5A==
+axe-core@4.14.0:
+  version "4.14.0"
+  resolved "https://registry.yarnpkg.com/axe-core/-/axe-core-4.14.0.tgz#a9819d3932a8198fbe935d8cbd8afcdfecbcf31d"
+  integrity sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==
 
 babel-jest@30.3.0, babel-jest@^30.2.0:
   version "30.3.0"
