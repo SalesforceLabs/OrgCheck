@@ -1,5 +1,7 @@
-import '@testing-library/jest-dom/vitest';
+import * as matchers from '@testing-library/jest-dom/matchers';
 import { formatOptions, runA11yCheck } from '@sa11y/matcher';
+
+expect.extend(matchers);
 
 expect.extend({
   async toBeAccessible(received: Element | Document = document) {

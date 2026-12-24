@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
 import { ChevronDown, ChevronRight, RefreshCw, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -55,18 +55,16 @@ export default function AppLayout() {
       ])
     )
   );
-  useEffect(() => {
+  const [previousPath, setPreviousPath] = useState(normalizedPath);
+  if (previousPath !== normalizedPath) {
+    setPreviousPath(normalizedPath);
     const activeSection = NAVIGATION.find(section =>
       section.pages.some(page => page.path === normalizedPath)
     );
-    if (activeSection) {
-      setExpanded(currentExpanded =>
-        currentExpanded[activeSection.key]
-          ? currentExpanded
-          : { ...currentExpanded, [activeSection.key]: true }
-      );
+    if (activeSection && !expanded[activeSection.key]) {
+      setExpanded({ ...expanded, [activeSection.key]: true });
     }
-  }, [normalizedPath]);
+  }
   const current = findPageByPath(location.pathname);
   const titles = recipeTitles;
   const pageTitle = current
