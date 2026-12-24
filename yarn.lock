@@ -20250,9 +20250,9 @@ synckit@^0.11.8:
     "@pkgr/core" "^0.2.9"
 
 systeminformation@^5.22.11:
-  version "5.33.13"
-  resolved "https://registry.npmjs.org/systeminformation/-/systeminformation-5.33.13.tgz"
-  integrity sha512-GtyakkchTQKymM1WeAB652zi3rM1q00RKdc+jZe9KGstuc/mWUwAnQGN/RE5gVYvHIR8xYOUIUD9irVKDtA0wA==
+  version "5.33.40"
+  resolved "https://registry.yarnpkg.com/systeminformation/-/systeminformation-5.33.40.tgz#7804b2f17bf1b461679b2d8fe6b9488ce95fdd9e"
+  integrity sha512-jHK3Gj6ZO8kEqW1qrp1e4dOO6egs82f1217nsLoM4ddDaE9iBUVXd1F56OyJ5NwpYc6fO4v5HFNj0YZ3g0TCWg==
 
 tagged-tag@^1.0.0:
   version "1.0.0"
