@@ -12,6 +12,8 @@ sf package list --target-dev-hub vfinet.devhub@salesforce.com --verbose
 sf package version list --target-dev-hub vfinet.devhub@salesforce.com 
 
 ## create version for unlocked package
+## update the sfdx-project.json with the correct information (version name and version number)
+cd packages/orgcheck-salesforce-app
 sf package version create --target-dev-hub vfinet.devhub@salesforce.com --package "Org Check (unlocked)" --installation-key-bypass --code-coverage --wait 10
 
 ## create version for 2gp managed package (use when 1gp to 2gp is fully done)
