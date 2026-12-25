@@ -84,7 +84,7 @@
     "globals": "^16.5.0",
     "graphql": "^16.11.0",
     "graphql-codegen-typescript-operation-types": "^2.0.2",
-    "jsdom": "^25.0.1",
+    "jsdom": "^31.3.0",
     "serve": "^14.2.5",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",
